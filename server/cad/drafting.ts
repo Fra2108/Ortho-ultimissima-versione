@@ -1611,7 +1611,16 @@ export function buildCertifiedFeatureAxes(
       }
       if (!plusWall || !minusWall) continue;
 
-      const axis = createObliqueAxis(small.center, big.center, extensionMm);
+      let smallOuterRadius = small.radius;
+      for (const c of curves) {
+        if (c.visibility !== 'VISIBLE') continue;
+        const pr = c.primitive;
+        if (pr?.type !== 'circle' && pr?.type !== 'arc') continue;
+        if (Math.hypot(pr.center[0] - small.center[0], pr.center[1] - small.center[1]) <= mergeTol) {
+          if (pr.radius > smallOuterRadius) smallOuterRadius = pr.radius;
+        }
+      }
+      const axis = createObliqueAxis(small.center, big.center, smallOuterRadius + extensionMm);
       if (!axis) continue;
       primaryBig = big;
       out.push({

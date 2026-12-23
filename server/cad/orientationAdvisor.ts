@@ -526,7 +526,7 @@ function buildDescription(
   };
 }
 
-export function adviseOrientations(raw: RawMesh, bounds?: Bounds6): OrientationCandidate[] {
+export function adviseOrientations(raw: RawMesh, bounds?: Bounds6, orthogonalOnly = false): OrientationCandidate[] {
   const b = bounds ?? raw.bounds;
   const origin: Vec3 = [(b[0] + b[3]) * 0.5, (b[1] + b[4]) * 0.5, (b[2] + b[5]) * 0.5];
   const { planarClusters, pcaModes, triSamples, totalArea } = analyzeMeshGeometry(raw);
@@ -556,6 +556,24 @@ export function adviseOrientations(raw: RawMesh, bounds?: Bounds6): OrientationC
   ];
   for (const ax of canonicalAxes) {
     frontPool.push({ dir: ax, prior: 1 });
+  }
+
+  // The six inspector presets share a vertical axis for every quarter turn.
+  // Keep geometry-driven proposals available to callers requesting advice.
+  if (orthogonalOnly) {
+    // STEP files can be Z-up. Use a repeated pattern of vertical bores
+    // as a datum, never the slightly inclined normals of drafted faces.
+    const bores = raw.cylinders.filter(c=>c.isBore && c.isFull);
+    const zUp = bores.length >= 3 && bores.filter(c=>Math.abs(c.axisDir[2])>.999999).length > bores.length/2;
+    return canonicalAxes.map((front): OrientationCandidate => {
+      const up: Vec3 = zUp
+        ? (front[2] ? [0,front[2],0] : [0,0,1])
+        : (front[1] ? [0, 0, -front[1]] : [0, 1, 0]);
+      const { metrics } = chooseBestUpForFront(front, [up], raw, triSamples, planarClusters, totalArea, origin);
+      const desc = buildDescription(front, true, metrics, raw);
+      return { id: '', label: desc.label, rationale: desc.rationale, front, up, origin,
+        isCanonical: true, classification: 'AUTO_SUGGESTED_VIEW', score: Number(metrics.score.toFixed(2)), tags: desc.tags };
+    }).sort((a,b) => b.score - a.score).map((c,i) => ({...c, id: 'cand-' + (i+1)}));
   }
 
   // Dominant planar face normals (both canonical & genuine non-canonical — ignore small edge chamfers < 8% unless axis-aligned)

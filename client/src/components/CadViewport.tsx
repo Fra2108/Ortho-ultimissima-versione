@@ -51,6 +51,8 @@ interface CadViewportProps {
     normal?: Vec3;
     inverted: boolean;
     origin?: Vec3;
+    showRelation?: boolean;
+    displayMode?: 'FULL' | 'PARTIAL';
   } | null;
   cameraMode?: CameraProjectionMode;
   cameraPresetSignal?: { preset: CameraPreset; seq: number } | null;
@@ -1115,14 +1117,18 @@ export function CadViewport({
           )
         : center.clone();
 
-      // Auxiliary plane (indigo translucent)
-      const auxGeo = new THREE.PlaneGeometry(span, span);
+      const showRelation = auxiliaryPlanePreview.showRelation !== false;
+      const isPartial = auxiliaryPlanePreview.displayMode === 'PARTIAL';
+
+      // Auxiliary plane (indigo translucent; compact domain for PARTIAL mode)
+      const auxSpan = isPartial ? Math.max(28, span * 0.62) : span;
+      const auxGeo = new THREE.PlaneGeometry(auxSpan, auxSpan);
       const auxMesh = new THREE.Mesh(
         auxGeo,
         new THREE.MeshBasicMaterial({
           color: 0x6366f1,
           transparent: true,
-          opacity: 0.2,
+          opacity: isPartial ? 0.24 : 0.18,
           side: THREE.DoubleSide,
           depthWrite: false,
         })
@@ -1140,6 +1146,7 @@ export function CadViewport({
       ctx.sectionPlaneGroup.add(auxBorder);
 
       // Common intersection axis line between the two concurrent planes (bold amber, always visible through solid)
+      const axisAnchor = center.clone();
       const axisLen = span * 1.38;
       const axisRadius = Math.max(0.28, metrics.diag * 0.0055);
       const axisGeo = new THREE.CylinderGeometry(axisRadius, axisRadius, axisLen, 12);
@@ -1152,13 +1159,13 @@ export function CadViewport({
       });
       const axisTube = new THREE.Mesh(axisGeo, axisMat);
       axisTube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hingeDir);
-      axisTube.position.copy(center);
+      axisTube.position.copy(axisAnchor);
       axisTube.renderOrder = 20;
       ctx.sectionPlaneGroup.add(axisTube);
 
       const axisPts = [
-        center.clone().addScaledVector(hingeDir, -axisLen * 0.56),
-        center.clone().addScaledVector(hingeDir, axisLen * 0.56),
+        axisAnchor.clone().addScaledVector(hingeDir, -axisLen * 0.56),
+        axisAnchor.clone().addScaledVector(hingeDir, axisLen * 0.56),
       ];
       const axisLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(axisPts),
@@ -1167,10 +1174,72 @@ export function CadViewport({
       axisLine.renderOrder = 21;
       ctx.sectionPlaneGroup.add(axisLine);
 
-      // Auxiliary viewing normal arrow
-      const arrowLen = Math.max(12, metrics.diag * 0.22);
-      const arrow = new THREE.ArrowHelper(auxN, auxCenter, arrowLen, 0x4338ca, arrowLen * 0.22, arrowLen * 0.14);
+      // Observer viewing direction arrow pointing along line of sight (-auxN) toward the face
+      const arrowLen = Math.max(14, metrics.diag * 0.26);
+      const sightDir = auxN.clone().negate();
+      const arrowStart = auxCenter.clone().addScaledVector(auxN, arrowLen * 1.15);
+      const arrow = new THREE.ArrowHelper(
+        sightDir,
+        arrowStart,
+        arrowLen,
+        0x4338ca,
+        arrowLen * 0.26,
+        arrowLen * 0.16
+      );
+      arrow.renderOrder = 22;
       ctx.sectionPlaneGroup.add(arrow);
+
+      if (showRelation) {
+        // Highlight picked reference point on inclined face
+        const spotGeo = new THREE.SphereGeometry(Math.max(0.8, metrics.diag * 0.014), 14, 14);
+        const spotMesh = new THREE.Mesh(
+          spotGeo,
+          new THREE.MeshBasicMaterial({
+            color: 0x4f46e5,
+            transparent: true,
+            opacity: 0.9,
+            depthTest: false,
+            depthWrite: false,
+          })
+        );
+        spotMesh.position.copy(auxCenter);
+        spotMesh.renderOrder = 23;
+        ctx.sectionPlaneGroup.add(spotMesh);
+
+        // Subtle parent-to-auxiliary dihedral guide connecting parent origin, intersection axis foot, and face center
+        const delta = auxCenter.clone().sub(axisAnchor);
+        const axisFoot = axisAnchor.clone().addScaledVector(hingeDir, delta.dot(hingeDir));
+        const guideGeo = new THREE.BufferGeometry().setFromPoints([
+          center,
+          axisFoot,
+          auxCenter,
+        ]);
+        const guideMat = new THREE.LineDashedMaterial({
+          color: 0x0284c7,
+          dashSize: Math.max(1.5, metrics.diag * 0.025),
+          gapSize: Math.max(1.0, metrics.diag * 0.018),
+          transparent: true,
+          opacity: 0.85,
+          depthTest: false,
+        });
+        const guideLine = new THREE.Line(guideGeo, guideMat);
+        guideLine.computeLineDistances();
+        guideLine.renderOrder = 19;
+        ctx.sectionPlaneGroup.add(guideLine);
+
+        // Subtle footprint marker on parent plane along parent viewing direction
+        const parentArrowLen = Math.max(10, metrics.diag * 0.18);
+        const parentSightDir = parentN.clone().negate();
+        const pArrow = new THREE.ArrowHelper(
+          parentSightDir,
+          center.clone().addScaledVector(parentN, span * 0.35 + parentArrowLen),
+          parentArrowLen,
+          0x0284c7,
+          parentArrowLen * 0.25,
+          parentArrowLen * 0.14
+        );
+        ctx.sectionPlaneGroup.add(pArrow);
+      }
     }
 
     ctx.requestRender();

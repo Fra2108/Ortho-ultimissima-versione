@@ -153,6 +153,11 @@ export interface BackendSectionResult {
   tolerancePolicySummary?: string;
   canonicalView?: import('../geometry/canonicalViews.ts').CanonicalViewDefinition;
   technicalRepresentation?: import('../geometry/projectionEvidence.ts').TechnicalViewRepresentation;
+  concurrentSection?: {
+    definition: import('../types.ts').ConcurrentSectionDefinition;
+    qa: import('../types.ts').ConcurrentSectionQaReport;
+    foldAxisLine?: [Vec2, Vec2];
+  };
 }
 
 export interface BackendStats {
@@ -186,6 +191,14 @@ export interface ProjectionBackend {
     teaching: TeachingFrame,
     vf: ViewFrame,
     offsetMm: number,
+    tol: ProjectionTolerances,
+    opts?: BackendSectionOptions
+  ): Promise<BackendSectionResult>;
+  concurrentSection?(
+    handleId: string,
+    teaching: TeachingFrame,
+    vf: ViewFrame,
+    definition: import('../types.ts').ConcurrentSectionDefinition,
     tol: ProjectionTolerances,
     opts?: BackendSectionOptions
   ): Promise<BackendSectionResult>;

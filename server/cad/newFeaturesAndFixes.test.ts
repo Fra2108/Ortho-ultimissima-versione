@@ -531,3 +531,63 @@ test('IMG4 (image_5b9ff867): Immagine09-style bracket with 4Â° draft wall AND 4Â
   );
 });
 
+test('IMG1 REAL STEP: Immagine05_R2.step emits certified oblique arm axis, slot bridge axis, and centermarks on FRONT', async (t) => {
+  const stepPath = path.resolve(process.cwd(), 'Modelli 3D', 'Immagine05_R2.step');
+  if (!fs.existsSync(stepPath)) {
+    t.skip('Immagine05_R2.step not present in Modelli 3D/');
+    return;
+  }
+  const bytes = fs.readFileSync(stepPath);
+  const backend = new OcctBackend();
+  try {
+    const imp = await backend.importStep(new Uint8Array(bytes), 'Immagine05_R2.step');
+    const tol = deriveTolerances('mm', 0.04, 1, 'OCCT');
+    for (const frontDir of [[0, -1, 0], [0, 1, 0]] as const) {
+      const tf = teachingFrameFromReferences(
+        [frontDir[0], frontDir[1], frontDir[2]],
+        [0, 0, 1],
+        [0, 0, 0]
+      );
+      const vf = canonicalViewFrame(tf, 'FRONT');
+      const front = await backend.project(imp.handleId, vf, 'FRONT', tol, {
+        withDrafting: true,
+        relevance: 'intelligent',
+      });
+      const drafting = front.drafting ?? [];
+      assert.ok(drafting.length > 0, `Missing FRONT drafting for dir ${frontDir.join(',')}`);
+
+      const oblique = drafting.find((d) => d.sources.includes('cad:oblique_feature_axis'));
+      const slot = drafting.find((d) => d.sources.includes('cad:slot_feature_axis'));
+      assert.ok(oblique && oblique.constraints && oblique.constraints.length >= 2, 'Missing cad:oblique_feature_axis on FRONT');
+      assert.ok(slot && slot.constraints && slot.constraints.length >= 2, 'Missing cad:slot_feature_axis on FRONT');
+
+      const [cSmall, cBig] = oblique.constraints;
+      const distEndToBig = Math.hypot(oblique.points[1][0] - cBig[0], oblique.points[1][1] - cBig[1]);
+      assert.ok(distEndToBig < 1e-4, `Oblique axis must stop exactly at C_BIG, got error ${distEndToBig}`);
+
+      // Free end must clear the outer rim of the small boss (r=11mm) by axis_overshoot_model_mm (2mm => 13mm)
+      const extMm = tol.axis_overshoot_model_mm;
+      const distSmallToFree = Math.hypot(oblique.points[0][0] - cSmall[0], oblique.points[0][1] - cSmall[1]);
+      assert.ok(
+        Math.abs(distSmallToFree - (11 + extMm)) < 0.05,
+        `Expected free-end distance ${11 + extMm} mm from small center, got ${distSmallToFree}`
+      );
+
+      // Verify collinearity through C_SMALL -> C_BIG
+      const dx = cBig[0] - cSmall[0];
+      const dy = cBig[1] - cSmall[1];
+      const span = Math.hypot(dx, dy);
+      const perpErr = Math.abs((oblique.points[0][0] - cSmall[0]) * (-dy / span) + (oblique.points[0][1] - cSmall[1]) * (dx / span));
+      assert.ok(perpErr < 1e-4, `Oblique axis must pass through C_SMALL, got perpErr ${perpErr}`);
+
+      // Verify slot axis starts exactly at C_BIG and meets midpoint between slot end arcs
+      const slotStartErr = Math.hypot(slot.points[0][0] - cBig[0], slot.points[0][1] - cBig[1]);
+      assert.ok(slotStartErr < 1e-4, `Slot axis must start at C_BIG, got error ${slotStartErr}`);
+
+      // All 4 centermarks (small boss, big hub, two slot arc centers) must remain preserved
+      assert.equal(drafting.filter((d) => d.kind === 'CENTERMARK').length, 8);
+    }
+  } finally {
+    await backend.shutdown();
+  }
+});

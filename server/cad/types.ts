@@ -249,6 +249,217 @@ export interface ConcurrentPlaneProjection {
   projectionScale: number;
 }
 
+export type AuxiliaryDisplayMode = 'FULL' | 'PARTIAL';
+
+export type AuxiliaryPlacementMode = 'ALIGNED' | 'FREE';
+
+export type AuxiliaryBreakLineStyle = 'FREEHAND' | 'ZIGZAG';
+
+export interface AuxiliaryFoldTransform2D {
+  /** Intersection axis projected into parent view 2D coordinates (unit vector). */
+  hingeDir2DInParent: Vec2;
+  /** Direction toward the auxiliary observer projected into parent view 2D coordinates (unit vector). */
+  observerDir2DInParent: Vec2;
+  /** Sheet unfolding direction in First-Angle projection (opposite to observerDir2DInParent). */
+  unfoldDir2DInParent: Vec2;
+  /** Exact angle of the hinge axis in parent view 2D coordinates (rad). */
+  alignedAngleRad: number;
+  /** Right-handedness determinant check (must be +1). */
+  determinant: number;
+  isDeterministic: true;
+}
+
+export interface AuxiliaryHoleCheck {
+  featureId: string;
+  axisAngleDeg: number;
+  expectedShape: 'CIRCLE' | 'ELLIPSE';
+}
+
+export interface AuxiliaryTrueSizeReport {
+  verified: boolean;
+  maxDistanceErrorMm: number;
+  samplePairsChecked: number;
+  planeParallelToAux: boolean;
+  holeChecks: AuxiliaryHoleCheck[];
+  warnings: string[];
+}
+
+export interface AuxiliaryViewingArrow {
+  kind: 'AUX_VIEW_ARROW';
+  auxiliaryViewId: string;
+  letter: string;
+  displayLabel: string;
+  /** Anchor point near the inclined face projected on the parent view (model mm). */
+  anchor: Vec2;
+  /** Unit vector in parent 2D pointing along the line of sight (from observer toward face). */
+  direction: Vec2;
+  /** Origin point of the arrow tail (model mm). */
+  tail: Vec2;
+  /** Arrow tip point (model mm). */
+  tip: Vec2;
+}
+
+export interface PartialViewProtectedFeature {
+  id: string;
+  kind: 'CIRCLE' | 'HOLE' | 'U_OPENING' | 'SLOT' | 'FILLET' | 'FUNCTIONAL_EDGE';
+  bounds2D: [number, number, number, number];
+  status: 'PRESERVED' | 'EXPANDED_BOUNDARY' | 'CUT_WARNING';
+  detail?: string;
+}
+
+export interface PartialViewBoundary {
+  region: [number, number, number, number];
+  upperBoundary: [Vec2, Vec2];
+  lowerBoundary: [Vec2, Vec2];
+  leftBoundary: [Vec2, Vec2];
+  rightBoundary: [Vec2, Vec2];
+  interruptedSides: { left: boolean; right: boolean; bottom: boolean; top: boolean };
+  protectedFeatures: PartialViewProtectedFeature[];
+  coordinateFrame: ViewFrame;
+  marginMm: number;
+  expandedForProtection?: boolean;
+  warnings: string[];
+}
+
+export interface ParentViewCandidate {
+  id: ViewKind;
+  frame: ViewFrame;
+  /** Fraction (0..1) of the target face visible (unoccluded) from this view. */
+  visibilityRatio?: number;
+  /** Whether the face is occluded completely in this view. */
+  occluded?: boolean;
+  /** Relative clarity of the inclined edge / silhouette (0..1). */
+  edgeClarity?: number;
+  /** Relative free layout space available around the view for arrow placement (0..1). */
+  layoutSpaceScore?: number;
+  /** Optional 2D projected face center in parent view coordinates (mm). */
+  projectedFaceCenter2D?: Vec2;
+  /** Whether a clear non-degenerate arrow direction can be represented in this view. */
+  arrowRepresentable?: boolean;
+}
+
+export interface ParentViewScore {
+  viewId: ViewKind;
+  edgeOnError: number;
+  visibilityScore: number;
+  edgeClarityScore: number;
+  layoutScore: number;
+  arrowRepresentable: boolean;
+  totalScore: number;
+  rejectedReason?: string;
+}
+
+export interface ParentViewSelectionResult {
+  selectedViewId: ViewKind;
+  isAutomatic: boolean;
+  isFallbackCustomReference: boolean;
+  selectedEdgeOnError: number;
+  reason: string;
+  candidates: ParentViewScore[];
+  warnings: string[];
+}
+
+export interface AuxiliaryDiagnostics {
+  parentViewId: string;
+  sourceFaceId: string | null;
+  faceNormal?: Vec3;
+  parentViewNormal?: Vec3;
+  edgeOnError?: number;
+  auxiliaryNormal: Vec3;
+  directionArrow2D?: Vec2;
+  intersectionAxis: { origin: Vec3; direction: Vec3 };
+  foldAngleDeg: number;
+  projectionScale: number;
+  displayMode: AuxiliaryDisplayMode;
+  placementMode: AuxiliaryPlacementMode;
+  sheetRotation?: number;
+  clippingRegion?: [number, number, number, number] | null;
+  breakLines?: Array<{ side: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM'; style: AuxiliaryBreakLineStyle; pointCount: number }>;
+  protectedFeatures?: PartialViewProtectedFeature[];
+  parentViewSelection?: ParentViewSelectionResult;
+  trueSizeValidation: AuxiliaryTrueSizeReport;
+  visibleCurves: number;
+  hiddenCurves: number;
+  suppressedCurves: number;
+  uncertainCurves: number;
+  auditStatus: 'PASS' | 'WARN' | 'FAIL';
+}
+
+export interface CuttingHalfPlane {
+  /** Point on the plane (shares intersectionAxis3D.origin). */
+  origin: Vec3;
+  /** Unit normal pointing toward the viewer (cut-out side removed). */
+  normal: Vec3;
+  /** Unit direction from the intersection axis along this half-plane. */
+  direction: Vec3;
+}
+
+export interface ConcurrentSectionDefinition {
+  id: string;
+  label: string;
+  parentViewId: ViewKind;
+  /** Hinge/intersection axis shared by both half-planes. */
+  intersectionAxis3D: { origin: Vec3; direction: Vec3 };
+  plane1: CuttingHalfPlane;
+  plane2: CuttingHalfPlane;
+  /** Acute/obtuse dihedral angle between plane1 and plane2 directions (deg, (0, 180)). */
+  includedAngleDeg: number;
+  /** Angle by which subdomain 2 is rigidly rotated around intersectionAxis3D to align with plane1 (deg). */
+  revolveAngleDeg: number;
+  /** Projection direction of the unfolded section view (matches plane1 normal / viewing side). */
+  projectionDirection: Vec3;
+  /** Sign of viewing side (+1 or -1 relative to plane1 right-hand orientation). */
+  viewingSide: 1 | -1;
+  /** Show thin chain-dot fold axis line in the section view. */
+  showFoldAxis?: boolean;
+}
+
+export interface ConcurrentSectionQaReport {
+  plane1LengthMm: number;
+  plane2LengthMm: number;
+  totalUnfoldedLengthMm: number;
+  expectedTotalLengthMm: number;
+  lengthResidualMm: number;
+  trueLengthPlane1Ok: boolean;
+  trueLengthPlane2Ok: boolean;
+  totalLengthOk: boolean;
+  cutAreaPlane1Mm2: number;
+  cutAreaPlane2Mm2: number;
+  hatchPolygonsClosed: boolean;
+  hatchAreaMm2: number;
+  hatchAreaResidualMm2: number;
+  brepAreaVerified: boolean;
+  holeHatchViolations: number;
+  foldAxisCoincident: boolean;
+  status: 'PASS' | 'WARN' | 'FAIL';
+  warnings: string[];
+}
+
+export interface AuxiliaryViewDefinition {
+  id: string;
+  displayLabel: string;
+  parentViewId: string;
+  sourceFaceId?: string;
+  auxiliaryFrame: ViewFrame;
+  intersectionAxis: {
+    origin: Vec3;
+    direction: Vec3;
+  };
+  foldAngleRad: number;
+  projectionScale: number;
+  displayMode: AuxiliaryDisplayMode;
+  placementMode: AuxiliaryPlacementMode;
+  showDirectionArrow: boolean;
+  showHiddenEdges: boolean;
+  breakLineStyle?: AuxiliaryBreakLineStyle;
+  partialRegion?: {
+    featureIds: string[];
+    marginMm: number;
+  };
+  freeOffsetMm?: Vec2;
+  graphicRotationDeg?: number;
+}
+
 export type SectionMode = 'FULL';
 
 export interface SectionConfiguration {
@@ -486,6 +697,12 @@ export interface CuttingAnnotation {
   label: string;
   section_view: ViewKind;
   depth_mm: number;
+  swing_deg?: number;
+  bent_group_id?: string;
+  is_bent_vertex_at_start?: boolean;
+  is_bent_vertex_at_end?: boolean;
+  show_start_arrow?: boolean;
+  show_end_arrow?: boolean;
 }
 
 export interface WireView {
@@ -499,15 +716,43 @@ export interface WireView {
   source_view?: string;
   quality?: 'exact' | 'preview';
   annotations?: CuttingAnnotation[];
+  auxiliary_arrows?: AuxiliaryViewingArrow[];
+  break_lines?: Array<{ points: Vec2[]; style: AuxiliaryBreakLineStyle; side?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM' }>;
+  partial_clip_bounds?: [number, number, number, number];
+  concurrent_section?: {
+    definition: ConcurrentSectionDefinition;
+    qa: ConcurrentSectionQaReport;
+    foldAxisLine?: [Vec2, Vec2];
+  };
   cut_segments?: Array<{ a: Vec2; b: Vec2; bodyId: number }>;
   rib_exclude_polys?: Vec2[][];
   classification?: ViewClassification;
   auxiliary_metadata?: {
     parentViewId: string;
     planeId: string;
+    displayLabel?: string;
+    letter?: string;
+    sourceFaceId?: string;
     intersectionAxis: { point: Vec3; direction: Vec3 };
     foldAngleDeg: number;
+    foldAngleRad?: number;
     projectionScale: number;
+    displayMode?: AuxiliaryDisplayMode;
+    placementMode?: AuxiliaryPlacementMode;
+    showDirectionArrow?: boolean;
+    showHiddenEdges?: boolean;
+    breakLineStyle?: AuxiliaryBreakLineStyle;
+    partialRegion?: {
+      featureIds: string[];
+      marginMm: number;
+    };
+    partialBoundary?: PartialViewBoundary;
+    parentViewSelection?: ParentViewSelectionResult;
+    freeOffsetMm?: Vec2;
+    graphicRotationDeg?: number;
+    foldTransform2D?: AuxiliaryFoldTransform2D;
+    trueSizeValidation?: AuxiliaryTrueSizeReport;
+    diagnostics?: AuxiliaryDiagnostics;
   };
   section_validation?: {
     isSolidValid: boolean;
@@ -585,6 +830,7 @@ export interface Stroke {
   geometryRole?: import('./nextgen/tangentPolicy.ts').GeometryRole;
   renderingStyle?: import('./nextgen/tangentPolicy.ts').RenderingStyle;
   tangentMeta?: import('./nextgen/tangentPolicy.ts').TangentEdgeMetadata;
+  clipRect?: [number, number, number, number];
 }
 
 export interface FaceProjection {
@@ -621,6 +867,14 @@ export interface SheetOptions {
   render_profile?: 'diagnostic' | 'technical' | 'didactic';
   hidden_by_view?: Record<string, boolean>;
   section_replacements?: Record<string, string>;
+  auxiliary_overrides?: Record<
+    string,
+    {
+      placementMode?: AuxiliaryPlacementMode;
+      freeOffsetMm?: Vec2;
+      graphicRotationDeg?: number;
+    }
+  >;
   metadata?: SheetMetadata;
   enforce_quality_gate?: boolean;
   auto_export?: boolean;

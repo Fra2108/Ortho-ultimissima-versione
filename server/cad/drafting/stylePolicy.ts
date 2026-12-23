@@ -266,6 +266,8 @@ export function strokeColor(
     if (stroke.kind === 'CUT' || stroke.kind === 'CUTTING_END' || stroke.kind === 'SECTION_ARROW' || stroke.kind === 'HATCH') {
       return '#7c3aed';
     }
+    if (stroke.kind === 'AUX_VIEW_ARROW') return '#4338ca';
+    if (stroke.kind === 'BREAK_LINE') return '#475569';
     if (stroke.kind === 'CUTTING_PLANE' || stroke.kind === 'CENTERLINE' || stroke.kind === 'CENTERMARK' || stroke.kind === 'PITCH_CIRCLE' || stroke.kind === 'SYMMETRY_AXIS' || stroke.kind === 'LEGEND_AXIS') {
       return '#059669';
     }
@@ -293,10 +295,12 @@ export function strokeColor(
     if (isThinTangent) {
       return stroke.visibility === 'HIDDEN' ? '#64748b' : tangentStyle.thinContinuousColorTechnical;
     }
+    if (stroke.kind === 'BREAK_LINE') return '#475569';
     if (
       stroke.kind === 'CUT' ||
       stroke.kind === 'CUTTING_END' ||
       stroke.kind === 'SECTION_ARROW' ||
+      stroke.kind === 'AUX_VIEW_ARROW' ||
       stroke.kind === 'SHARP' ||
       stroke.kind === 'OUTLINE' ||
       stroke.geometryRole === 'SILHOUETTE'
@@ -308,6 +312,8 @@ export function strokeColor(
   }
   if (stroke.kind === 'CUT') return '#0f172a';
   if (stroke.kind === 'CUTTING_END' || stroke.kind === 'SECTION_ARROW') return '#0f172a';
+  if (stroke.kind === 'AUX_VIEW_ARROW') return '#4338ca';
+  if (stroke.kind === 'BREAK_LINE') return '#64748b';
   if (stroke.kind === 'CUTTING_PLANE') return '#1d6f8a';
   if (stroke.kind === 'TITLE_BLOCK') return '#182636';
   if (stroke.kind === 'HATCH') return '#b83227';
@@ -339,6 +345,8 @@ export function strokeStyle(
   if (stroke.kind === 'CUTTING_PLANE') return [0.26, [9, 1.8, 1.0, 1.8]];
   if (stroke.kind === 'CUTTING_END') return [0.55, []];
   if (stroke.kind === 'SECTION_ARROW') return [0.42, []];
+  if (stroke.kind === 'AUX_VIEW_ARROW') return [0.40, []];
+  if (stroke.kind === 'BREAK_LINE') return [0.15, []];
   if (stroke.kind === 'TITLE_BLOCK') return [0.18, []];
   if (stroke.kind === 'HATCH') return [0.17, []];
   if (stroke.kind === 'LEGEND_VISIBLE') return [0.36, []];
@@ -379,7 +387,7 @@ export function hexToPdfRgb(hex: string): string {
 }
 
 export function isFilledArrowStroke(stroke: Stroke): boolean {
-  if (stroke.kind === 'SECTION_ARROW' && stroke.points.length >= 4) {
+  if ((stroke.kind === 'SECTION_ARROW' || stroke.kind === 'AUX_VIEW_ARROW') && stroke.points.length >= 4) {
     const first = stroke.points[0];
     const last = stroke.points[stroke.points.length - 1];
     return Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-4;

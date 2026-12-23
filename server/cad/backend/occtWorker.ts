@@ -2072,6 +2072,447 @@ async function handleSection(payload: {
   };
 }
 
+/**
+ * True OCCT B-Rep concurrent-plane (aligned) section per ISO 128-3 / ISO 5456-2:
+ *   1. Splits entry.shape along intersectionAxis3D into two disjoint subdomains using bounded half-space boxes.
+ *      Plane 1 only cuts subdomain 1 (x1 <= 0); Plane 2 only cuts subdomain 2 (x2 >= 0).
+ *   2. Rigidly rotates subdomain 2 around intersectionAxis3D via gp_Trsf::SetRotation by revolveAngleRad
+ *      so cut face 2 is coplanar and continuous with cut face 1.
+ *   3. Extracts true B-Rep cap faces, closed 2D loops, exact areas, and lengths for BOTH planes.
+ *   4. Runs exact HLRBRep_Algo projection on the aligned compound along projectionDirection (vf).
+ */
+async function handleConcurrentSection(payload: {
+  handleId: string;
+  teaching: TeachingFrame;
+  vf: ViewFrame;
+  definition: import('../types.ts').ConcurrentSectionDefinition;
+  deflectionMm: number;
+}) {
+  const oc = await getOc();
+  const entry = models.get(payload.handleId);
+  if (!entry) throw new Error(`Unknown model handle: ${payload.handleId}`);
+
+  const { vf, teaching, definition } = payload;
+  const maxDim = Math.max(
+    entry.bounds[3] - entry.bounds[0],
+    entry.bounds[4] - entry.bounds[1],
+    entry.bounds[5] - entry.bounds[2],
+    10
+  );
+  const span = maxDim * 3 + 200;
+  const hingeOrigin = definition.intersectionAxis3D.origin;
+  const hingeDirRaw = definition.intersectionAxis3D.direction;
+  const hdLen = norm3(hingeDirRaw) || 1;
+  const hingeDir: Vec3 = [hingeDirRaw[0] / hdLen, hingeDirRaw[1] / hdLen, hingeDirRaw[2] / hdLen];
+
+  const makeOrientedBox = (
+    xMin: number,
+    xMax: number,
+    yMin: number,
+    yMax: number,
+    zMin: number,
+    zMax: number,
+    origin: Vec3,
+    xDir: Vec3,
+    zDir: Vec3
+  ) => {
+    const pLo = new oc.gp_Pnt(xMin, yMin, zMin);
+    const pHi = new oc.gp_Pnt(xMax, yMax, zMax);
+    const boxMaker = new oc.BRepPrimAPI_MakeBox(pLo, pHi);
+    const localBox = boxMaker.Shape();
+    safeDelete(pLo);
+    safeDelete(pHi);
+    safeDelete(boxMaker);
+
+    const wOrig = new oc.gp_Pnt(0, 0, 0);
+    const wZ = new oc.gp_Dir(0, 0, 1);
+    const wX = new oc.gp_Dir(1, 0, 0);
+    const worldAx3 = new oc.gp_Ax3(wOrig, wZ, wX);
+
+    const tOrig = new oc.gp_Pnt(origin[0], origin[1], origin[2]);
+    const tZ = new oc.gp_Dir(zDir[0], zDir[1], zDir[2]);
+    const tX = new oc.gp_Dir(xDir[0], xDir[1], xDir[2]);
+    const targetAx3 = new oc.gp_Ax3(tOrig, tZ, tX);
+
+    const trsf = new oc.gp_Trsf();
+    trsf.SetDisplacement(worldAx3, targetAx3);
+    const xf = new oc.BRepBuilderAPI_Transform(localBox, trsf, true, false);
+    const boxShape = xf.Shape();
+
+    safeDelete(xf);
+    safeDelete(trsf);
+    safeDelete(targetAx3);
+    safeDelete(tOrig);
+    safeDelete(tZ);
+    safeDelete(tX);
+    safeDelete(worldAx3);
+    safeDelete(wOrig);
+    safeDelete(wZ);
+    safeDelete(wX);
+    safeDelete(localBox);
+    return boxShape;
+  };
+
+  // Frame of aligned section view (vf):
+  //   local X = vf.right (plane 1 is X <= 0, rotated plane 2 aligns to X >= 0)
+  //   local Y = vf.up (hinge axis)
+  //   local Z = vf.view_direction (material behind section plane has Z >= 0; wait: verify with handleSection!)
+  // NOTE: In handleSection (line 1768), the cutter box spans Z in [-span, 0] and is CUT away,
+  // which keeps Z >= 0! So BRepAlgoAPI_Common with Z in [0, span] keeps the exact same side!
+  const p1DirNeg = definition.plane1.direction; // points along -vf.right
+  const p1Right: Vec3 = [-p1DirNeg[0], -p1DirNeg[1], -p1DirNeg[2]];
+  const p1RightLen = norm3(p1Right) || 1;
+  const x1Axis: Vec3 = [p1Right[0] / p1RightLen, p1Right[1] / p1RightLen, p1Right[2] / p1RightLen];
+  const p1N = definition.plane1.normal;
+  const p1NLen = norm3(p1N) || 1;
+  const z1Axis: Vec3 = [p1N[0] / p1NLen, p1N[1] / p1NLen, p1N[2] / p1NLen];
+
+  const p2D = definition.plane2.direction;
+  const p2DLen = norm3(p2D) || 1;
+  const x2Axis: Vec3 = [p2D[0] / p2DLen, p2D[1] / p2DLen, p2D[2] / p2DLen];
+  const p2N = definition.plane2.normal;
+  const p2NLen = norm3(p2N) || 1;
+  const z2Axis: Vec3 = [p2N[0] / p2NLen, p2N[1] / p2NLen, p2N[2] / p2NLen];
+
+  // Ensure keepBox2 spans along x2 >= 0, y in [-span, span], z2 >= 0
+  const keepBox1 = makeOrientedBox(-span, 0, -span, span, 0, span, hingeOrigin, x1Axis, z1Axis);
+  const keepBox2 = makeOrientedBox(0, span, -span, span, 0, span, hingeOrigin, x2Axis, z2Axis);
+
+  const sectionWarnings: string[] = [];
+  let sub1Shape: any = null;
+  let sub2RawShape: any = null;
+  let sub2RotShape: any = null;
+
+  const common1 = new oc.BRepAlgoAPI_Common(entry.shape, keepBox1);
+  safeDelete(keepBox1);
+  try {
+    if (!common1.IsDone()) throw new Error('OCCT BRepAlgoAPI_Common fallito per sottodominio 1');
+    sub1Shape = common1.Shape();
+  } finally {
+    safeDelete(common1);
+  }
+
+  const common2 = new oc.BRepAlgoAPI_Common(entry.shape, keepBox2);
+  safeDelete(keepBox2);
+  try {
+    if (!common2.IsDone()) throw new Error('OCCT BRepAlgoAPI_Common fallito per sottodominio 2');
+    sub2RawShape = common2.Shape();
+  } finally {
+    safeDelete(common2);
+  }
+
+  // Rigidly rotate subdomain 2 around intersectionAxis3D so plane 2 aligns coplanar with plane 1
+  const revolveRad = (definition.revolveAngleDeg * Math.PI) / 180;
+  const axOrigin = new oc.gp_Pnt(hingeOrigin[0], hingeOrigin[1], hingeOrigin[2]);
+  const axDir = new oc.gp_Dir(hingeDir[0], hingeDir[1], hingeDir[2]);
+  const ax1 = new oc.gp_Ax1(axOrigin, axDir);
+  const rotTrsf = new oc.gp_Trsf();
+  rotTrsf.SetRotation(ax1, revolveRad);
+  const rotXf = new oc.BRepBuilderAPI_Transform(sub2RawShape, rotTrsf, true, false);
+  sub2RotShape = rotXf.Shape();
+  safeDelete(rotXf);
+  safeDelete(rotTrsf);
+  safeDelete(ax1);
+  safeDelete(axOrigin);
+  safeDelete(axDir);
+  safeDelete(sub2RawShape);
+
+  // Build aligned frame whose origin sits on hingeOrigin (so hinge projects strictly to x = 0)
+  const alignedVf: ViewFrame = {
+    origin: hingeOrigin,
+    right: x1Axis,
+    up: hingeDir,
+    view_direction: z1Axis,
+  };
+  const capOutwardNormal = mul3(z1Axis, -1);
+
+  const secPositions: number[] = [];
+  const secIndices: number[] = [];
+  const secFaces: MeshFaceInfo[] = [];
+  const cutSegs2D: Array<{ a: Vec2; b: Vec2; bodyId: number }> = [];
+  const cutPolys2D: CutPolygon2D[] = [];
+  let capFacesCount = 0;
+  let cutAreaPlane1Mm2 = 0;
+  let cutAreaPlane2Mm2 = 0;
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+
+  const extractSubdomainCaps = (subShape: any, subId: 1 | 2, extracted: ReturnType<typeof extractTriangulationAndBrep>) => {
+    const exp = new oc.TopExp_Explorer(
+      subShape,
+      oc.TopAbs_ShapeEnum.TopAbs_FACE,
+      oc.TopAbs_ShapeEnum.TopAbs_SHAPE
+    );
+    const seen: any[] = [];
+    let fi = 0;
+    const rawM = extracted.rawMesh;
+    try {
+      while (exp.More()) {
+        const f = oc.TopoDS.Face(exp.Current());
+        let dup = false;
+        for (const prev of seen) {
+          if (f.IsSame(prev)) { dup = true; break; }
+        }
+        if (dup) { safeDelete(f); exp.Next(); continue; }
+        seen.push(f);
+        const fMesh = rawM.faces[fi];
+        const fBodyId = rawM.faceBodyIds[fi] ?? 0;
+        fi++;
+
+        let isRealCap = false;
+        const surf = new oc.BRepAdaptor_Surface(f, true);
+        try {
+          if (surf.GetType() === oc.GeomAbs_SurfaceType.GeomAbs_Plane && fMesh && fMesh.last >= fMesh.first) {
+            const pl = surf.Plane();
+            const loc = pl.Location();
+            const pLoc: Vec3 = [loc.X(), loc.Y(), loc.Z()];
+            safeDelete(loc);
+            safeDelete(pl);
+
+            let fNorm: Vec3 = [0, 0, 0];
+            try {
+              const gf = new oc.BRepGProp_Face(f);
+              const gp = new oc.gp_Pnt();
+              const gn = new oc.gp_Vec();
+              gf.Normal(
+                (surf.FirstUParameter() + surf.LastUParameter()) * 0.5,
+                (surf.FirstVParameter() + surf.LastVParameter()) * 0.5,
+                gp,
+                gn
+              );
+              const nl = Math.hypot(gn.X(), gn.Y(), gn.Z()) || 1;
+              fNorm = [gn.X() / nl, gn.Y() / nl, gn.Z() / nl];
+              safeDelete(gp);
+              safeDelete(gn);
+              safeDelete(gf);
+            } catch {
+              // ignore
+            }
+            const distToPlane = Math.abs(dot3(sub3(pLoc, hingeOrigin), z1Axis));
+            if (distToPlane <= 0.15 && dot3(fNorm, capOutwardNormal) >= 0.99) {
+              isRealCap = true;
+            }
+          }
+        } finally {
+          safeDelete(surf);
+        }
+
+        if (isRealCap) capFacesCount++;
+
+        let faceArea = 0;
+        if (fMesh && fMesh.last >= fMesh.first) {
+          const triStart = secIndices.length / 3;
+          for (let t = fMesh.first; t <= fMesh.last; t++) {
+            const i0 = rawM.indices[t * 3] * 3;
+            const i1 = rawM.indices[t * 3 + 1] * 3;
+            const i2 = rawM.indices[t * 3 + 2] * 3;
+            const pA: Vec3 = [rawM.positions[i0], rawM.positions[i0 + 1], rawM.positions[i0 + 2]];
+            const pB: Vec3 = [rawM.positions[i1], rawM.positions[i1 + 1], rawM.positions[i1 + 2]];
+            const pC: Vec3 = [rawM.positions[i2], rawM.positions[i2 + 1], rawM.positions[i2 + 2]];
+            faceArea += 0.5 * norm3(cross3(sub3(pB, pA), sub3(pC, pA)));
+            const baseV = secPositions.length / 3;
+            for (const p of [pA, pB, pC]) {
+              const tp = worldToTeaching(p, teaching);
+              secPositions.push(tp[0], tp[1], tp[2]);
+              if (tp[0] < minX) minX = tp[0];
+              if (tp[1] < minY) minY = tp[1];
+              if (tp[2] < minZ) minZ = tp[2];
+              if (tp[0] > maxX) maxX = tp[0];
+              if (tp[1] > maxY) maxY = tp[1];
+              if (tp[2] > maxZ) maxZ = tp[2];
+            }
+            secIndices.push(baseV, baseV + 1, baseV + 2);
+          }
+          secFaces.push({
+            id: secFaces.length,
+            first_triangle: triStart,
+            triangle_count: secIndices.length / 3 - triStart,
+            planar_normal: isRealCap ? dirWorldToTeaching(capOutwardNormal, teaching) : null,
+            is_cap: isRealCap,
+          });
+        }
+
+        if (isRealCap) {
+          if (subId === 1) cutAreaPlane1Mm2 += faceArea;
+          else cutAreaPlane2Mm2 += faceArea;
+
+          const faceSegs: Array<{ a: Vec2; b: Vec2; bodyId: number }> = [];
+          const edgeExp = new oc.TopExp_Explorer(
+            f,
+            oc.TopAbs_ShapeEnum.TopAbs_EDGE,
+            oc.TopAbs_ShapeEnum.TopAbs_SHAPE
+          );
+          try {
+            while (edgeExp.More()) {
+              const e = oc.TopoDS.Edge(edgeExp.Current());
+              try {
+                const cur = new oc.BRepAdaptor_Curve(e);
+                try {
+                  const u0 = cur.FirstParameter();
+                  const u1 = cur.LastParameter();
+                  const ct = cur.GetType();
+                  const nSteps = ct === oc.GeomAbs_CurveType.GeomAbs_Line ? 1 : 32;
+                  let prev2: Vec2 | null = null;
+                  for (let s = 0; s <= nSteps; s++) {
+                    const u = u0 + (s / nSteps) * (u1 - u0);
+                    const gp = cur.Value(u);
+                    const pt2 = proj2D([gp.X(), gp.Y(), gp.Z()], alignedVf);
+                    safeDelete(gp);
+                    if (prev2 && Math.hypot(pt2[0] - prev2[0], pt2[1] - prev2[1]) > 1e-5) {
+                      faceSegs.push({ a: prev2, b: pt2, bodyId: fBodyId });
+                      // Keep hinge segments for closed polygon loop area/hatching,
+                      // and store them in cutSegs2D (unified hatch covers both halves seamlessly)
+                      cutSegs2D.push({ a: prev2, b: pt2, bodyId: fBodyId });
+                    }
+                    prev2 = pt2;
+                  }
+                } finally {
+                  safeDelete(cur);
+                }
+              } finally {
+                safeDelete(e);
+              }
+              edgeExp.Next();
+            }
+          } finally {
+            safeDelete(edgeExp);
+          }
+          const polys = reconstructClosedLoops2D(faceSegs);
+          for (const p of polys) {
+            cutPolys2D.push({ outer: p.outer, holes: p.holes, bodyId: fBodyId });
+          }
+        }
+        exp.Next();
+      }
+    } finally {
+      safeDelete(exp);
+      for (const f of seen) safeDelete(f);
+    }
+  };
+
+  const ext1 = extractTriangulationAndBrep(oc, sub1Shape, payload.deflectionMm);
+  const ext2 = extractTriangulationAndBrep(oc, sub2RotShape, payload.deflectionMm);
+  extractSubdomainCaps(sub1Shape, 1, ext1);
+  extractSubdomainCaps(sub2RotShape, 2, ext2);
+
+  // Project each aligned subdomain with exact HLR along alignedVf and merge (dropping artificial hinge seam edges!)
+  const pieces1 = projectShapeWithHlr(
+    oc,
+    sub1Shape,
+    `${entry.handleId}:csec1`,
+    ext1.edgeIndex,
+    alignedVf,
+    'SECTION',
+    payload.deflectionMm,
+    false
+  );
+  const pieces2 = projectShapeWithHlr(
+    oc,
+    sub2RotShape,
+    `${entry.handleId}:csec2`,
+    ext2.edgeIndex,
+    alignedVf,
+    'SECTION',
+    payload.deflectionMm,
+    false
+  );
+
+  // Also translate 2D coords if caller vf.origin differed from hingeOrigin
+  const shiftU = dot3(sub3(hingeOrigin, vf.origin), vf.right);
+  const shiftV = dot3(sub3(hingeOrigin, vf.origin), vf.up);
+  const isOnHingeX = (p: ProjectedPiece): boolean => {
+    for (const g of p.geometry) {
+      if (g.kind === 'LINE') {
+        if (Math.abs(g.a[0]) > 0.05 || Math.abs(g.b[0]) > 0.05) return false;
+      } else if (g.kind === 'POLYLINE') {
+        if (g.points.some(([x]) => Math.abs(x) > 0.05)) return false;
+      } else {
+        return false;
+      }
+    }
+    return true;
+  };
+  const shiftPiece = (p: ProjectedPiece): ProjectedPiece => {
+    if (Math.abs(shiftU) < 1e-6 && Math.abs(shiftV) < 1e-6) return p;
+    const sp = ([x, y]: Vec2): Vec2 => [x + shiftU, y + shiftV];
+    return {
+      ...p,
+      geometry: p.geometry.map((g) => {
+        if (g.kind === 'LINE') return { ...g, a: sp(g.a), b: sp(g.b) };
+        if (g.kind === 'CIRCLE') return { ...g, center: sp(g.center) };
+        if (g.kind === 'ARC') return { ...g, center: sp(g.center) };
+        if (g.kind === 'ELLIPTIC_ARC') return { ...g, center: sp(g.center) };
+        if (g.kind === 'POLYLINE') return { ...g, points: g.points.map(sp) };
+        if (g.kind === 'BSPLINE') return { ...g, control: g.control.map(sp) };
+        if (g.kind === 'RATIONAL_CONIC') return { ...g, a: sp(g.a), control: sp(g.control), b: sp(g.b) };
+        return g;
+      }),
+    };
+  };
+
+  // Suppress duplicate/artificial split seam lines right along x = 0 between subdomain 1 and subdomain 2
+  const pieces: ProjectedPiece[] = [];
+  for (const p of [...pieces1, ...pieces2]) {
+    if (p.visibility !== 'VISIBLE') continue;
+    if (isOnHingeX(p)) continue;
+    pieces.push(shiftPiece(p));
+  }
+
+  safeDelete(sub1Shape);
+  safeDelete(sub2RotShape);
+
+  const shiftedPolys = cutPolys2D.map((poly) => ({
+    ...poly,
+    outer: poly.outer.map(([x, y]): Vec2 => [x + shiftU, y + shiftV]),
+    holes: poly.holes.map((h) => h.map(([x, y]): Vec2 => [x + shiftU, y + shiftV])),
+  }));
+  const shiftedSegs = cutSegs2D.map((s) => ({
+    ...s,
+    a: [s.a[0] + shiftU, s.a[1] + shiftV] as Vec2,
+    b: [s.b[0] + shiftU, s.b[1] + shiftV] as Vec2,
+  }));
+
+  if (capFacesCount === 0) {
+    sectionWarnings.push('I piani concorrenti non intersecano materiale solido.');
+  }
+
+  const sectionMesh: MeshData =
+    secPositions.length === 0
+      ? {
+          coordinate_frame: 'TEACHING_FRAME',
+          units: 'mm',
+          positions: [],
+          indices: [],
+          faces: [],
+          bounds: [0, 0, 0, 0, 0, 0],
+          deflection_mm: payload.deflectionMm ?? 0.12,
+        }
+      : {
+          coordinate_frame: 'TEACHING_FRAME',
+          units: 'mm',
+          positions: secPositions,
+          indices: secIndices,
+          faces: secFaces,
+          bounds: [minX, minY, minZ, maxX, maxY, maxZ],
+          deflection_mm: payload.deflectionMm ?? 0.12,
+        };
+
+  return {
+    sectionMesh,
+    cutPolygons2D: shiftedPolys,
+    cutSegments2D: shiftedSegs,
+    cutAreaPlane1Mm2: Number(cutAreaPlane1Mm2.toFixed(4)),
+    cutAreaPlane2Mm2: Number(cutAreaPlane2Mm2.toFixed(4)),
+    sectionValidation: {
+      isSolidValid: secPositions.length > 0 && secFaces.length > 0,
+      capFacesCount,
+      bodyCount: Math.max(ext1.rawMesh.bodyCount ?? 1, ext2.rawMesh.bodyCount ?? 1),
+      warnings: sectionWarnings,
+    },
+    pieces,
+  };
+}
+
 async function handleDisplayMesh(payload: { handleId: string; teaching: TeachingFrame }): Promise<MeshData> {
   const oc = await getOc();
   const entry = models.get(payload.handleId);
@@ -3099,6 +3540,9 @@ if (!isMainThread && parentPort) {
           break;
         case 'SECTION':
           data = await handleSection(msg.payload);
+          break;
+        case 'CONCURRENT_SECTION':
+          data = await handleConcurrentSection(msg.payload);
           break;
         case 'MESH':
           data = await handleDisplayMesh(msg.payload);

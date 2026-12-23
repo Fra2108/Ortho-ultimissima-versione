@@ -1,3 +1,5 @@
+import { cleanGenerators } from './displayGeometry.ts';
+import { buildConcurrentSectionDefinition, swungFrame, unfold } from './alignedSection.ts';
 import crypto from 'node:crypto';
 import {
   ApiV2Error,
@@ -12,6 +14,7 @@ import {
   type HealthResponse,
   type MeshData,
   type OrientationCandidate,
+  type ParentViewCandidate,
   type ProjectionQuality,
   type RuleDiagnosticRecord,
   type SheetExportResult,
@@ -23,11 +26,22 @@ import {
   type WireView,
 } from './types.ts';
 import {
+  buildAuxiliaryViewingArrow,
   buildConcurrentPlaneProjection,
+  buildPartialAuxiliaryCurves,
   canonicalViewFrame,
+  clipDraftingToBoundary,
+  computeAuxiliaryFoldTransform,
   concurrentPlaneToViewFrame,
+  cross3,
+  dot3,
+  negate3,
   frameKey,
+  norm3,
   resolveFrame,
+  selectBestAuxiliaryParentView,
+  sub3,
+  verifyAuxiliaryTrueSize,
 } from './frames.ts';
 import { adviseOrientations } from './orientationAdvisor.ts';
 import { computeTeachingBounds, triangulateInTeachingFrame, type RawMesh } from './stepLoader.ts';
@@ -189,8 +203,8 @@ function buildSheetWithAudit(
   const sectionSpecs: SectionSpecInput[] = [];
   for (const v of views) {
     for (const a of v.annotations ?? []) {
-      if (names.includes(a.label)) {
-        sectionSpecs.push({ view: a.section_view, offset_mm: a.depth_mm, label: a.label });
+      if (names.includes(a.label) && !sectionSpecs.some(s=>s.label===a.label)) {
+        sectionSpecs.push({ view: a.section_view, offset_mm: a.depth_mm, label: a.label, swing_deg: (a as typeof a & {swing_deg?:number}).swing_deg });
       }
     }
   }
@@ -232,6 +246,7 @@ function buildSheetWithAudit(
     metadata: options.metadata ?? {},
     hidden_by_view: options.hidden_by_view ?? {},
     section_replacements: replacements,
+    ...(options.auxiliary_overrides ? { auxiliary_overrides: options.auxiliary_overrides } : {}),
   };
 
   let sheet;
@@ -881,7 +896,7 @@ export async function executeCadJob(
         opKey: 'candidates',
       });
       result.orientation_candidates = session.remember('candidates', candKey, () =>
-        adviseOrientations(rawMesh, rawMesh.bounds)
+        adviseOrientations(rawMesh, rawMesh.bounds, true)
       );
       timings.total_ms = Math.round(performance.now() - tJob0);
       result.timings = timings;
@@ -942,6 +957,7 @@ export async function executeCadJob(
         tolerances: tol,
         diagnostics: prevProj.diagnostics,
       };
+      cleanGenerators(rawMesh, previewWire);
       result.preview = previewWire;
       result.backend = 'MESH';
       result.effective_backend = 'MESH';
@@ -1080,6 +1096,7 @@ export async function executeCadJob(
 
     result.face_projections = {};
     for (const v of views) {
+      cleanGenerators(rawMesh, v);
       result.face_projections[v.name] = faceProjection(v, box);
     }
 
@@ -1096,6 +1113,90 @@ export async function executeCadJob(
       const offset = typeof sec.offset_mm === 'number' ? sec.offset_mm : 0;
       progress(`Sezione ${label}`);
       const frame = canonicalViewFrame(teaching, name);
+      const swing = sec.swing_deg == null ? null : swungFrame(frame, offset, sec.swing_deg);
+      if (swing && sec.swing_deg != null) {
+        const concDef = buildConcurrentSectionDefinition({
+          label,
+          parentViewId: name,
+          baseFrame: frame,
+          depthMm: offset,
+          swingDeg: sec.swing_deg,
+          viewingSide: 1,
+          showFoldAxis: true,
+        });
+        if (typeof activeBackend.concurrentSection === 'function') {
+          const cKey = buildCacheKey({
+            modelId,
+            backendKind: activeBackend.kind,
+            backendVersion: activeBackend.version,
+            opKey: `csec2d|${frameKey(frame)}|${offset}|${sec.swing_deg}|${relevanceMode}`,
+          });
+          const cRes = await session.rememberAsync(
+            'views',
+            cKey,
+            async (sig) => {
+              return await activeBackend.concurrentSection!(
+                importResult.handleId,
+                teaching,
+                frame,
+                concDef,
+                tol,
+                { relevance: relevanceMode, signal: sig }
+              );
+            },
+            { signal: jobController.signal }
+          );
+          views.push({
+            name: label,
+            frame,
+            curves: cRes.legacyCurves,
+            drafting: cRes.drafting ?? [],
+            hatching: cRes.hatching ?? [],
+            section: true,
+            section_mode: 'FULL',
+            source_view: name,
+            quality: 'exact',
+            cut_segments: cRes.cutSegments2D,
+            rib_exclude_polys: cRes.ribExcludePolys,
+            ...(cRes.sectionValidation ? { section_validation: cRes.sectionValidation } : {}),
+            ...(cRes.concurrentSection ? { concurrent_section: cRes.concurrentSection } : {}),
+            metrics: {
+              visible_count: cRes.legacyCurves.filter((c) => c.visibility === 'VISIBLE').length,
+              hidden_count: cRes.legacyCurves.filter((c) => c.visibility === 'HIDDEN').length,
+              omitted_count: cRes.omittedCount ?? 0,
+            },
+            provenance: [],
+            pieces: cRes.pieces,
+            quality_report: cRes.qualityReport,
+            validation_status: cRes.validationStatus,
+            stage_trace: cRes.stages,
+            features: cRes.features,
+            axial_groups: cRes.axialGroups,
+            tolerances: tol,
+            diagnostics: cRes.diagnostics,
+            ...(cRes.sectionTopology ? { section_topology: cRes.sectionTopology } : {}),
+            ...(cRes.evidenceDiagnostics ? { evidence_diagnostics: cRes.evidenceDiagnostics } : {}),
+            ...(cRes.level1Hash ? { level1_hash: cRes.level1Hash } : {}),
+            ...(cRes.tolerancePolicySummary ? { tolerance_policy_summary: cRes.tolerancePolicySummary } : {}),
+            ...(cRes.canonicalView
+              ? { canonical_view: { ...cRes.canonicalView, viewId: label, parentViewId: name } }
+              : {}),
+          });
+          continue;
+        }
+        // Fallback when backend lacks concurrentSection()
+        const secResFb = await activeBackend.section(importResult.handleId, teaching, frame, offset, tol, {
+          relevance: relevanceMode,
+          signal: jobController.signal,
+        });
+        const secondFb = await activeBackend.section(importResult.handleId, teaching, swing, 0, tol, {
+          relevance: relevanceMode,
+          signal: jobController.signal,
+        });
+        views.push(unfold(secResFb, secondFb, frame, name, label, { definition: concDef }));
+        continue;
+      }
+
       const secKey = buildCacheKey({
         modelId,
         backendKind: activeBackend.kind,
@@ -1125,7 +1226,6 @@ export async function executeCadJob(
         },
         { signal: jobController.signal }
       );
-
       const secWire: WireView = {
         name: label,
         frame,
@@ -1166,17 +1266,43 @@ export async function executeCadJob(
 
     // Concurrent-plane auxiliary orthogonal projections (distinct view IDs; never mutates canonical frames!)
     const reqAux = Array.isArray(request.auxiliary_planes) ? (request.auxiliary_planes as Array<Record<string, unknown>>) : [];
+    const usedAuxLetters = new Set<string>();
+    const pickAuxLetter = (preferredId: string, idx: number): string => {
+      const m = preferredId.match(/^AUX_([A-Z]+)$/i);
+      if (m && !usedAuxLetters.has(m[1].toUpperCase())) {
+        usedAuxLetters.add(m[1].toUpperCase());
+        return m[1].toUpperCase();
+      }
+      for (let k = idx; k < idx + 26; k++) {
+        const ch = String.fromCharCode(65 + (k % 26));
+        if (!usedAuxLetters.has(ch)) {
+          usedAuxLetters.add(ch);
+          return ch;
+        }
+      }
+      const fallback = `A${idx + 1}`;
+      usedAuxLetters.add(fallback);
+      return fallback;
+    };
+
     for (let ai = 0; ai < reqAux.length; ai++) {
       checkCancelled();
       const spec = reqAux[ai];
       const auxId = String(spec.id ?? `AUX_${String.fromCharCode(65 + ai)}`);
-      if (canonicalNames.has(auxId)) {
+      if (views.some(v => v.name === auxId)) {
         throw new ApiV2Error('INVALID_REQUEST', 'Auxiliary view ID must be distinct from canonical views');
       }
-      const parentViewId = VIEW_KINDS.includes(String(spec.parent_view_id ?? spec.parentViewId ?? 'FRONT') as ViewKind)
-        ? (String(spec.parent_view_id ?? spec.parentViewId ?? 'FRONT') as ViewKind)
-        : 'FRONT';
-      const parentFrame = canonicalViewFrame(teaching, parentViewId);
+      const letter = pickAuxLetter(auxId, ai);
+      const displayLabel =
+        typeof spec.display_label === 'string' && spec.display_label.trim()
+          ? spec.display_label.trim()
+          : typeof spec.displayLabel === 'string' && spec.displayLabel.trim()
+            ? spec.displayLabel.trim()
+            : `VISTA ${letter}`;
+      const rawParentReq = String(spec.parent_view_id ?? spec.parentViewId ?? 'AUTO').toUpperCase();
+      const requestedParent: ViewKind | 'AUTO' = VIEW_KINDS.includes(rawParentReq as ViewKind)
+        ? (rawParentReq as ViewKind)
+        : 'AUTO';
       const auxNormal =
         Array.isArray(spec.normal) && spec.normal.length === 3
           ? (spec.normal as [number, number, number])
@@ -1185,6 +1311,56 @@ export async function executeCadJob(
         Array.isArray(spec.origin) && spec.origin.length === 3
           ? (spec.origin as [number, number, number])
           : undefined;
+
+      // Evaluate canonical parent views geometrically (edgeOnError, visibility, edge clarity, layout space)
+      let parentViewId: ViewKind = requestedParent === 'AUTO' ? 'FRONT' : requestedParent;
+      let parentViewSelection: import('./types.ts').ParentViewSelectionResult | undefined;
+      if (auxNormal) {
+        const faceNLen = norm3(auxNormal) || 1;
+        const nF: [number, number, number] = [auxNormal[0] / faceNLen, auxNormal[1] / faceNLen, auxNormal[2] / faceNLen];
+        const bCenter: [number, number, number] = [
+          (rawMesh.bounds[0] + rawMesh.bounds[3]) * 0.5,
+          (rawMesh.bounds[1] + rawMesh.bounds[4]) * 0.5,
+          (rawMesh.bounds[2] + rawMesh.bounds[5]) * 0.5,
+        ];
+        const bSpan = Math.max(
+          rawMesh.bounds[3] - rawMesh.bounds[0],
+          rawMesh.bounds[4] - rawMesh.bounds[1],
+          rawMesh.bounds[5] - rawMesh.bounds[2],
+          1
+        );
+        const targetPt = auxOrigin ?? bCenter;
+        const candidates: ParentViewCandidate[] = VIEW_KINDS.filter((vk) =>
+          views.some((vw) => vw.name === vk)
+        ).map((vk) => {
+          const vw = views.find((x) => x.name === vk)!;
+          const vDir = vw.frame.view_direction;
+          const relDepth = dot3(sub3(targetPt, bCenter), vDir) / (bSpan * 0.5);
+          // Positive relDepth means face sits on the observer-facing half of the part for this view.
+          const visibilityRatio = Math.max(0.15, Math.min(1.0, 0.55 + relDepth * 0.45));
+          const edgeOnErr = Math.abs(dot3(nF, vDir));
+          const visCurvesCount = vw.curves.filter((c) => c.visibility === 'VISIBLE').length;
+          const totCurvesCount = Math.max(1, vw.curves.length);
+          const edgeClarity = Math.max(0.1, Math.min(1.0, (1 - edgeOnErr) * 0.65 + (visCurvesCount / totCurvesCount) * 0.35));
+          return {
+            id: vk,
+            frame: vw.frame,
+            visibilityRatio,
+            occluded: false,
+            edgeClarity,
+            layoutSpaceScore: vk === 'LEFT' || vk === 'RIGHT' ? 0.85 : vk === 'FRONT' ? 0.8 : 0.72,
+          };
+        });
+        if (candidates.length > 0) {
+          parentViewSelection = selectBestAuxiliaryParentView({
+            faceNormal: Boolean(spec.inverted) ? negate3(nF) : nF,
+            candidates,
+            preferredViewId: requestedParent,
+          });
+          parentViewId = parentViewSelection.selectedViewId;
+        }
+      }
+      const parentFrame = canonicalViewFrame(teaching, parentViewId);
       const tiltAngleDeg =
         typeof spec.tilt_angle_deg === 'number'
           ? spec.tilt_angle_deg
@@ -1193,18 +1369,73 @@ export async function executeCadJob(
             : auxNormal
               ? 0
               : 45;
+      const displayMode: 'FULL' | 'PARTIAL' =
+        String(spec.display_mode ?? spec.displayMode ?? 'PARTIAL').toUpperCase() === 'FULL'
+          ? 'FULL'
+          : 'PARTIAL';
+      const placementMode: 'ALIGNED' | 'FREE' =
+        String(spec.placement_mode ?? spec.placementMode ?? 'ALIGNED').toUpperCase() === 'FREE'
+          ? 'FREE'
+          : 'ALIGNED';
+      const showDirectionArrow =
+        spec.show_direction_arrow !== undefined
+          ? Boolean(spec.show_direction_arrow)
+          : spec.showDirectionArrow !== undefined
+            ? Boolean(spec.showDirectionArrow)
+            : true;
+      const showHiddenEdges =
+        spec.show_hidden_edges !== undefined
+          ? Boolean(spec.show_hidden_edges)
+          : spec.showHiddenEdges !== undefined
+            ? Boolean(spec.showHiddenEdges)
+            : displayMode === 'FULL';
+      const breakLineStyle: 'FREEHAND' | 'ZIGZAG' =
+        String(spec.break_line_style ?? spec.breakLineStyle ?? 'FREEHAND').toUpperCase() === 'ZIGZAG'
+          ? 'ZIGZAG'
+          : 'FREEHAND';
+      const rawPartial = (spec.partial_region ?? spec.partialRegion) as
+        | { featureIds?: string[]; marginMm?: number; margin_mm?: number }
+        | undefined;
+      const marginMm =
+        typeof rawPartial?.marginMm === 'number' && Number.isFinite(rawPartial.marginMm) && rawPartial.marginMm >= 0
+          ? rawPartial.marginMm
+          : typeof rawPartial?.margin_mm === 'number' && Number.isFinite(rawPartial.margin_mm) && rawPartial.margin_mm >= 0
+            ? rawPartial.margin_mm
+            : 10;
+      const sourceFaceId =
+        spec.source_face_id !== undefined && spec.source_face_id !== null
+          ? String(spec.source_face_id)
+          : spec.sourceFaceId !== undefined && spec.sourceFaceId !== null
+            ? String(spec.sourceFaceId)
+            : undefined;
+      const freeOffsetRaw = spec.free_offset_mm ?? spec.freeOffsetMm;
+      const freeOffsetMm: [number, number] | undefined =
+        Array.isArray(freeOffsetRaw) &&
+        freeOffsetRaw.length === 2 &&
+        typeof freeOffsetRaw[0] === 'number' &&
+        typeof freeOffsetRaw[1] === 'number' &&
+        Number.isFinite(freeOffsetRaw[0]) &&
+        Number.isFinite(freeOffsetRaw[1])
+          ? [freeOffsetRaw[0], freeOffsetRaw[1]]
+          : undefined;
+      const graphicRotRaw = spec.graphic_rotation_deg ?? spec.graphicRotationDeg;
+      const graphicRotationDeg =
+        typeof graphicRotRaw === 'number' && Number.isFinite(graphicRotRaw) ? graphicRotRaw : undefined;
+
       const cp = buildConcurrentPlaneProjection({
         id: auxId,
         parentViewId,
         parentFrame,
-        auxiliaryNormal: auxNormal,
+        // Picked face normals are outward; camera line-of-sight points INTO the part (-faceNormal)
+        auxiliaryNormal: auxNormal ? negate3(auxNormal) : undefined,
         tiltAngleDeg,
         inverted: Boolean(spec.inverted),
         origin: auxOrigin,
         projectionScale: 1,
       });
       const auxFrame = concurrentPlaneToViewFrame(cp);
-      progress(`Vista ausiliaria ${auxId}`);
+      const foldTransform2D = computeAuxiliaryFoldTransform(cp);
+      progress(`Vista ausiliaria ${displayLabel}`);
       const auxKey = buildCacheKey({
         modelId,
         backendKind: activeBackend.kind,
@@ -1223,27 +1454,204 @@ export async function executeCadJob(
           }),
         { signal: jobController.signal }
       );
-      views.push({
+
+      // Extract real 3D sample vertices belonging to the target inclined planar face (for true-size verification & partial domain)
+      const facePoints3D: Array<[number, number, number]> = [];
+      let bestFaceCenter: [number, number, number] | undefined;
+      let resolvedSourceFaceId: string | undefined = sourceFaceId;
+      let bestFaceAlign = 0;
+      const nAux = auxFrame.view_direction;
+      for (let fi = 0; fi < rawMesh.faces.length; fi++) {
+        const fInfo = rawMesh.faces[fi];
+        if (fInfo.last < fInfo.first) continue;
+        // Compute face normal & centroid from real mesh triangles
+        const i0 = rawMesh.indices[fInfo.first * 3];
+        const i1 = rawMesh.indices[fInfo.first * 3 + 1];
+        const i2 = rawMesh.indices[fInfo.first * 3 + 2];
+        const p0: [number, number, number] = [rawMesh.positions[i0 * 3], rawMesh.positions[i0 * 3 + 1], rawMesh.positions[i0 * 3 + 2]];
+        const p1: [number, number, number] = [rawMesh.positions[i1 * 3], rawMesh.positions[i1 * 3 + 1], rawMesh.positions[i1 * 3 + 2]];
+        const p2: [number, number, number] = [rawMesh.positions[i2 * 3], rawMesh.positions[i2 * 3 + 1], rawMesh.positions[i2 * 3 + 2]];
+        const cr = cross3(sub3(p1, p0), sub3(p2, p0));
+        const crLen = norm3(cr);
+        if (crLen <= 1e-8) continue;
+        const fn: [number, number, number] = [cr[0] / crLen, cr[1] / crLen, cr[2] / crLen];
+        const align = Math.abs(dot3(fn, nAux));
+        const isExplicitMatch = sourceFaceId !== undefined && String(fi) === String(sourceFaceId);
+        if (isExplicitMatch || (align >= 0.996 && align > bestFaceAlign)) {
+          if (isExplicitMatch || bestFaceAlign < 0.9999) {
+            bestFaceAlign = align;
+            if (!resolvedSourceFaceId) resolvedSourceFaceId = `face:${fi}`;
+            const pts: Array<[number, number, number]> = [];
+            let sx = 0, sy = 0, sz = 0;
+            const seen = new Set<number>();
+            for (let ti = fInfo.first; ti <= fInfo.last && pts.length < 24; ti++) {
+              for (let k = 0; k < 3; k++) {
+                const vi = rawMesh.indices[ti * 3 + k];
+                if (seen.has(vi)) continue;
+                seen.add(vi);
+                const pt: [number, number, number] = [
+                  rawMesh.positions[vi * 3],
+                  rawMesh.positions[vi * 3 + 1],
+                  rawMesh.positions[vi * 3 + 2],
+                ];
+                pts.push(pt);
+                sx += pt[0];
+                sy += pt[1];
+                sz += pt[2];
+              }
+            }
+            if (isExplicitMatch || pts.length > facePoints3D.length) {
+              facePoints3D.length = 0;
+              facePoints3D.push(...pts);
+              if (pts.length > 0) bestFaceCenter = [sx / pts.length, sy / pts.length, sz / pts.length];
+            }
+            if (isExplicitMatch) break;
+          }
+        }
+      }
+
+      const trueSizeValidation = verifyAuxiliaryTrueSize({
+        auxFrame,
+        samplePoints3D: facePoints3D,
+        targetPlaneNormal: auxNormal ?? auxFrame.view_direction,
+        cylinders: rawMesh.cylinders.map((c, ci) => ({ id: `cyl:${ci}`, axisDir: c.axisDir, isBore: c.isBore })),
+        tolMm: Math.max(0.01, tol.eps_p),
+      });
+
+      let finalAuxCurves = auxProj.legacyCurves;
+      let finalAuxDrafting = auxProj.drafting ?? [];
+      let breakLines: Array<{
+        points: Array<[number, number]>;
+        style: 'FREEHAND' | 'ZIGZAG';
+        side?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
+      }> = [];
+      let partialBoundary: import('./types.ts').PartialViewBoundary | null = null;
+      let partialSuppressedCount = 0;
+
+      if (displayMode === 'PARTIAL') {
+        const partialRes = buildPartialAuxiliaryCurves({
+          curves: auxProj.legacyCurves,
+          auxFrame,
+          regionPoints3D: facePoints3D,
+          sourceFaceId: resolvedSourceFaceId,
+          marginMm,
+          showHiddenEdges,
+          breakLineStyle,
+        });
+        finalAuxCurves = partialRes.curves;
+        breakLines = partialRes.breakLines;
+        partialBoundary = partialRes.boundary;
+        partialSuppressedCount = partialRes.suppressedCount;
+        // Clip ALL drafting entities strictly to the exact same PartialViewBoundary (zero protruding axes!)
+        finalAuxDrafting = clipDraftingToBoundary(finalAuxDrafting, partialBoundary);
+      } else if (!showHiddenEdges) {
+        const visOnly = auxProj.legacyCurves.filter((c) => c.visibility === 'VISIBLE');
+        partialSuppressedCount = auxProj.legacyCurves.length - visOnly.length;
+        finalAuxCurves = visOnly;
+      }
+
+      const visCount = finalAuxCurves.filter((c) => c.visibility === 'VISIBLE').length;
+      const hidCount = finalAuxCurves.filter((c) => c.visibility === 'HIDDEN').length;
+      const uncCount = finalAuxCurves.filter((c) => c.uncertainty).length;
+
+      let computedArrow: import('./types.ts').AuxiliaryViewingArrow | undefined;
+      if (showDirectionArrow) {
+        const parentWire = views.find((v) => v.name === parentViewId);
+        if (parentWire) {
+          computedArrow = buildAuxiliaryViewingArrow({
+            parentCurves: parentWire.curves,
+            parentFrame: parentWire.frame,
+            auxId,
+            letter,
+            displayLabel,
+            // Outward normal of the viewed face (opposite to camera view_direction)
+            auxNormal: negate3(auxFrame.view_direction),
+            faceCenter3D: bestFaceCenter ?? auxOrigin,
+          });
+          parentWire.auxiliary_arrows = [...(parentWire.auxiliary_arrows ?? []), computedArrow];
+        }
+      }
+
+      const faceNormalDiag = auxNormal ?? negate3(auxFrame.view_direction);
+      const edgeOnErrDiag = Number(Math.abs(dot3(faceNormalDiag, parentFrame.view_direction)).toFixed(6));
+      const auxDiagnostics: import('./types.ts').AuxiliaryDiagnostics = {
+        parentViewId: cp.parentViewId,
+        sourceFaceId: resolvedSourceFaceId ?? null,
+        faceNormal: [...faceNormalDiag] as [number, number, number],
+        parentViewNormal: [...parentFrame.view_direction] as [number, number, number],
+        edgeOnError: edgeOnErrDiag,
+        auxiliaryNormal: [...auxFrame.view_direction] as [number, number, number],
+        ...(computedArrow ? { directionArrow2D: [...computedArrow.direction] as [number, number] } : {}),
+        intersectionAxis: {
+          origin: [...cp.intersectionAxis.point] as [number, number, number],
+          direction: [...cp.intersectionAxis.direction] as [number, number, number],
+        },
+        foldAngleDeg: cp.foldAngleDeg,
+        projectionScale: cp.projectionScale,
+        displayMode,
+        placementMode,
+        ...(graphicRotationDeg !== undefined ? { sheetRotation: graphicRotationDeg } : {}),
+        clippingRegion: partialBoundary?.region ?? null,
+        breakLines: breakLines.map((b) => ({
+          side: b.side ?? 'RIGHT',
+          style: b.style,
+          pointCount: b.points.length,
+        })),
+        protectedFeatures: partialBoundary?.protectedFeatures ?? [],
+        ...(parentViewSelection ? { parentViewSelection } : {}),
+        trueSizeValidation,
+        visibleCurves: visCount,
+        hiddenCurves: hidCount,
+        suppressedCurves: (auxProj.omittedCounts?.omitted ?? 0) + partialSuppressedCount,
+        uncertainCurves: uncCount,
+        auditStatus:
+          trueSizeValidation.verified && uncCount === 0
+            ? ('PASS' as const)
+            : trueSizeValidation.planeParallelToAux
+              ? ('WARN' as const)
+              : ('FAIL' as const),
+      };
+
+      const auxView: WireView = {
         name: auxId,
         frame: auxFrame,
-        curves: auxProj.legacyCurves,
-        drafting: auxProj.drafting ?? [],
+        curves: finalAuxCurves,
+        drafting: finalAuxDrafting,
         hatching: [],
         section: false,
         source_view: parentViewId,
         quality: 'exact',
         classification: 'AUXILIARY_VIEW',
+        ...(breakLines.length > 0 ? { break_lines: breakLines } : {}),
+        ...(partialBoundary ? { partial_clip_bounds: partialBoundary.region } : {}),
         auxiliary_metadata: {
           parentViewId: cp.parentViewId,
           planeId: cp.auxiliaryPlane.id,
+          displayLabel,
+          letter,
+          ...(resolvedSourceFaceId ? { sourceFaceId: resolvedSourceFaceId } : {}),
           intersectionAxis: cp.intersectionAxis,
           foldAngleDeg: cp.foldAngleDeg,
+          foldAngleRad: Number(((cp.foldAngleDeg * Math.PI) / 180).toFixed(6)),
           projectionScale: cp.projectionScale,
+          displayMode,
+          placementMode,
+          showDirectionArrow,
+          showHiddenEdges,
+          breakLineStyle,
+          partialRegion: { featureIds: rawPartial?.featureIds ?? (resolvedSourceFaceId ? [resolvedSourceFaceId] : []), marginMm },
+          ...(partialBoundary ? { partialBoundary } : {}),
+          ...(parentViewSelection ? { parentViewSelection } : {}),
+          ...(freeOffsetMm ? { freeOffsetMm } : {}),
+          ...(graphicRotationDeg !== undefined ? { graphicRotationDeg } : {}),
+          foldTransform2D,
+          trueSizeValidation,
+          diagnostics: auxDiagnostics,
         },
         metrics: {
-          visible_count: auxProj.legacyCurves.filter((c) => c.visibility === 'VISIBLE').length,
-          hidden_count: auxProj.legacyCurves.filter((c) => c.visibility === 'HIDDEN').length,
-          omitted_count: auxProj.omittedCounts?.omitted ?? 0,
+          visible_count: visCount,
+          hidden_count: hidCount,
+          omitted_count: auxDiagnostics.suppressedCurves,
         },
         provenance: [],
         pieces: auxProj.pieces,
@@ -1261,7 +1669,9 @@ export async function executeCadJob(
         ...(auxProj.canonicalView
           ? { canonical_view: { ...auxProj.canonicalView, viewId: auxId, parentViewId } }
           : {}),
-      });
+      };
+      views.push(auxView);
+      cleanGenerators(rawMesh, views[views.length - 1]);
     }
     timings.section_ms = Math.round(performance.now() - tSec0);
 

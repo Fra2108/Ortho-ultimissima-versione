@@ -1343,6 +1343,55 @@ export function filterDraftingByRetainedCurves(
         }
       }
 
+      // Certified oblique arm axis (C_SMALL -> C_BIG) has tapered tangent walls that do not satisfy
+      // the strict parallel-wall symmetry check; preserve it when both anchor centers remain retained.
+      const isAllowedVis = (rc: { vis: CurveData['visibility'] }) =>
+        rc.vis === 'VISIBLE' || viewRegime !== 'rear_eclipsed_end';
+      if (d.sources.includes('cad:oblique_feature_axis') && d.constraints && d.constraints.length >= 2) {
+        const [cSmall, cBig] = d.constraints;
+        const hasSmall = retainedCircles.some(
+          (rc) => isAllowedVis(rc) && Math.hypot(rc.cx - cSmall[0], rc.cy - cSmall[1]) <= 0.5
+        );
+        const hasBig = retainedCircles.some(
+          (rc) => isAllowedVis(rc) && Math.hypot(rc.cx - cBig[0], rc.cy - cBig[1]) <= 0.5
+        );
+        if (hasSmall && hasBig) {
+          filteredOther.push(d);
+          continue;
+        }
+      }
+
+      // Certified slot bridge axis (C_BIG -> C_SLOT); preserve it when hub circle and opposing slot arcs remain retained.
+      if (d.sources.includes('cad:slot_feature_axis') && d.constraints && d.constraints.length >= 2) {
+        const [cBig, cSlot] = d.constraints;
+        const hasBig = retainedCircles.some(
+          (rc) => isAllowedVis(rc) && Math.hypot(rc.cx - cBig[0], rc.cy - cBig[1]) <= 0.5
+        );
+        const slotRTol = Math.max(0.25, effectiveTol.eps_p * 4);
+        let hasSlotPair = false;
+        for (let i = 0; i < retainedCircles.length && !hasSlotPair; i++) {
+          const a = retainedCircles[i];
+          if (!isAllowedVis(a)) continue;
+          for (let j = i + 1; j < retainedCircles.length; j++) {
+            const b = retainedCircles[j];
+            if (!isAllowedVis(b)) continue;
+            if (Math.abs(a.r - b.r) > slotRTol) continue;
+            const sep = Math.hypot(b.cx - a.cx, b.cy - a.cy);
+            if (sep < a.r * 0.35) continue;
+            const mx = (a.cx + b.cx) * 0.5;
+            const my = (a.cy + b.cy) * 0.5;
+            if (Math.hypot(mx - cSlot[0], my - cSlot[1]) <= 0.5) {
+              hasSlotPair = true;
+              break;
+            }
+          }
+        }
+        if (hasBig && hasSlotPair) {
+          filteredOther.push(d);
+          continue;
+        }
+      }
+
       // Keep a centerline only if it is a primary long body axis OR has a retained symmetric parallel wall pair
       const [a, b] = d.points;
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);

@@ -1,9 +1,10 @@
 import type { CuttingAnnotation, Vec2, ViewKind, WireView } from './types.ts';
-import { dot3, sub3 } from './frames.ts';
+import { dot3, sub3, rotateVecAroundAxis } from './frames.ts';
 
 export interface SectionSpecInput {
   view: ViewKind;
   offset_mm?: number;
+  swing_deg?: number;
   label?: string;
 }
 
@@ -30,6 +31,7 @@ export function cuttingAnnotations(
       if (targetNames && !targetNames.includes(name)) continue;
       const target = byName.get(name);
       if (!target || Math.abs(dot3(normal, target.frame.view_direction)) > 1e-8) continue;
+      if(section.swing_deg && Math.abs(dot3(frame.up,target.frame.view_direction))<.99999) continue;
       const points = target.curves.flatMap((c) => c.points);
       if (points.length === 0) continue;
 
@@ -71,6 +73,39 @@ export function cuttingAnnotations(
         [a * depth + dir[0] * lo, b * depth + dir[1] * lo],
         [a * depth + dir[0] * hi, b * depth + dir[1] * hi],
       ];
+      if (section.swing_deg) {
+        const hinge: Vec2 = [a * depth, b * depth];
+        const bentGroupId = `bent_${section.label ?? 'A-A'}_${section.view}`;
+        for (const sign of [-1, 1] as const) {
+          const rad = sign > 0 ? (section.swing_deg * Math.PI) / 180 : 0;
+          const ray = rotateVecAroundAxis(frame.right, frame.up, rad);
+          const n = rotateVecAroundAxis(normal, frame.up, rad);
+          const u = sign * dot3(ray, tf.right);
+          const v = sign * dot3(ray, tf.up);
+          let reach = 0;
+          for (const [x, y] of points) reach = Math.max(reach, (x - hinge[0]) * u + (y - hinge[1]) * v);
+          const tip: Vec2 = [hinge[0] + u * (reach + 5), hinge[1] + v * (reach + 5)];
+          const dirX = dot3(n, tf.right);
+          const dirY = dot3(n, tf.up);
+          const dirLen = Math.hypot(dirX, dirY) || 1;
+          const leg: CuttingAnnotation = {
+            kind: 'CUTTING_PLANE',
+            points: [hinge, tip],
+            direction: [dirX / dirLen, dirY / dirLen],
+            label: section.label ?? 'A-A',
+            section_view: section.view,
+            depth_mm: offsetMm,
+            swing_deg: section.swing_deg,
+            bent_group_id: bentGroupId,
+            is_bent_vertex_at_start: true,
+            is_bent_vertex_at_end: false,
+            show_start_arrow: false,
+            show_end_arrow: true,
+          };
+          annotations[name].push(leg);
+        }
+        break;
+      }
       annotations[name].push({
         kind: 'CUTTING_PLANE',
         points: endpoints,

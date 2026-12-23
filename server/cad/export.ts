@@ -132,6 +132,14 @@ export interface MakeSheetParams {
   metadata?: SheetMetadata;
   hidden_by_view?: Record<string, boolean>;
   section_replacements?: Record<string, string>;
+  auxiliary_overrides?: Record<
+    string,
+    {
+      placementMode?: 'ALIGNED' | 'FREE';
+      freeOffsetMm?: Vec2;
+      graphicRotationDeg?: number;
+    }
+  >;
 }
 
 interface ViewExtent {
@@ -174,6 +182,9 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
   const metadata = params.metadata ?? {};
   const hiddenByView = params.hidden_by_view ?? {};
   const sectionReplacements = params.section_replacements ?? {};
+  const auxiliaryOverrides = params.auxiliary_overrides ?? {};
+
+  const viewMap = new Map<string, WireView>(views.map((v) => [v.name, v]));
 
   if (![scale, widthMm, heightMm, baseGapMm, marginMm].every((x) => Number.isFinite(x) && x > 0)) {
     throw new Error('Sheet measures and scale must be positive and finite');
@@ -190,16 +201,85 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
     topY: number;
   }
 
+  interface NormalizedAuxArrowPaper {
+    tail: Vec2;
+    tip: Vec2;
+    headPoly: Vec2[];
+    lx: number;
+    ly: number;
+    letter: string;
+    auxiliaryViewId: string;
+  }
+
+  const rotatePt = (pt: Vec2, cx: number, cy: number, cosR: number, sinR: number): Vec2 => {
+    const dxR = pt[0] - cx;
+    const dyR = pt[1] - cy;
+    return [cx + dxR * cosR - dyR * sinR, cy + dxR * sinR + dyR * cosR];
+  };
+
+  const rotatePrim = (
+    prim: CurvePrimitive,
+    cx: number,
+    cy: number,
+    rad: number,
+    cosR: number,
+    sinR: number
+  ): CurvePrimitive => {
+    if (prim.type === 'circle') {
+      return {
+        type: 'circle',
+        center: rotatePt(prim.center, cx, cy, cosR, sinR),
+        radius: prim.radius,
+      };
+    }
+    if (prim.type === 'arc') {
+      return {
+        type: 'arc',
+        center: rotatePt(prim.center, cx, cy, cosR, sinR),
+        radius: prim.radius,
+        startAngle: prim.startAngle + rad,
+        endAngle: prim.endAngle + rad,
+        ccw: prim.ccw,
+      };
+    }
+    if (prim.type === 'ellipse') {
+      return {
+        type: 'ellipse',
+        center: rotatePt(prim.center, cx, cy, cosR, sinR),
+        rx: prim.rx,
+        ry: prim.ry,
+        rotation: prim.rotation + rad,
+        startAngle: prim.startAngle,
+        endAngle: prim.endAngle,
+        ccw: prim.ccw,
+        isFull: prim.isFull,
+      };
+    }
+    return { type: 'spline', closed: prim.closed };
+  };
+
   const allStrokes: Record<string, Stroke[]> = {};
   const viewExtents: Record<string, ViewExtent> = {};
   const displayLabelByView: Record<string, string> = {};
   const activeNames = new Set(views.map((v) => v.name));
   const slotRoles = new Set(views.map((v) => sectionReplacements[v.name] ?? v.name));
   const normalizedAnnsByView: Record<string, NormalizedAnnPaper[]> = {};
+  const normalizedAuxArrowsByView: Record<string, NormalizedAuxArrowPaper[]> = {};
 
   for (const v of views) {
-    displayLabelByView[v.name] =
-      v.section && !v.name.toUpperCase().startsWith('SEZIONE') ? `SEZIONE ${v.name}` : v.name;
+    if (v.classification === 'AUXILIARY_VIEW' && v.auxiliary_metadata?.displayLabel) {
+      const ov = auxiliaryOverrides[v.name];
+      const rotDeg = ov?.graphicRotationDeg ?? v.auxiliary_metadata?.graphicRotationDeg ?? 0;
+      const baseLbl = v.auxiliary_metadata.displayLabel;
+      displayLabelByView[v.name] =
+        Number.isFinite(rotDeg) && Math.abs(rotDeg) > 0.1
+          ? `${baseLbl} (ruot. ${Number(rotDeg.toFixed(1))}°)`
+          : baseLbl;
+    } else if (v.section && !v.name.toUpperCase().startsWith('SEZIONE')) {
+      displayLabelByView[v.name] = `SEZIONE ${v.name}`;
+    } else {
+      displayLabelByView[v.name] = v.name;
+    }
   }
 
   const baseSnapshots: Array<{
@@ -278,12 +358,102 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
       }
     }
 
-    allStrokes[v.name] = viewStrokes(
+    let strokesForView = viewStrokes(
       viewForStrokes,
       hiddenByView[v.name] ?? showHidden,
       showCenters,
       tangentMode
     );
+
+    // Add optional thin chain-dot fold axis line for concurrent-plane sections (ISO 128-3)
+    if (v.concurrent_section?.foldAxisLine && v.concurrent_section.definition.showFoldAxis !== false) {
+      strokesForView = [
+        ...strokesForView,
+        {
+          points: v.concurrent_section.foldAxisLine,
+          kind: 'SYMMETRY_AXIS',
+          visibility: 'VISIBLE',
+          explainId: `${v.name}_fold_axis`,
+          semanticClass: 'AUXILIARY_AXIS',
+        },
+      ];
+    }
+
+    // Track exact clipRect in unscaled view coordinates for partial auxiliary views
+    let viewClipRectLocal: [number, number, number, number] | undefined =
+      v.classification === 'AUXILIARY_VIEW' ? v.partial_clip_bounds ?? v.auxiliary_metadata?.partialBoundary?.region : undefined;
+
+    // Explicit graphic rotation ONLY in paper space for auxiliary views — never mutates v.frame or v.curves
+    const auxOverride = auxiliaryOverrides[v.name];
+    const graphicRotDeg =
+      v.classification === 'AUXILIARY_VIEW'
+        ? auxOverride?.graphicRotationDeg ?? v.auxiliary_metadata?.graphicRotationDeg ?? 0
+        : 0;
+    if (Number.isFinite(graphicRotDeg) && Math.abs(graphicRotDeg) > 1e-4) {
+      const rad = (graphicRotDeg * Math.PI) / 180;
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+      const rotCx = (minX + maxX) * 0.5;
+      const rotCy = (minY + maxY) * 0.5;
+      strokesForView = strokesForView.map((s) => ({
+        ...s,
+        points: s.points.map((pt) => rotatePt(pt, rotCx, rotCy, cosR, sinR)),
+        ...(s.primitive ? { primitive: rotatePrim(s.primitive, rotCx, rotCy, rad, cosR, sinR) } : {}),
+        ...(s.constraints ? { constraints: s.constraints.map((pt) => rotatePt(pt, rotCx, rotCy, cosR, sinR)) } : {}),
+      }));
+      // After rotating in paper space, transform clipRect to tight rotated bbox if it was orthogonal
+      if (viewClipRectLocal && Math.abs(graphicRotDeg % 90) < 1e-3) {
+        const [cx0, cy0, cx1, cy1] = viewClipRectLocal;
+        const corners = [
+          rotatePt([cx0, cy0], rotCx, rotCy, cosR, sinR),
+          rotatePt([cx1, cy0], rotCx, rotCy, cosR, sinR),
+          rotatePt([cx1, cy1], rotCx, rotCy, cosR, sinR),
+          rotatePt([cx0, cy1], rotCx, rotCy, cosR, sinR),
+        ];
+        viewClipRectLocal = [
+          Math.min(...corners.map((c) => c[0])),
+          Math.min(...corners.map((c) => c[1])),
+          Math.max(...corners.map((c) => c[0])),
+          Math.max(...corners.map((c) => c[1])),
+        ];
+      } else {
+        viewClipRectLocal = undefined;
+      }
+      let rMinX = Infinity, rMinY = Infinity, rMaxX = -Infinity, rMaxY = -Infinity;
+      for (const s of strokesForView) {
+        if (s.kind === 'BREAK_LINE' || s.kind === 'CENTERLINE' || s.kind === 'CENTERMARK' || s.kind === 'SYMMETRY_AXIS') continue;
+        for (const [x, y] of s.points) {
+          if (x < rMinX) rMinX = x;
+          if (y < rMinY) rMinY = y;
+          if (x > rMaxX) rMaxX = x;
+          if (y > rMaxY) rMaxY = y;
+        }
+        if (s.primitive?.type === 'circle') {
+          const [pcx, pcy] = s.primitive.center;
+          const r = s.primitive.radius;
+          if (pcx - r < rMinX) rMinX = pcx - r;
+          if (pcx + r > rMaxX) rMaxX = pcx + r;
+          if (pcy - r < rMinY) rMinY = pcy - r;
+          if (pcy + r > rMaxY) rMaxY = pcy + r;
+        }
+      }
+      if (Number.isFinite(rMinX) && Number.isFinite(rMaxX)) {
+        minX = rMinX;
+        minY = rMinY;
+        maxX = rMaxX;
+        maxY = rMaxY;
+      }
+    }
+
+    if (viewClipRectLocal) {
+      const cr = viewClipRectLocal;
+      // Attach exact shared clipRect to geometry & drafting strokes (never to BREAK_LINE!)
+      strokesForView = strokesForView.map((s) =>
+        s.kind === 'BREAK_LINE' ? s : { ...s, clipRect: cr }
+      );
+    }
+
+    allStrokes[v.name] = strokesForView;
 
     const pMinX = minX * scale;
     const pMinY = minY * scale;
@@ -337,16 +507,20 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
             if (tProj > tMax) tMax = tProj;
           }
           const overhang = 3.8;
-          ep0 = [rawP0[0] + ux * (tMin - overhang), rawP0[1] + uy * (tMin - overhang)];
+          if (!('swing_deg' in ann)) ep0 = [rawP0[0] + ux * (tMin - overhang), rawP0[1] + uy * (tMin - overhang)];
           ep1 = [rawP0[0] + ux * (tMax + overhang), rawP0[1] + uy * (tMax + overhang)];
         }
       }
       const lineLen = Math.hypot(ep1[0] - ep0[0], ep1[1] - ep0[1]);
       const barLen = Math.min(3.8, lineLen * 0.22);
-      const endBars: Array<[Vec2, Vec2]> = [
-        [ep0, [ep0[0] + ux * barLen, ep0[1] + uy * barLen]],
-        [[ep1[0] - ux * barLen, ep1[1] - uy * barLen], ep1],
-      ];
+      const isBentLeg = Boolean(ann.bent_group_id || 'swing_deg' in ann);
+      const endBars: Array<[Vec2, Vec2]> = [];
+      if (!isBentLeg || ann.is_bent_vertex_at_start || ann.show_start_arrow !== false) {
+        endBars.push([ep0, [ep0[0] + ux * barLen, ep0[1] + uy * barLen]]);
+      }
+      if (!isBentLeg || ann.is_bent_vertex_at_end || ann.show_end_arrow !== false) {
+        endBars.push([[ep1[0] - ux * barLen, ep1[1] - uy * barLen], ep1]);
+      }
 
       const [nx, ny] = ann.direction;
       const letter = ann.label.split('-')[0];
@@ -358,6 +532,8 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
       const clen = Math.hypot(cdx, cdy);
 
       for (let i = 0; i < endpoints.length; i++) {
+        if (i === 0 && (ann.show_start_arrow === false || (!('show_start_arrow' in ann) && 'swing_deg' in ann))) continue;
+        if (i === 1 && ann.show_end_arrow === false) continue;
         const inset = i === 0 ? Math.min(0.8, lineLen * 0.08) : -Math.min(0.8, lineLen * 0.08);
         const ax = endpoints[i][0] + ux * inset;
         const ay = endpoints[i][1] + uy * inset;
@@ -371,14 +547,17 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
         const outSign = i === 0 ? -1 : 1;
         const outX = clen > 1e-6 ? outSign * (cdx / clen) : 0;
         const outY = clen > 1e-6 ? outSign * (cdy / clen) : outSign;
-        const lx =
-          Math.abs(ny) >= 0.5 && Math.abs(outX) >= 0.25
+        const isDiagonalArrow = Math.abs(nx) > 0.15 && Math.abs(ny) > 0.15;
+        const lx = isDiagonalArrow
+          ? tail[0] - 2.8 * nx
+          : Math.abs(ny) >= 0.5 && Math.abs(outX) >= 0.25
             ? 0.5 * (ax + tail[0]) + outX * 2.5
             : Math.abs(ny) < 0.5
               ? tail[0]
               : tail[0] - 2.6 * nx;
-        const ly =
-          Math.abs(ny) >= 0.5 && Math.abs(outX) >= 0.25
+        const ly = isDiagonalArrow
+          ? tail[1] - 2.8 * ny - 1.05
+          : Math.abs(ny) >= 0.5 && Math.abs(outX) >= 0.25
             ? 0.5 * (ay + tail[1]) - 1.05
             : Math.abs(ny) < 0.5
               ? ay + (outY >= 0 ? 2.6 : -5.0)
@@ -397,6 +576,54 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
       normAnns.push({ ep0, ep1, endBars, arrows, topY: annTopY });
     }
     normalizedAnnsByView[v.name] = normAnns;
+
+    const normAuxArrows: NormalizedAuxArrowPaper[] = [];
+    for (const arr of v.auxiliary_arrows ?? []) {
+      const targetView = viewMap.get(arr.auxiliaryViewId);
+      if (!targetView) continue;
+      if (targetView.auxiliary_metadata?.showDirectionArrow === false) continue;
+      const dLen = Math.hypot(arr.direction[0], arr.direction[1]);
+      if (dLen < 1e-6) continue;
+      const ux = arr.direction[0] / dLen;
+      const uy = arr.direction[1] / dLen;
+      const tip: Vec2 = [arr.tip[0] * scale, arr.tip[1] * scale];
+      const rawTail: Vec2 = [arr.tail[0] * scale, arr.tail[1] * scale];
+      const rawShaft = Math.hypot(tip[0] - rawTail[0], tip[1] - rawTail[1]);
+      const shaftLen = Math.max(6.2, Math.min(11.0, rawShaft));
+      const tail: Vec2 = [tip[0] - ux * shaftLen, tip[1] - uy * shaftLen];
+      const headLen = 2.6;
+      const headHalfW = 0.85;
+      const px = -uy;
+      const py = ux;
+      const headPoly: Vec2[] = [
+        [tip[0] - ux * headLen + px * headHalfW, tip[1] - uy * headLen + py * headHalfW],
+        tip,
+        [tip[0] - ux * headLen - px * headHalfW, tip[1] - uy * headLen - py * headHalfW],
+        [tip[0] - ux * headLen + px * headHalfW, tip[1] - uy * headLen + py * headHalfW],
+      ];
+      const lx = tail[0] - ux * 2.8;
+      const ly = tail[1] - uy * 2.8 - 1.05;
+      normAuxArrows.push({
+        tail,
+        tip,
+        headPoly,
+        lx,
+        ly,
+        letter: arr.letter,
+        auxiliaryViewId: arr.auxiliaryViewId,
+      });
+      inkMinX = Math.min(inkMinX, tip[0], tail[0], lx - 2.2);
+      inkMaxX = Math.max(inkMaxX, tip[0], tail[0], lx + 2.2);
+      inkMinY = Math.min(inkMinY, tip[1], tail[1], ly - 0.9);
+      inkMaxY = Math.max(inkMaxY, tip[1], tail[1], ly + 3.2);
+      draftMinX = Math.min(draftMinX, tip[0], tail[0], lx - 2.2);
+      draftMinY = Math.min(draftMinY, tip[1], tail[1], ly - 0.9);
+      if (Math.max(tip[1], tail[1], ly + 3.2) > maxY * scale) {
+        labelY = Math.max(labelY, Math.max(tip[1], tail[1], ly + 3.2) + 3.5);
+      }
+    }
+    normalizedAuxArrowsByView[v.name] = normAuxArrows;
+
     baseSnapshots.push({
       v,
       ptsLen: pts.length,
@@ -681,6 +908,10 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
       const extraNames = Object.keys(allStrokes).filter((n) => !anchors[n]);
       for (const name of extraNames) {
         const ext = viewExtents[name];
+        const vw = viewMap.get(name);
+        const auxMeta = vw?.classification === 'AUXILIARY_VIEW' ? vw.auxiliary_metadata : undefined;
+        const auxOverride = auxiliaryOverrides[name];
+        const placementMode = auxOverride?.placementMode ?? auxMeta?.placementMode ?? 'ALIGNED';
         const hw = textWidthMm(displayLabelByView[name] ?? name, 3) * 0.5 + 0.8;
         const topClear = Math.max(ext.labelY + 3.8, ext.inkMaxY);
         const wBox = Math.max(ext.inkMaxX, ext.cx + hw) - Math.min(ext.inkMinX, ext.cx - hw);
@@ -695,30 +926,75 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
         }
 
         const slotCandidates: Vec2[] = [];
-        if (explicitGap) {
-          slotCandidates.push([f.cx - ext.cx, unionMinY - gapTarget - minClearTarget - topClear]);
-        } else {
-          slotCandidates.push([unionMaxX + gapTarget - Math.min(ext.inkMinX, ext.cx - hw), f.cy - ext.cy]);
-          if ('TOP' in anchors && 'RIGHT' in anchors) {
-            slotCandidates.push([anchors.RIGHT[0] + r.cx - ext.cx, anchors.TOP[1] + t.cy - ext.cy]);
+        let isExplicitFreePos = false;
+
+        if (auxMeta) {
+          const resolvedParentName =
+            (auxMeta.parentViewId in anchors ? auxMeta.parentViewId : null) ??
+            ('FRONT' in anchors ? 'FRONT' : Object.keys(anchors)[0]);
+          const parentAnchor = resolvedParentName ? anchors[resolvedParentName] : ([0, 0] as Vec2);
+          const parentExt = (resolvedParentName ? viewExtents[resolvedParentName] : undefined) ?? f;
+          const parentCx = parentAnchor[0] + parentExt.cx;
+          const parentCy = parentAnchor[1] + parentExt.cy;
+          const freeOff = auxOverride?.freeOffsetMm ?? auxMeta.freeOffsetMm;
+
+          if (placementMode === 'FREE' && freeOff && Number.isFinite(freeOff[0]) && Number.isFinite(freeOff[1])) {
+            slotCandidates.push([parentCx + freeOff[0] - ext.cx, parentCy + freeOff[1] - ext.cy]);
+            isExplicitFreePos = true;
           }
-          if ('BOTTOM' in anchors && 'RIGHT' in anchors) {
-            slotCandidates.push([anchors.RIGHT[0] + r.cx - ext.cx, anchors.BOTTOM[1] + b.cy - ext.cy]);
+
+          if (placementMode === 'ALIGNED' && !isExplicitFreePos) {
+            const rawDir = auxMeta.foldTransform2D?.unfoldDir2DInParent ?? [0, 1];
+            const dLen = Math.hypot(rawDir[0], rawDir[1]);
+            const ux = dLen > 1e-6 ? rawDir[0] / dLen : 0;
+            const uy = dLen > 1e-6 ? rawDir[1] / dLen : 1;
+            const pHalfW = (parentExt.inkMaxX - parentExt.inkMinX) * 0.5;
+            const pHalfH = (parentExt.inkMaxY - parentExt.inkMinY) * 0.5;
+            const aHalfW = wBox * 0.5;
+            const aHalfH = hBox * 0.5;
+            const baseDist =
+              Math.abs(ux) * (pHalfW + aHalfW) +
+              Math.abs(uy) * (pHalfH + aHalfH) +
+              gapTarget +
+              (uy > 0.25 ? 4.5 : 0);
+
+            for (const mult of [1.0, 1.25, 1.55, 1.9, 2.3]) {
+              const dist = baseDist * mult;
+              slotCandidates.push([
+                parentCx + ux * dist - ext.cx,
+                parentCy + uy * dist - ext.cy,
+              ]);
+            }
           }
-          slotCandidates.push([f.cx - ext.cx, unionMinY - gapTarget - minClearTarget - topClear]);
-          slotCandidates.push([unionMinX - gapTarget - Math.max(ext.inkMaxX, ext.cx + hw), f.cy - ext.cy]);
+        }
+
+        if (!isExplicitFreePos) {
+          if (explicitGap) {
+            slotCandidates.push([f.cx - ext.cx, unionMinY - gapTarget - minClearTarget - topClear]);
+          } else {
+            slotCandidates.push([unionMaxX + gapTarget - Math.min(ext.inkMinX, ext.cx - hw), f.cy - ext.cy]);
+            if ('TOP' in anchors && 'RIGHT' in anchors) {
+              slotCandidates.push([anchors.RIGHT[0] + r.cx - ext.cx, anchors.TOP[1] + t.cy - ext.cy]);
+            }
+            if ('BOTTOM' in anchors && 'RIGHT' in anchors) {
+              slotCandidates.push([anchors.RIGHT[0] + r.cx - ext.cx, anchors.BOTTOM[1] + b.cy - ext.cy]);
+            }
+            slotCandidates.push([f.cx - ext.cx, unionMinY - gapTarget - minClearTarget - topClear]);
+            slotCandidates.push([unionMinX - gapTarget - Math.max(ext.inkMaxX, ext.cx + hw), f.cy - ext.cy]);
+          }
         }
 
         let bestCand: { pos: Vec2; shift: { dx: number; dy: number }; score: number } | null = null;
-        for (const pos of slotCandidates) {
+        for (let ci = 0; ci < slotCandidates.length; ci++) {
+          const pos = slotCandidates[ci];
           const candRect = buildViewBoxRect(name, pos[0], pos[1]);
           const collides = placedRects.some((p) =>
             rectsOverlapLocal(p, candRect.minX, candRect.minY, candRect.maxX, candRect.maxY, minClearTarget * 0.7)
           );
-          if (collides) continue;
+          if (collides && !isExplicitFreePos) continue;
           const trialRects = [...placedRects, candRect];
           const shift = findBalancedPlacement(trialRects);
-          if (!shift) continue;
+          if (!shift && !isExplicitFreePos) continue;
           const totalMinX = Math.min(unionMinX, candRect.minX);
           const totalMaxX = Math.max(unionMaxX, candRect.maxX);
           const totalMinY = Math.min(unionMinY, candRect.minY);
@@ -727,9 +1003,19 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
             (totalMaxX - totalMinX) / Math.max(1, widthMm - 2 * marginMm),
             (totalMaxY - totalMinY) / Math.max(1, heightMm - 2 * marginMm)
           );
-          const areaPenalty = (totalMaxX - totalMinX) * (totalMaxY - totalMinY) * 0.0001 + aspectRatio * 10 + (wBox * hBox > 0 ? 0 : 1);
+          // Strongly prefer earlier aligned ray candidates for AUXILIARY_ALIGNED
+          const alignBonus = auxMeta && placementMode === 'ALIGNED' ? ci * 12 : 0;
+          const areaPenalty =
+            (totalMaxX - totalMinX) * (totalMaxY - totalMinY) * 0.0001 +
+            aspectRatio * 10 +
+            alignBonus +
+            (wBox * hBox > 0 ? 0 : 1);
           if (!bestCand || areaPenalty < bestCand.score) {
-            bestCand = { pos, shift, score: areaPenalty };
+            bestCand = { pos, shift: shift ?? { dx: 0, dy: 0 }, score: areaPenalty };
+          }
+          // Accept the first clean aligned ray position immediately for deterministic unfolding
+          if (auxMeta && placementMode === 'ALIGNED' && ci === 0 && !collides && shift) {
+            break;
           }
         }
 
@@ -821,6 +1107,14 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
     const viewCuts = cutSegsByView[name] ?? [];
     for (const s of strokes) {
       const mapped = s.points.map(([x, y]): Vec2 => [ax + x * scale, ay + y * scale]);
+      const mappedClipRect: [number, number, number, number] | undefined = s.clipRect
+        ? [
+            ax + s.clipRect[0] * scale,
+            ay + s.clipRect[1] * scale,
+            ax + s.clipRect[2] * scale,
+            ay + s.clipRect[3] * scale,
+          ]
+        : undefined;
       if (
         viewCuts.length > 0 &&
         !s.primitive &&
@@ -838,6 +1132,7 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
             ...(s.geometryRole ? { geometryRole: s.geometryRole } : {}),
             ...(s.renderingStyle ? { renderingStyle: s.renderingStyle } : {}),
             ...(s.tangentMeta ? { tangentMeta: s.tangentMeta } : {}),
+            ...(mappedClipRect ? { clipRect: mappedClipRect } : {}),
           });
         }
       } else {
@@ -855,6 +1150,7 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
           ...(s.geometryRole ? { geometryRole: s.geometryRole } : {}),
           ...(s.renderingStyle ? { renderingStyle: s.renderingStyle } : {}),
           ...(s.tangentMeta ? { tangentMeta: s.tangentMeta } : {}),
+          ...(mappedClipRect ? { clipRect: mappedClipRect } : {}),
         });
       }
     }
@@ -901,6 +1197,25 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
         labels[labelIdx] = [lx, Math.max(ly, ay + ann.topY + 5), lname];
       }
     }
+
+    for (const auxArr of normalizedAuxArrowsByView[view.name] ?? []) {
+      placed.push({
+        points: [
+          [ax + auxArr.tail[0], ay + auxArr.tail[1]],
+          [ax + auxArr.tip[0], ay + auxArr.tip[1]],
+        ],
+        kind: 'AUX_VIEW_ARROW',
+        visibility: 'VISIBLE',
+        explainId: `${auxArr.auxiliaryViewId}_view_arrow`,
+      });
+      placed.push({
+        points: auxArr.headPoly.map(([hx, hy]): Vec2 => [ax + hx, ay + hy]),
+        kind: 'AUX_VIEW_ARROW',
+        visibility: 'VISIBLE',
+        explainId: `${auxArr.auxiliaryViewId}_view_arrow_head`,
+      });
+      labels.push([ax + auxArr.lx, ay + auxArr.ly, auxArr.letter]);
+    }
   }
 
   if (placed.length === 0) {
@@ -921,6 +1236,16 @@ export function makeSheet(views: WireView[], params: MakeSheetParams = {}): Buil
     ...(s.geometryRole ? { geometryRole: s.geometryRole } : {}),
     ...(s.renderingStyle ? { renderingStyle: s.renderingStyle } : {}),
     ...(s.tangentMeta ? { tangentMeta: s.tangentMeta } : {}),
+    ...(s.clipRect
+      ? {
+          clipRect: [
+            s.clipRect[0] + dx,
+            s.clipRect[1] + dy,
+            s.clipRect[2] + dx,
+            s.clipRect[3] + dy,
+          ] as [number, number, number, number],
+        }
+      : {}),
   }));
 
 
@@ -1291,6 +1616,37 @@ export function svgExport(sheet: BuiltSheet, sceneInput?: PaperScene): string {
     '<rect width="100%" height="100%" fill="white"/>',
   ];
 
+  // Collect unique partial-view clip rects so SVG emits matching <clipPath> definitions (1:1 parity with PDF!)
+  const clipDefs = new Map<string, [number, number, number, number]>();
+  const clipIdFor = (rect: [number, number, number, number]): string => {
+    const key = rect.map((v) => v.toFixed(3)).join('_');
+    let id = '';
+    if (!clipDefs.has(key)) {
+      clipDefs.set(key, rect);
+    }
+    const idx = Array.from(clipDefs.keys()).indexOf(key);
+    id = `partial-clip-${idx}`;
+    return id;
+  };
+  for (const item of scene.strokes) {
+    if (item.stroke.clipRect) clipIdFor(item.stroke.clipRect);
+  }
+  if (clipDefs.size > 0) {
+    lines.push('<defs>');
+    let ci = 0;
+    for (const [, [x0, y0, x1, y1]] of clipDefs) {
+      const rx = Math.min(x0, x1);
+      const ry = h - Math.max(y0, y1);
+      const rw = Math.max(0.01, Math.abs(x1 - x0));
+      const rh = Math.max(0.01, Math.abs(y1 - y0));
+      lines.push(
+        `<clipPath id="partial-clip-${ci}"><rect x="${rx.toFixed(4)}" y="${ry.toFixed(4)}" width="${rw.toFixed(4)}" height="${rh.toFixed(4)}"/></clipPath>`
+      );
+      ci++;
+    }
+    lines.push('</defs>');
+  }
+
   let currentKey = '';
   let inGroup = false;
   for (const item of scene.strokes) {
@@ -1311,7 +1667,8 @@ export function svgExport(sheet: BuiltSheet, sceneInput?: PaperScene): string {
     const semanticAttr = s.semanticClass ? ` data-semantic="${escapeXml(s.semanticClass)}"` : '';
     const roleAttr = s.geometryRole ? ` data-geometry-role="${escapeXml(s.geometryRole)}"` : '';
     const styleAttr = s.renderingStyle ? ` data-rendering-style="${escapeXml(s.renderingStyle)}"` : '';
-    const commonAttrs = `data-kind="${s.kind}" data-visibility="${s.visibility}"${explainAttr}${semanticAttr}${roleAttr}${styleAttr} stroke="${item.color}" stroke-width="${item.widthMm}" stroke-linecap="${item.lineCap}" stroke-linejoin="round"${dAttr}${offAttr}`;
+    const clipAttr = s.clipRect ? ` clip-path="url(#${clipIdFor(s.clipRect)})"` : '';
+    const commonAttrs = `data-kind="${s.kind}" data-visibility="${s.visibility}"${explainAttr}${semanticAttr}${roleAttr}${styleAttr}${clipAttr} stroke="${item.color}" stroke-width="${item.widthMm}" stroke-linecap="${item.lineCap}" stroke-linejoin="round"${dAttr}${offAttr}`;
 
     const primEl = svgPrimitiveElement(s, h, commonAttrs);
     if (primEl) {
@@ -1419,6 +1776,14 @@ export function pdfExport(sheet: BuiltSheet, sceneInput?: PaperScene): Buffer {
   for (const item of scene.strokes) {
     const s = item.stroke;
     content.push(`/${s.kind}_${s.visibility} BMC`);
+    if (s.clipRect) {
+      const [cx0, cy0, cx1, cy1] = s.clipRect;
+      const rx = Math.min(cx0, cx1) * factor;
+      const ry = Math.min(cy0, cy1) * factor;
+      const rw = Math.max(0.01, Math.abs(cx1 - cx0) * factor);
+      const rh = Math.max(0.01, Math.abs(cy1 - cy0) * factor);
+      content.push(`q ${rx.toFixed(5)} ${ry.toFixed(5)} ${rw.toFixed(5)} ${rh.toFixed(5)} re W n`);
+    }
     const rgb = hexToPdfRgb(item.color);
     content.push(item.lineCap === 'butt' ? '0 J 1 j' : '1 J 1 j');
     content.push(`${rgb} RG ${rgb} rg`);
@@ -1470,6 +1835,9 @@ export function pdfExport(sheet: BuiltSheet, sceneInput?: PaperScene): Buffer {
         content.push(`${(x * factor).toFixed(5)} ${(y * factor).toFixed(5)} ${idx === 0 ? 'm' : 'l'}`);
       });
       content.push('S');
+    }
+    if (s.clipRect) {
+      content.push('Q');
     }
     content.push('EMC');
   }

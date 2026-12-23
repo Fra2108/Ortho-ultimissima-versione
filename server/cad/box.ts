@@ -190,6 +190,19 @@ export function viewStrokes(
       });
     }
   }
+  if (view.break_lines && view.break_lines.length > 0) {
+    for (let i = 0; i < view.break_lines.length; i++) {
+      const bl = view.break_lines[i];
+      if (bl.points.length >= 2) {
+        result.push({
+          points: bl.points,
+          kind: 'BREAK_LINE',
+          visibility: 'VISIBLE',
+          explainId: `${view.name}_break_${i}`,
+        });
+      }
+    }
+  }
   return result;
 }
 

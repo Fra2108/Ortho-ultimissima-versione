@@ -50,6 +50,9 @@ import { SectionExplorerDock } from './components/SectionExplorerDock';
 import { SheetPreview } from './components/SheetPreview';
 import type {
   AppMode,
+  AuxiliaryBreakLineStyle,
+  AuxiliaryDisplayMode,
+  AuxiliaryPlacementMode,
   AuxiliaryPlaneSpec,
   CadPayload,
   CameraPreset,
@@ -63,6 +66,7 @@ import type {
   SelectedFacePreview,
   SheetMetadata,
   TangentDisplayMode,
+  Vec2,
   Vec3,
   ViewKind,
   WireView,
@@ -164,6 +168,7 @@ function customFrameStorageKey(filename: string): string {
 }
 
 interface AddedSectionSpec {
+  swing_deg?: number;
   view: ViewKind;
   offset_mm: number;
   label: string;
@@ -231,11 +236,22 @@ export default function App() {
   // Concurrent-plane auxiliary projections state
   const [auxiliaryOpen, setAuxiliaryOpen] = useState(false);
   const [auxPickMode, setAuxPickMode] = useState(false);
-  const [auxParentView, setAuxParentView] = useState<ViewKind>('FRONT');
+  const [auxParentView, setAuxParentView] = useState<ViewKind | 'AUTO'>('AUTO');
   const [auxAngleDeg, setAuxAngleDeg] = useState(45);
   const [auxInverted, setAuxInverted] = useState(false);
   const [auxPickedFace, setAuxPickedFace] = useState<SelectedFacePreview | null>(null);
   const [auxPreviewVisible, setAuxPreviewVisible] = useState(false);
+  const [auxDisplayMode, setAuxDisplayMode] = useState<AuxiliaryDisplayMode>('PARTIAL');
+  const [auxPlacementMode, setAuxPlacementMode] = useState<AuxiliaryPlacementMode>('ALIGNED');
+  const [auxShowArrow, setAuxShowArrow] = useState(true);
+  const [auxShowHidden, setAuxShowHidden] = useState(false);
+  const [auxBreakLineStyle, setAuxBreakLineStyle] = useState<AuxiliaryBreakLineStyle>('FREEHAND');
+  const [auxMarginMm, setAuxMarginMm] = useState(10);
+  const [auxShowRelation, setAuxShowRelation] = useState(true);
+  const [auxShowOrientTools, setAuxShowOrientTools] = useState(false);
+  const [auxOverrides, setAuxOverrides] = useState<
+    Record<string, { placementMode?: AuxiliaryPlacementMode; freeOffsetMm?: Vec2; graphicRotationDeg?: number }>
+  >({});
   const [appliedAuxPlanes, setAppliedAuxPlanes] = useState<AuxiliaryPlaneSpec[]>([]);
 
   // Single-plane section 3D / 2D state
@@ -801,8 +817,11 @@ export default function App() {
 
   const handleApplyAuxiliaryPlane = useCallback(async () => {
     if (!cadPayload || !result) return;
-    const nextIdx = appliedAuxPlanes.length;
-    const id = `AUX_${String.fromCharCode(65 + nextIdx)}`;
+    let nextIdx = 0;
+    while (appliedAuxPlanes.some((p) => p.id === 'AUX_' + String.fromCharCode(65 + nextIdx))) nextIdx++;
+    const letter = String.fromCharCode(65 + nextIdx);
+    const id = `AUX_${letter}`;
+    const displayLabel = `VISTA ${letter}`;
     const tf = result.teaching_frame;
     const worldNormal: Vec3 | undefined = auxPickedFace
       ? [
@@ -823,6 +842,16 @@ export default function App() {
       tilt_angle_deg: auxPickedFace ? 0 : auxAngleDeg,
       ...(worldNormal ? { normal: worldNormal } : {}),
       inverted: auxInverted,
+      display_label: displayLabel,
+      display_mode: auxDisplayMode,
+      placement_mode: auxPlacementMode,
+      show_direction_arrow: auxShowArrow,
+      show_hidden_edges: auxShowHidden,
+      break_line_style: auxBreakLineStyle,
+      partial_region: {
+        marginMm: Math.max(2, Math.min(40, auxMarginMm)),
+      },
+      ...(auxPickedFace ? { source_face_id: String(auxPickedFace.faceId) } : {}),
     };
     const nextList = [...appliedAuxPlanes, spec];
     setAppliedAuxPlanes(nextList);
@@ -833,9 +862,15 @@ export default function App() {
     addedSection,
     appliedAuxPlanes,
     auxAngleDeg,
+    auxBreakLineStyle,
+    auxDisplayMode,
     auxInverted,
+    auxMarginMm,
     auxParentView,
     auxPickedFace,
+    auxPlacementMode,
+    auxShowArrow,
+    auxShowHidden,
     cadPayload,
     orientation,
     result,
@@ -847,6 +882,19 @@ export default function App() {
     setAuxPickedFace(null);
     setAuxPreviewVisible(false);
   }, []);
+
+  const auxDisplayLabelById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const p of appliedAuxPlanes) {
+      map[p.id] = p.display_label ?? `VISTA ${p.id.replace(/^AUX_/, '')}`;
+    }
+    for (const v of result?.views ?? []) {
+      if (v.classification === 'AUXILIARY_VIEW' && v.auxiliary_metadata?.displayLabel) {
+        map[v.name] = v.auxiliary_metadata.displayLabel;
+      }
+    }
+    return map;
+  }, [appliedAuxPlanes, result?.views]);
 
   // Animate projection box when playing
   useEffect(() => {
@@ -910,10 +958,12 @@ export default function App() {
       render_profile: renderProfile,
       hidden_by_view: hiddenByView,
       section_replacements: replacements,
+      ...(Object.keys(auxOverrides).length > 0 ? { auxiliary_overrides: auxOverrides } : {}),
       metadata,
     };
   }, [
     addedSection,
+    auxOverrides,
     hiddenByView,
     metadata,
     renderProfile,
@@ -1093,8 +1143,9 @@ export default function App() {
     if (addedSection && !names.includes(addedSection.label)) {
       names.push(addedSection.label);
     }
+    for (const plane of appliedAuxPlanes) if (!names.includes(plane.id)) names.push(plane.id);
     return names;
-  }, [addedSection]);
+  }, [addedSection, appliedAuxPlanes]);
 
   const activeCandidate = candidates[activeCandidateIdx] ?? null;
 
@@ -1224,11 +1275,13 @@ export default function App() {
               auxiliaryPlanePreview={
                 mode === 'model3d' && auxPreviewVisible
                   ? {
-                      parentViewId: auxParentView,
+                      parentViewId: auxParentView === 'AUTO' ? 'FRONT' : auxParentView,
                       tiltAngleDeg: auxPickedFace ? 0 : auxAngleDeg,
                       normal: auxPickedFace?.normal,
                       inverted: auxInverted,
                       origin: auxPickedFace?.point,
+                      showRelation: auxShowRelation,
+                      displayMode: auxDisplayMode,
                     }
                   : null
               }
@@ -1468,8 +1521,8 @@ export default function App() {
               <>
                 {/* Floating Left: Collapsible Intelligent FRONT Proposal Card */}
                 {frontProposalOpen && (
-                  <div className="pointer-events-auto absolute top-16 left-4 z-20">
-                    <div className="cad-floating-card w-[280px] rounded-2xl border border-slate-200/70 p-3.5">
+                  <div className="pointer-events-none absolute top-16 left-4 bottom-4 z-20 flex flex-col">
+                    <div className="cad-floating-card pointer-events-auto max-h-full w-[280px] overflow-y-auto rounded-2xl border border-slate-200/70 p-3.5">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
                           <Sparkles className="h-3.5 w-3.5 text-[#0284c7]" />
@@ -1669,7 +1722,7 @@ export default function App() {
                                     onClick={() => void handleApplyFacePick()}
                                     className="rounded-lg bg-[#0284c7] px-2 py-1 font-semibold text-white hover:bg-[#0369a1] disabled:opacity-50"
                                   >
-                                    Applica
+                                    Vista ausiliaria
                                   </button>
                                   <button
                                     type="button"
@@ -1722,13 +1775,14 @@ export default function App() {
                         {auxiliaryOpen && (
                           <div className="mt-2 space-y-2 rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-2.5 text-[11px]">
                             <label className="flex flex-col gap-1">
-                              <span className="text-[10px] font-semibold text-slate-600">Piano di riferimento</span>
+                              <span className="text-[10px] font-semibold text-slate-600">Vista madre / Piano di riferimento</span>
                               <select
                                 aria-label="Piano di riferimento"
                                 value={auxParentView}
-                                onChange={(e) => setAuxParentView(e.target.value as ViewKind)}
+                                onChange={(e) => setAuxParentView(e.target.value as ViewKind | 'AUTO')}
                                 className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-900"
                               >
+                                <option value="AUTO">Automatica (da geometria faccia)</option>
                                 {ALL_VIEW_ORDER.map((v) => (
                                   <option key={v} value={v}>
                                     {v}
@@ -1736,6 +1790,100 @@ export default function App() {
                                 ))}
                               </select>
                             </label>
+
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                                Tipo di vista
+                              </span>
+                              <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/80 p-0.5 ring-1 ring-slate-200">
+                                <button
+                                  type="button"
+                                  data-testid="aux-mode-partial-btn"
+                                  onClick={() => setAuxDisplayMode('PARTIAL')}
+                                  className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                    auxDisplayMode === 'PARTIAL'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-600 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  Parziale
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid="aux-mode-full-btn"
+                                  onClick={() => setAuxDisplayMode('FULL')}
+                                  className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                    auxDisplayMode === 'FULL'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-600 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  Completa
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                                Posizionamento
+                              </span>
+                              <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/80 p-0.5 ring-1 ring-slate-200">
+                                <button
+                                  type="button"
+                                  data-testid="aux-place-aligned-btn"
+                                  onClick={() => setAuxPlacementMode('ALIGNED')}
+                                  className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                    auxPlacementMode === 'ALIGNED'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-600 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  Allineata
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid="aux-place-free-btn"
+                                  onClick={() => setAuxPlacementMode('FREE')}
+                                  className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                    auxPlacementMode === 'FREE'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-600 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  Libera
+                                </button>
+                              </div>
+                            </div>
+
+                            {auxDisplayMode === 'PARTIAL' && (
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <label className="flex flex-col gap-0.5">
+                                  <span className="text-[9.5px] font-semibold text-slate-600">Interruzione</span>
+                                  <select
+                                    aria-label="Stile linea di interruzione"
+                                    value={auxBreakLineStyle}
+                                    onChange={(e) => setAuxBreakLineStyle(e.target.value as AuxiliaryBreakLineStyle)}
+                                    className="h-7 rounded-md border border-slate-200 bg-white px-1.5 text-[10px] text-slate-900"
+                                  >
+                                    <option value="FREEHAND">Mano libera</option>
+                                    <option value="ZIGZAG">Zigzag</option>
+                                  </select>
+                                </label>
+                                <label className="flex flex-col gap-0.5">
+                                  <span className="text-[9.5px] font-semibold text-slate-600">Margine (mm)</span>
+                                  <input
+                                    type="number"
+                                    min={2}
+                                    max={40}
+                                    step={1}
+                                    aria-label="Margine vista parziale"
+                                    value={auxMarginMm}
+                                    onChange={(e) => setAuxMarginMm(Math.max(2, Math.min(40, Number(e.target.value) || 10)))}
+                                    className="h-7 rounded-md border border-slate-200 bg-white px-1.5 text-[10px] font-mono text-slate-900"
+                                  />
+                                </label>
+                              </div>
+                            )}
 
                             <button
                               type="button"
@@ -1755,30 +1903,18 @@ export default function App() {
                             </button>
 
                             {auxPickedFace && (
-                              <div className="rounded-lg bg-white/90 px-2 py-1 text-[10px] font-medium text-indigo-900 ring-1 ring-indigo-200">
-                                Faccia #{auxPickedFace.faceId} ({auxPickedFace.surfaceType})
-                              </div>
-                            )}
-
-                            {!auxPickedFace && (
-                              <div className="space-y-1">
-                                <div className="flex items-center justify-between text-[10px]">
-                                  <span className="font-semibold text-slate-600">Angolo</span>
-                                  <span className="font-mono font-bold text-indigo-700">{auxAngleDeg}°</span>
-                                </div>
-                                <input
-                                  type="range"
-                                  min={-85}
-                                  max={85}
-                                  step={5}
-                                  aria-label="Angolo piano ausiliario"
-                                  value={auxAngleDeg}
-                                  onChange={(e) => {
-                                    const val = Number(e.target.value);
-                                    setAuxAngleDeg(val === 0 ? 5 : val);
-                                  }}
-                                  className="h-1.5 w-full cursor-pointer accent-indigo-600"
-                                />
+                              <div className="flex items-center justify-between rounded-lg bg-white/90 px-2 py-1 text-[10px] font-medium text-indigo-900 ring-1 ring-indigo-200">
+                                <span>
+                                  Faccia #{auxPickedFace.faceId} ({auxPickedFace.surfaceType})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setAuxPickedFace(null)}
+                                  className="text-slate-400 hover:text-rose-600"
+                                  title="Rimuovi faccia selezionata"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
                               </div>
                             )}
 
@@ -1787,21 +1923,102 @@ export default function App() {
                                 type="button"
                                 data-testid="aux-invert-btn"
                                 onClick={() => setAuxInverted((inv) => !inv)}
-                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold text-slate-700 hover:bg-slate-50"
+                                className={`rounded-lg border px-2 py-1 text-[10px] font-semibold ${
+                                  auxInverted
+                                    ? 'border-indigo-400 bg-indigo-100 text-indigo-900'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                }`}
                               >
-                                Inverti verso
+                                Inverti direzione
                               </button>
+                              <button
+                                type="button"
+                                data-testid="aux-orient-btn"
+                                onClick={() => setAuxShowOrientTools((v) => !v)}
+                                className={`rounded-lg border px-2 py-1 text-[10px] font-semibold ${
+                                  auxShowOrientTools
+                                    ? 'border-indigo-400 bg-indigo-100 text-indigo-900'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                }`}
+                              >
+                                Regola orientamento
+                              </button>
+                            </div>
+
+                            {(auxShowOrientTools || !auxPickedFace) && (
+                              <div className="space-y-1.5 rounded-lg bg-white/80 p-2 ring-1 ring-slate-200/80">
+                                {!auxPickedFace && (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between text-[10px]">
+                                      <span className="font-semibold text-slate-600">Angolo di ribaltamento</span>
+                                      <span className="font-mono font-bold text-indigo-700">{auxAngleDeg}°</span>
+                                    </div>
+                                    <input
+                                      type="range"
+                                      min={-90}
+                                      max={90}
+                                      step={1}
+                                      aria-label="Angolo piano ausiliario"
+                                      value={auxAngleDeg}
+                                      onChange={(e) => {
+                                        const val = Number(e.target.value);
+                                        setAuxAngleDeg(val === 0 ? (auxAngleDeg > 0 ? -1 : 1) : val);
+                                      }}
+                                      className="h-1.5 w-full cursor-pointer accent-indigo-600"
+                                    />
+                                  </div>
+                                )}
+                                <label className="flex items-center justify-between gap-2 text-[10px] text-slate-700">
+                                  <span>Spigoli nascosti nella vista</span>
+                                  <input
+                                    type="checkbox"
+                                    checked={auxShowHidden}
+                                    onChange={(e) => setAuxShowHidden(e.target.checked)}
+                                    className="h-3.5 w-3.5 accent-indigo-600"
+                                  />
+                                </label>
+                              </div>
+                            )}
+
+                            <div className="space-y-1 rounded-lg bg-white/75 px-2 py-1.5 ring-1 ring-slate-200/80">
+                              <label className="flex cursor-pointer items-center justify-between gap-2 text-[10px] font-medium text-slate-700">
+                                <span>Mostra freccia direzione</span>
+                                <input
+                                  type="checkbox"
+                                  data-testid="aux-show-arrow-checkbox"
+                                  checked={auxShowArrow}
+                                  onChange={(e) => setAuxShowArrow(e.target.checked)}
+                                  className="h-3.5 w-3.5 accent-indigo-600"
+                                />
+                              </label>
+                              <label className="flex cursor-pointer items-center justify-between gap-2 text-[10px] font-medium text-slate-700">
+                                <span>Mostra relazione geometrica</span>
+                                <input
+                                  type="checkbox"
+                                  data-testid="aux-show-relation-checkbox"
+                                  checked={auxShowRelation}
+                                  onChange={(e) => {
+                                    setAuxShowRelation(e.target.checked);
+                                    if (e.target.checked) setAuxPreviewVisible(true);
+                                  }}
+                                  className="h-3.5 w-3.5 accent-indigo-600"
+                                />
+                              </label>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-1.5">
                               <button
                                 type="button"
                                 data-testid="aux-preview-btn"
                                 onClick={() => setAuxPreviewVisible((v) => !v)}
-                                className="rounded-lg border border-indigo-200 bg-white px-2 py-1 font-semibold text-indigo-700 hover:bg-indigo-50"
+                                className={`rounded-lg border px-2 py-1 font-semibold ${
+                                  auxPreviewVisible
+                                    ? 'border-indigo-400 bg-indigo-100 text-indigo-900'
+                                    : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
+                                }`}
                               >
                                 Anteprima
                               </button>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-1.5">
                               <button
                                 type="button"
                                 data-testid="aux-apply-btn"
@@ -1809,43 +2026,261 @@ export default function App() {
                                 onClick={() => void handleApplyAuxiliaryPlane()}
                                 className="rounded-lg bg-indigo-600 px-2 py-1 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                               >
-                                Applica
-                              </button>
-                              <button
-                                type="button"
-                                data-testid="aux-cancel-btn"
-                                onClick={handleCancelAuxiliaryPlane}
-                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold text-slate-700 hover:bg-slate-50"
-                              >
-                                Annulla
+                                Genera vista
                               </button>
                             </div>
 
-                            {appliedAuxPlanes.length > 0 && (
-                              <div className="space-y-1 border-t border-indigo-200/70 pt-1.5">
-                                <div className="text-[10px] font-semibold text-slate-500">Viste ausiliarie attive</div>
-                                {appliedAuxPlanes.map((p) => (
-                                  <div
-                                    key={p.id}
-                                    className="flex items-center justify-between rounded-md bg-white px-2 py-0.5 text-[10px] ring-1 ring-slate-200"
+                            <button
+                              type="button"
+                              data-testid="aux-cancel-btn"
+                              onClick={handleCancelAuxiliaryPlane}
+                              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
+                            >
+                              Annulla anteprima
+                            </button>
+
+                            {!auxPickedFace && (() => {
+                              const secParent: ViewKind = auxParentView === 'AUTO' ? 'FRONT' : auxParentView;
+                              const activeConc = result?.views?.find((v) => v.concurrent_section)?.concurrent_section;
+                              return (
+                                <div className="space-y-1 border-t border-indigo-200 pt-2">
+                                  <p className="text-[10px] text-slate-600">
+                                    Sezione concorrente A-A su {secParent}. Secondo piano ruotato di {auxAngleDeg}° attorno all'asse verticale di intersezione.
+                                  </p>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    data-testid="concurrent-section-apply-btn"
+                                    className="w-full rounded-lg bg-indigo-700 p-2 font-semibold text-white disabled:opacity-50"
+                                    onClick={() => {
+                                      const spec: AddedSectionSpec = {
+                                        view: secParent,
+                                        offset_mm: 0,
+                                        label: 'A-A',
+                                        swing_deg: auxAngleDeg,
+                                      };
+                                      setAddedSection(spec);
+                                      setReplaceSourceWithSection(false);
+                                      setAuxPreviewVisible(false);
+                                      void runProject(orientation, spec);
+                                    }}
                                   >
-                                    <span className="font-mono font-semibold text-indigo-700">
-                                      {p.id} ({p.parent_view_id})
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const nextList = appliedAuxPlanes.filter((x) => x.id !== p.id);
-                                        setAppliedAuxPlanes(nextList);
-                                        setSelectedViews((prev) => prev.filter((v) => v !== p.id));
-                                        void runProject(orientation, addedSection, nextList);
-                                      }}
-                                      className="text-rose-500 hover:text-rose-700"
+                                    Genera sezione ribaltata A-A
+                                  </button>
+                                  {activeConc && (
+                                    <div className="space-y-0.5 rounded bg-white px-1.5 py-1 text-[9.5px] text-slate-600 ring-1 ring-indigo-100">
+                                      <div className="flex items-center justify-between font-semibold">
+                                        <span>QA {activeConc.definition.label} ({activeConc.definition.includedAngleDeg.toFixed(1)}°)</span>
+                                        <span className={activeConc.qa.status === 'PASS' ? 'text-emerald-700' : activeConc.qa.status === 'WARN' ? 'text-amber-700' : 'text-rose-700'}>
+                                          {activeConc.qa.status}
+                                        </span>
+                                      </div>
+                                      <div>
+                                        L1={activeConc.qa.plane1LengthMm.toFixed(1)} + L2={activeConc.qa.plane2LengthMm.toFixed(1)} = {activeConc.qa.totalUnfoldedLengthMm.toFixed(1)} mm
+                                      </div>
+                                      <div>
+                                        Area camp.: {activeConc.qa.hatchAreaMm2.toFixed(1)} mm² · {activeConc.qa.hatchPolygonsClosed ? 'Loop chiusi' : 'Loop aperti'}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+
+                            {appliedAuxPlanes.length > 0 && (
+                              <div className="space-y-1.5 border-t border-indigo-200/70 pt-1.5">
+                                <div className="text-[10px] font-semibold text-slate-600">Viste ausiliarie attive</div>
+                                {appliedAuxPlanes.map((p) => {
+                                  const wv = result?.views?.find((v) => v.name === p.id);
+                                  const diag = wv?.auxiliary_metadata?.diagnostics;
+                                  const displayLabel =
+                                    wv?.auxiliary_metadata?.displayLabel ??
+                                    p.display_label ??
+                                    `VISTA ${p.id.replace(/^AUX_/, '')}`;
+                                  const ov = auxOverrides[p.id] ?? {};
+                                  const effPlacement =
+                                    ov.placementMode ??
+                                    wv?.auxiliary_metadata?.placementMode ??
+                                    p.placement_mode ??
+                                    'ALIGNED';
+                                  const effOff = ov.freeOffsetMm ?? [0, 0];
+                                  const effRot = ov.graphicRotationDeg ?? 0;
+
+                                  return (
+                                    <div
+                                      key={p.id}
+                                      className="space-y-1.5 rounded-lg bg-white p-2 text-[10px] ring-1 ring-slate-200"
                                     >
-                                      <X className="h-3 w-3" />
-                                    </button>
-                                  </div>
-                                ))}
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="font-semibold text-indigo-800">
+                                          {displayLabel}{' '}
+                                          <span className="font-normal text-slate-500">
+                                            ({diag?.parentViewId ?? p.parent_view_id} · {(diag?.displayMode ?? p.display_mode) === 'FULL' ? 'Completa' : 'Parziale'})
+                                          </span>
+                                        </span>
+                                        <button
+                                          type="button"
+                                          title="Rimuovi vista ausiliaria"
+                                          onClick={() => {
+                                            const nextList = appliedAuxPlanes.filter((x) => x.id !== p.id);
+                                            setAppliedAuxPlanes(nextList);
+                                            setSelectedViews((prev) => prev.filter((v) => v !== p.id));
+                                            setAuxOverrides((prev) => {
+                                              const copy = { ...prev };
+                                              delete copy[p.id];
+                                              return copy;
+                                            });
+                                            void runProject(orientation, addedSection, nextList);
+                                          }}
+                                          className="text-rose-500 hover:text-rose-700"
+                                        >
+                                          <X className="h-3 w-3" />
+                                        </button>
+                                      </div>
+
+                                      {diag && (
+                                        <div className="space-y-0.5 rounded bg-slate-50 px-1.5 py-1 text-[9.5px] text-slate-600">
+                                          <div className="flex items-center justify-between">
+                                            <span>
+                                              Pieg. {diag.foldAngleDeg.toFixed(1)}° · Scala 1:{Math.round(1 / Math.max(0.01, diag.projectionScale))}
+                                            </span>
+                                            <span
+                                              className={`font-semibold ${
+                                                diag.auditStatus === 'PASS'
+                                                  ? 'text-emerald-700'
+                                                  : diag.auditStatus === 'WARN'
+                                                    ? 'text-amber-700'
+                                                    : 'text-rose-700'
+                                              }`}
+                                            >
+                                              {diag.auditStatus}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            V:{diag.visibleCurves} H:{diag.hiddenCurves} S:{diag.suppressedCurves} U:{diag.uncertainCurves} ·{' '}
+                                            {diag.trueSizeValidation.verified ? 'Vera grandezza OK' : 'Verifica vera gr.'}
+                                          </div>
+                                          {diag.edgeOnError !== undefined && (
+                                            <div className="text-slate-500">
+                                              Vista madre: {diag.parentViewId} · err. taglio: {diag.edgeOnError.toFixed(3)}
+                                            </div>
+                                          )}
+                                          {diag.protectedFeatures && diag.protectedFeatures.length > 0 && (
+                                            <div className="text-slate-500">
+                                              Feature protette: {diag.protectedFeatures.filter((f) => f.status !== 'CUT_WARNING').length}/{diag.protectedFeatures.length}
+                                            </div>
+                                          )}
+                                          {diag.sourceFaceId && (
+                                            <div className="text-slate-500">Faccia: #{diag.sourceFaceId}</div>
+                                          )}
+                                        </div>
+                                      )}
+
+                                      <div className="grid grid-cols-2 gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setAuxOverrides((prev) => ({
+                                              ...prev,
+                                              [p.id]: { ...prev[p.id], placementMode: 'ALIGNED' },
+                                            }))
+                                          }
+                                          className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                                            effPlacement === 'ALIGNED'
+                                              ? 'border-indigo-400 bg-indigo-50 text-indigo-800'
+                                              : 'border-slate-200 bg-white text-slate-600'
+                                          }`}
+                                        >
+                                          Allineata
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setAuxOverrides((prev) => ({
+                                              ...prev,
+                                              [p.id]: {
+                                                ...prev[p.id],
+                                                placementMode: 'FREE',
+                                                freeOffsetMm: prev[p.id]?.freeOffsetMm ?? [0, 75],
+                                              },
+                                            }))
+                                          }
+                                          className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                                            effPlacement === 'FREE'
+                                              ? 'border-indigo-400 bg-indigo-50 text-indigo-800'
+                                              : 'border-slate-200 bg-white text-slate-600'
+                                          }`}
+                                        >
+                                          Libera
+                                        </button>
+                                      </div>
+
+                                      {effPlacement === 'FREE' && (
+                                        <div className="grid grid-cols-3 gap-1 pt-0.5">
+                                          <label className="flex flex-col text-[9px] text-slate-500">
+                                            ΔX mm
+                                            <input
+                                              type="number"
+                                              step={5}
+                                              value={effOff[0]}
+                                              onChange={(e) =>
+                                                setAuxOverrides((prev) => ({
+                                                  ...prev,
+                                                  [p.id]: {
+                                                    ...prev[p.id],
+                                                    placementMode: 'FREE',
+                                                    freeOffsetMm: [Number(e.target.value) || 0, effOff[1]],
+                                                  },
+                                                }))
+                                              }
+                                              className="h-6 rounded border border-slate-200 px-1 font-mono text-[9.5px] text-slate-900"
+                                            />
+                                          </label>
+                                          <label className="flex flex-col text-[9px] text-slate-500">
+                                            ΔY mm
+                                            <input
+                                              type="number"
+                                              step={5}
+                                              value={effOff[1]}
+                                              onChange={(e) =>
+                                                setAuxOverrides((prev) => ({
+                                                  ...prev,
+                                                  [p.id]: {
+                                                    ...prev[p.id],
+                                                    placementMode: 'FREE',
+                                                    freeOffsetMm: [effOff[0], Number(e.target.value) || 0],
+                                                  },
+                                                }))
+                                              }
+                                              className="h-6 rounded border border-slate-200 px-1 font-mono text-[9.5px] text-slate-900"
+                                            />
+                                          </label>
+                                          <label className="flex flex-col text-[9px] text-slate-500">
+                                            Rot°
+                                            <input
+                                              type="number"
+                                              step={5}
+                                              min={-180}
+                                              max={180}
+                                              value={effRot}
+                                              onChange={(e) =>
+                                                setAuxOverrides((prev) => ({
+                                                  ...prev,
+                                                  [p.id]: {
+                                                    ...prev[p.id],
+                                                    placementMode: 'FREE',
+                                                    graphicRotationDeg: Number(e.target.value) || 0,
+                                                  },
+                                                }))
+                                              }
+                                              className="h-6 rounded border border-slate-200 px-1 font-mono text-[9.5px] text-slate-900"
+                                            />
+                                          </label>
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
                               </div>
                             )}
                           </div>
@@ -2137,7 +2572,7 @@ export default function App() {
                         }`}
                       >
                         {active ? '✓ ' : ''}
-                        {CHIP_LABELS[v] ?? v}
+                        {auxDisplayLabelById[v] ?? CHIP_LABELS[v] ?? v}
                       </button>
                     );
                   })}
@@ -2509,7 +2944,7 @@ export default function App() {
                             key={v}
                             className="flex cursor-pointer items-center justify-between gap-2 text-slate-700"
                           >
-                            <span>{v === 'A-A' ? 'Sezione A-A' : VIEW_LABELS[v] ?? v}</span>
+                            <span>{v === 'A-A' ? 'Sezione A-A' : auxDisplayLabelById[v] ?? VIEW_LABELS[v] ?? v}</span>
                             <input
                               type="checkbox"
                               checked={selectedViews.includes(v)}
@@ -2679,7 +3114,7 @@ export default function App() {
                                 key={v}
                                 className="flex cursor-pointer items-center justify-between gap-2 text-slate-700"
                               >
-                                <span>{v === 'A-A' ? 'Sezione A-A' : VIEW_LABELS[v] ?? v}</span>
+                                <span>{v === 'A-A' ? 'Sezione A-A' : auxDisplayLabelById[v] ?? VIEW_LABELS[v] ?? v}</span>
                                 <input
                                   type="checkbox"
                                   checked={hiddenOn}

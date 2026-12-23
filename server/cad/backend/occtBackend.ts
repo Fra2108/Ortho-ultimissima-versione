@@ -20,6 +20,7 @@ import {
   type Semantic,
   type StageSnapshot,
   type TeachingFrame,
+  type ValidationStatus,
   type Vec2,
   type Vec3,
   type ViewFrame,
@@ -35,6 +36,7 @@ import {
 } from '../relevance.ts';
 import { classifyPrimitive, polylineLengthMm } from '../projection.ts';
 import { generate45DegreeHatches } from '../section.ts';
+import { computeConcurrentSectionQa } from '../alignedSection.ts';
 import { pointInPolygon2D } from '../sectionCap.ts';
 import { add3, dot3, mul3, sub3 } from '../frames.ts';
 import { curve2DLength, curve2DToPrimitive, curveDataToCurve2D, sampleCurve2D } from '../geometry/exactCurve.ts';
@@ -1575,6 +1577,300 @@ export class OcctBackend implements ProjectionBackend {
       tolerancePolicySummary: secTolSummary,
       canonicalView: secCanonicalView,
       technicalRepresentation: secTechnicalRepresentation,
+    };
+  }
+
+  async concurrentSection(
+    handleId: string,
+    teaching: TeachingFrame,
+    vf: ViewFrame,
+    definition: import('../types.ts').ConcurrentSectionDefinition,
+    tol: ProjectionTolerances,
+    opts?: BackendSectionOptions
+  ): Promise<BackendSectionResult> {
+    const t0 = performance.now();
+    const rec = this.handles.get(handleId);
+    if (!rec) throw new ApiV2Error('NOT_FOUND', `Unknown OCCT handle ${handleId}`, 404);
+    const relevance: RelevanceMode = opts?.relevance ?? 'intelligent';
+
+    const secRaw = await this.enqueue<{
+      sectionMesh: MeshData;
+      cutPolygons2D: CutPolygon2D[];
+      cutSegments2D: Array<{ a: Vec2; b: Vec2; bodyId: number }>;
+      cutAreaPlane1Mm2: number;
+      cutAreaPlane2Mm2: number;
+      sectionValidation?: {
+        isSolidValid: boolean;
+        capFacesCount: number;
+        bodyCount: number;
+        warnings: string[];
+      };
+      pieces: ProjectedPiece[];
+    }>(
+      'CONCURRENT_SECTION',
+      () => ({
+        handleId,
+        teaching,
+        vf,
+        definition,
+        deflectionMm: tol.eps_a,
+      }),
+      { requiresHandleId: handleId, signal: opts?.signal, timeoutMs: opts?.timeoutMs }
+    );
+
+    const trace = new StageTraceCollector();
+    const cutPieces: ProjectedPiece[] = [];
+    const cutSegsForHatch: Array<{ a: Vec2; b: Vec2; bodyId: number }> = [];
+    const hingeX = dot3(sub3(definition.intersectionAxis3D.origin, vf.origin), vf.right);
+
+    for (let pi = 0; pi < secRaw.cutPolygons2D.length; pi++) {
+      const poly = secRaw.cutPolygons2D[pi];
+      const rings = [poly.outer, ...poly.holes];
+      for (let ri = 0; ri < rings.length; ri++) {
+        const ring = rings[ri];
+        for (let k = 0; k < ring.length; k++) {
+          const a = ring[k];
+          const b = ring[(k + 1) % ring.length];
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (len <= 1e-5) continue;
+          cutSegsForHatch.push({ a, b, bodyId: poly.bodyId });
+          // Omit thick solid cut contour right along the fold axis (ISO 128-3: no thick line on fold axis unless real edge)
+          const onFoldAxis = Math.abs(a[0] - hingeX) < 0.08 && Math.abs(b[0] - hingeX) < 0.08;
+          if (onFoldAxis) continue;
+          const tid = deterministicId('csec_cut', [handleId, pi, ri, k, a[0].toFixed(3), a[1].toFixed(3)]);
+          cutPieces.push({
+            id: tid,
+            trackId: tid,
+            source: {
+              modelId: handleId,
+              bodyId: `body:${poly.bodyId}`,
+              placementId: 'world',
+              faceIds: [`cap:${pi}`],
+              featureIds: [],
+              sourceKind: 'CUT',
+            },
+            geometry: [{ kind: 'LINE', a, b }],
+            visibility: 'VISIBLE',
+            semantic: 'SECTION_CUT',
+            coverage: { state: 'UNIQUE', by: [] },
+            accuracy: { kind: 'ANALYTIC' },
+            geometryBackend: 'OCCT',
+            visibilityBackend: 'OCCT',
+            visibilityEvidence: 'occt_concurrent_brep_cut_cap',
+            protectedBoundary: true,
+            protectedOpening: true,
+            lengthMm: len,
+          });
+        }
+      }
+    }
+
+    const combinedRaw = [...secRaw.pieces.filter((p) => p.visibility === 'VISIBLE'), ...cutPieces];
+    trace.record('A_CANDIDATES', combinedRaw);
+
+    const { kept: nonSeam } = evaluateParametricSeamsR047(combinedRaw, tol.eps_p);
+    trace.record('B_HLR_RAW', nonSeam);
+
+    const coverageRes = resolvePieceIntervalCoverage(nonSeam, tol);
+    trace.record('C_COVERAGE', coverageRes.pieces, coverageRes.events);
+
+    const preCurves: CurveData[] = [];
+    for (let i = 0; i < coverageRes.pieces.length; i++) {
+      const c = pieceToLegacyCurve(coverageRes.pieces[i], tol, i);
+      if (c) preCurves.push(c);
+    }
+
+    const planePt = definition.intersectionAxis3D.origin;
+    const proj2d = (p: [number, number, number]): Vec2 => {
+      const d = sub3(p, vf.origin);
+      return [dot3(d, vf.right), dot3(d, vf.up)];
+    };
+
+    const brep = this.getOrComputeBrepAnalysis(rec, tol);
+
+    // R016: omit hatching on longitudinally sectioned rib webs (checked against BOTH half-planes)
+    const ribExcludePolys: Vec2[][] = [];
+    for (const rib of brep.ribs) {
+      if (!rib.poly3D || rib.poly3D.length < 3) continue;
+      const inP1 = Math.abs(dot3(rib.thicknessNormal, definition.plane1.normal)) >= 0.9;
+      const inP2 = Math.abs(dot3(rib.thicknessNormal, definition.plane2.normal)) >= 0.9;
+      if (!inP1 && !inP2) continue;
+      const off1 = Math.abs(dot3(sub3(planePt, rib.center), rib.thicknessNormal));
+      if (off1 <= rib.thicknessMm * 0.58 + 0.25) {
+        ribExcludePolys.push(rib.poly3D.map((p) => proj2d(p)));
+      }
+    }
+
+    const interpreted = interpretViewCurves(preCurves, {
+      cylinders: rec.rawMesh.cylinders,
+      cones: rec.rawMesh.cones,
+      viewFrame: vf,
+      mode: relevance,
+      section: true,
+      tol,
+      viewName: definition.label,
+      reclassify: classifyPrimitive,
+    });
+    // UNI EN ISO 128-40: omit HIDDEN lines in concurrent section view
+    const curves = interpreted.curves.filter((c) => c.visibility !== 'HIDDEN');
+    const finalPieces: ProjectedPiece[] = curves.map((c, i) =>
+      ensureProjectedPieceFromCurve(c, handleId, i)
+    );
+    trace.record('D_CLASSIFICATION', finalPieces);
+
+    // Unified single-phase 45-degree hatching across both subdomains
+    const hatching = generate45DegreeHatches(cutSegsForHatch, undefined, ribExcludePolys);
+
+    const builtDraft = buildAdaptiveDrafting({
+      curves,
+      cylinders: rec.rawMesh.cylinders,
+      cones: rec.rawMesh.cones,
+      vf,
+      tol,
+      axialGroups: brep.axialGroups,
+      features: brep.features,
+      viewName: definition.label,
+      viewRegime: interpreted.stats.view_regime,
+      section: true,
+    });
+    let drafting =
+      relevance === 'intelligent'
+        ? filterDraftingByRetainedCurves(builtDraft.drafting, curves, interpreted.stats.view_regime, tol)
+        : builtDraft.drafting;
+    drafting = resolveDraftingCollinearity(drafting, curves, brep.axialGroups, tol);
+    trace.record('E_DRAFTING_SCENE', finalPieces);
+
+    const expectedAreaMm2 = (secRaw.cutAreaPlane1Mm2 ?? 0) + (secRaw.cutAreaPlane2Mm2 ?? 0);
+    const qa = computeConcurrentSectionQa({
+      cutPolygons2D: secRaw.cutPolygons2D,
+      hatching,
+      expectedAreaMm2: expectedAreaMm2 > 0 ? expectedAreaMm2 : undefined,
+      tolMm: Math.max(0.2, tol.eps_p * 5),
+    });
+
+    const minY = curves.reduce((m, c) => c.points.reduce((m2, [, y]) => Math.min(m2, y), m), Infinity);
+    const maxY = curves.reduce((m, c) => c.points.reduce((m2, [, y]) => Math.max(m2, y), m), -Infinity);
+    const foldAxisLine: [Vec2, Vec2] | undefined =
+      definition.showFoldAxis !== false && Number.isFinite(minY) && Number.isFinite(maxY) && maxY > minY
+        ? [
+            [hingeX, minY - 2],
+            [hingeX, maxY + 2],
+          ]
+        : undefined;
+
+    const sectionLoops: SectionLoop2D[] = [];
+    for (let pi = 0; pi < secRaw.cutPolygons2D.length; pi++) {
+      const poly = secRaw.cutPolygons2D[pi];
+      const hatchDeg = poly.bodyId % 2 === 1 ? -45 : 45;
+      sectionLoops.push({
+        id: `occt_csec_body_${poly.bodyId}_outer_${pi}`,
+        points: poly.outer.map(([x, y]) => ({ x, y })),
+        isHole: false,
+        bodyId: `body:${poly.bodyId}`,
+        hatchAngleDeg: hatchDeg,
+      });
+      for (let hi = 0; hi < poly.holes.length; hi++) {
+        sectionLoops.push({
+          id: `occt_csec_body_${poly.bodyId}_hole_${pi}_${hi}`,
+          points: poly.holes[hi].map(([x, y]) => ({ x, y })),
+          isHole: true,
+          bodyId: `body:${poly.bodyId}`,
+          hatchAngleDeg: hatchDeg,
+        });
+      }
+    }
+    const sectionTopology = validateSectionTopology(sectionLoops);
+
+    const secTolPolicy = tolerancePolicyFromProjectionTolerances(tol, boundingBoxDiagonalMm(rec.bounds));
+    const secLevel1 = buildCertifiedLevel1GeometryFromPieces(
+      definition.label,
+      handleId,
+      combinedRaw,
+      secTolPolicy.maxChordalErrorMm,
+      'OCCT_BREP'
+    );
+    const secLevel1Hash = hashLevel1Geometry(secLevel1);
+    const secLevel2 = secLevel1.curves.map((c) => cloneEvidenceCurve(c));
+    resolveEvidenceCoincidencePass(secLevel2, secTolPolicy);
+    const secEvidenceDiagnostics = buildViewDiagnostics(secLevel1.curves.length, secLevel2);
+    const secTolSummary = formatTolerancePolicySummary(secTolPolicy);
+    const secTechnicalRepresentation: TechnicalViewRepresentation = {
+      viewId: definition.label,
+      sourceLevel1Hash: secLevel1Hash,
+      tolerancePolicySummary: secTolSummary,
+      curves: secLevel2,
+      diagnostics: secEvidenceDiagnostics,
+    };
+    const secCanonicalView = toCanonicalViewDefinitionFromFrame(definition.label, vf, 'FIRST_ANGLE', 1.0);
+
+    const validationStatus: ValidationStatus =
+      qa.status === 'PASS' ? 'PASS' : qa.status === 'WARN' ? 'PASS' : 'FAIL';
+
+    const qualityReport: ProjectionQuality = {
+      backend: 'OCCT',
+      geometryBackend: 'OCCT',
+      visibilityBackend: 'OCCT',
+      engineVersion: this.version,
+      mode: 'EXACT_FIRST',
+      analyticPieces: finalPieces.filter((p) => p.accuracy.kind === 'ANALYTIC').length,
+      boundedPieces: finalPieces.filter((p) => p.accuracy.kind === 'BOUNDED').length,
+      sampledPieces: finalPieces.filter((p) => p.accuracy.kind === 'SAMPLED').length,
+      uncertainPieces: 0,
+      fallbackReasons: [],
+      unsupportedFaces: rec.unsupportedFaces.map((f) => `face:${f}`),
+      validationStatus,
+      validated: qa.status !== 'FAIL',
+    };
+
+    const diagnostics: RuleDiagnosticRecord[] = [
+      ...brep.diagnostics,
+      ...builtDraft.diagnostics,
+      {
+        ruleId: 'R033',
+        view: definition.label,
+        targetId: `${sectionTopology.closedLoopsCount}_loops`,
+        operation: 'concurrent_section_qa',
+        residualOrTolerance: `L1=${qa.plane1LengthMm.toFixed(2)}mm, L2=${qa.plane2LengthMm.toFixed(2)}mm, Ltot=${qa.totalUnfoldedLengthMm.toFixed(2)}mm, area=${qa.hatchAreaMm2.toFixed(2)}mm²`,
+        outcome: qa.status === 'FAIL' ? 'DA_VERIFICARE' : 'OK',
+        reason:
+          qa.warnings.length === 0
+            ? `Sezione concorrente certificata ISO 128-3 (${definition.includedAngleDeg.toFixed(1)}°)`
+            : qa.warnings.join(' | '),
+      },
+    ];
+
+    return {
+      sectionMesh: secRaw.sectionMesh,
+      cutPolygons2D: secRaw.cutPolygons2D,
+      cutSegments2D: cutSegsForHatch,
+      ...(secRaw.sectionValidation ? { sectionValidation: secRaw.sectionValidation } : {}),
+      pieces: finalPieces,
+      legacyCurves: curves,
+      stages: trace.getSnapshots(),
+      durationMs: Math.round(performance.now() - t0),
+      effectiveBackend: 'OCCT',
+      accuracy: { kind: 'ANALYTIC' },
+      fallbackReasons: [],
+      drafting,
+      hatching,
+      ribExcludePolys,
+      diagnostics,
+      qualityReport,
+      validationStatus,
+      features: brep.features,
+      axialGroups: brep.axialGroups,
+      omittedCount: interpreted.stats.omitted_count,
+      sectionTopology,
+      evidenceDiagnostics: secEvidenceDiagnostics,
+      level1Hash: secLevel1Hash,
+      tolerancePolicySummary: secTolSummary,
+      canonicalView: secCanonicalView,
+      technicalRepresentation: secTechnicalRepresentation,
+      concurrentSection: {
+        definition,
+        qa,
+        ...(foldAxisLine ? { foldAxisLine } : {}),
+      },
     };
   }
 
