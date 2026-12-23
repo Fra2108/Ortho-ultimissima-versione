@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-04T18:17:02.804Z",
+  "node_version": "v22.23.5",
+  "platform": "linux-x64",
+  "cold_start": {
+    "count": 5,
+    "min_ms": 1689.34,
+    "median_ms": 1736.78,
+    "p95_ms": 1872.64,
+    "max_ms": 1872.64
+  },
+  "models": {
+    "Cilindro+.STEP": {
+      "fit_scale": 1,
+      "preview": {
+        "count": 20,
+        "min_ms": 0.28,
+        "median_ms": 0.45,
+        "p95_ms": 1.36,
+        "max_ms": 51.55
+      },
+      "cold_hlr": {
+        "count": 20,
+        "min_ms": 105.51,
+        "median_ms": 139.57,
+        "p95_ms": 231.96,
+        "max_ms": 295.74
+      },
+      "warm_style_export": {
+        "count": 20,
+        "min_ms": 2.01,
+        "median_ms": 2.44,
+        "p95_ms": 3.43,
+        "max_ms": 6.32,
+        "additional_occt_hlr_tasks": 0
+      },
+      "validation_status": "PASS",
+      "effective_backend": "OCCT"
+    },
+    "Scala+.STEP": {
+      "fit_scale": 1,
+      "preview": {
+        "count": 20,
+        "min_ms": 0.4,
+        "median_ms": 0.48,
+        "p95_ms": 0.6,
+        "max_ms": 11.52
+      },
+      "cold_hlr": {
+        "count": 20,
+        "min_ms": 103.28,
+        "median_ms": 116.3,
+        "p95_ms": 170.91,
+        "max_ms": 173.19
+      },
+      "warm_style_export": {
+        "count": 20,
+        "min_ms": 1.45,
+        "median_ms": 1.76,
+        "p95_ms": 2.08,
+        "max_ms": 3.47,
+        "additional_occt_hlr_tasks": 0
+      },
+      "validation_status": "PASS",
+      "effective_backend": "OCCT"
+    },
+    "Componente valvola 1.STEP": {
+      "fit_scale": 0.5,
+      "preview": {
+        "count": 20,
+        "min_ms": 9.92,
+        "median_ms": 10.69,
+        "p95_ms": 15.85,
+        "max_ms": 613.06
+      },
+      "cold_hlr": {
+        "count": 20,
+        "min_ms": 9547.86,
+        "median_ms": 10480.64,
+        "p95_ms": 11504.43,
+        "max_ms": 11637.98
+      },
+      "warm_style_export": {
+        "count": 20,
+        "min_ms": 19.67,
+        "median_ms": 25.5,
+        "p95_ms": 30.69,
+        "max_ms": 35.83,
+        "additional_occt_hlr_tasks": 0
+      },
+      "validation_status": "PASS",
+      "effective_backend": "OCCT"
+    }
+  },
+  "memory": {
+    "peak_rss_mb": 1199.12,
+    "post_cleanup_rss_mb": 667.02
+  }
+}

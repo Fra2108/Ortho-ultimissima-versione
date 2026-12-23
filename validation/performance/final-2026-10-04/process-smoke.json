@@ -1,0 +1,31 @@
+{
+  "model": "Cubo+",
+  "workers": 3,
+  "groups": [
+    [
+      "FRONT",
+      "REAR"
+    ],
+    [
+      "RIGHT",
+      "LEFT"
+    ],
+    [
+      "TOP",
+      "BOTTOM"
+    ]
+  ],
+  "native_parallel": false,
+  "method": "Independent worker-owned STEP imports; cold session per trial. Pool process startup included in first trial. No sharing of OCCT handles. Aggregate peak is sum of process lifetime high-water marks.",
+  "trials": [
+    {
+      "index": 0,
+      "wall_s": 3.15640859992709,
+      "worker_cpu_s": 0.09375,
+      "aggregate_peak_bytes": 696193024,
+      "signature": "d64099eed834b1827769efe6737208cf03a3f8658f00dee0bd59d3059e2fa8c5",
+      "equivalent": true,
+      "public_payload_bytes": 9194
+    }
+  ]
+}

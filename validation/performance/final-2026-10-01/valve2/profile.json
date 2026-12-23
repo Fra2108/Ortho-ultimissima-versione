@@ -1,0 +1,7470 @@
+{
+  "model": "componente valvola 2",
+  "wall_s": 55.64780730003258,
+  "cpu_s": 49.65625,
+  "peak_bytes": 251006976,
+  "measured_fraction": 0.9992544540053696,
+  "outside_instrumented_functions_s": 0.04148799984250218,
+  "stages": {
+    "setup/import": {
+      "wall_s": 0.8782543999841437,
+      "exclusive_wall_s": 0.8782543999841437,
+      "calls": 1.0
+    },
+    "setup/model_bounds": {
+      "wall_s": 2.036913700052537,
+      "exclusive_wall_s": 2.036913700052537,
+      "calls": 1.0
+    },
+    "setup/frame": {
+      "wall_s": 0.00041770003736019135,
+      "exclusive_wall_s": 0.00041770003736019135,
+      "calls": 1.0
+    },
+    "setup/teaching_bounds": {
+      "wall_s": 1.9328372000018135,
+      "exclusive_wall_s": 1.9328372000018135,
+      "calls": 1.0
+    },
+    "setup/axes": {
+      "wall_s": 0.037155200028792024,
+      "exclusive_wall_s": 0.037155200028792024,
+      "calls": 1.0
+    },
+    "setup/symmetry": {
+      "wall_s": 3.360002301633358e-05,
+      "exclusive_wall_s": 3.360002301633358e-05,
+      "calls": 1.0
+    },
+    "FRONT/HLR.Update": {
+      "wall_s": 0.1890447000041604,
+      "exclusive_wall_s": 0.1890447000041604,
+      "calls": 1.0
+    },
+    "FRONT/HLR.Hide": {
+      "wall_s": 1.3037537000491284,
+      "exclusive_wall_s": 1.3037537000491284,
+      "calls": 1.0
+    },
+    "FRONT/edge_to_curve": {
+      "wall_s": 0.1001473997021094,
+      "exclusive_wall_s": 0.1001473997021094,
+      "calls": 526.0
+    },
+    "FRONT/HLR": {
+      "wall_s": 1.5759004999999888,
+      "exclusive_wall_s": 0.012423300184309483,
+      "calls": 1.0
+    },
+    "FRONT/capture_input": {
+      "wall_s": 0.10025640000822023,
+      "exclusive_wall_s": 0.10025640000822023,
+      "calls": 1.0
+    },
+    "FRONT/Cut.Build": {
+      "wall_s": 8.03944049961865,
+      "exclusive_wall_s": 8.03944049961865,
+      "calls": 130.0
+    },
+    "FRONT/effect_diagnostics": {
+      "wall_s": 0.005082699877675623,
+      "exclusive_wall_s": 0.005082699877675623,
+      "calls": 130.0
+    },
+    "FRONT/overlap": {
+      "wall_s": 8.324535900028422,
+      "exclusive_wall_s": 0.2505441005923785,
+      "calls": 1.0
+    },
+    "FRONT/capture_output": {
+      "wall_s": 0.05838259996380657,
+      "exclusive_wall_s": 0.05838259996380657,
+      "calls": 1.0
+    },
+    "FRONT/drafting": {
+      "wall_s": 0.002670200017746538,
+      "exclusive_wall_s": 0.002670200017746538,
+      "calls": 1.0
+    },
+    "FRONT/view": {
+      "wall_s": 10.069618300010916,
+      "exclusive_wall_s": 0.007872699992731214,
+      "calls": 1.0
+    },
+    "REAR/HLR.Update": {
+      "wall_s": 0.19910940004047006,
+      "exclusive_wall_s": 0.19910940004047006,
+      "calls": 1.0
+    },
+    "REAR/HLR.Hide": {
+      "wall_s": 1.2825335999950767,
+      "exclusive_wall_s": 1.2825335999950767,
+      "calls": 1.0
+    },
+    "REAR/edge_to_curve": {
+      "wall_s": 0.11549999989802018,
+      "exclusive_wall_s": 0.11549999989802018,
+      "calls": 532.0
+    },
+    "REAR/HLR": {
+      "wall_s": 1.5815549999824725,
+      "exclusive_wall_s": 0.014877400361001492,
+      "calls": 1.0
+    },
+    "REAR/capture_input": {
+      "wall_s": 0.09582400001818314,
+      "exclusive_wall_s": 0.09582400001818314,
+      "calls": 1.0
+    },
+    "REAR/Cut.Build": {
+      "wall_s": 8.93051739980001,
+      "exclusive_wall_s": 8.93051739980001,
+      "calls": 132.0
+    },
+    "REAR/effect_diagnostics": {
+      "wall_s": 0.005909300234634429,
+      "exclusive_wall_s": 0.005909300234634429,
+      "calls": 132.0
+    },
+    "REAR/overlap": {
+      "wall_s": 9.258223199984059,
+      "exclusive_wall_s": 0.2913310996373184,
+      "calls": 1.0
+    },
+    "REAR/capture_output": {
+      "wall_s": 0.07134510000469163,
+      "exclusive_wall_s": 0.07134510000469163,
+      "calls": 1.0
+    },
+    "REAR/drafting": {
+      "wall_s": 0.0020920000388287008,
+      "exclusive_wall_s": 0.0020920000388287008,
+      "calls": 1.0
+    },
+    "REAR/view": {
+      "wall_s": 11.014868099999148,
+      "exclusive_wall_s": 0.005828799970913678,
+      "calls": 1.0
+    },
+    "RIGHT/HLR.Update": {
+      "wall_s": 0.22011400002520531,
+      "exclusive_wall_s": 0.22011400002520531,
+      "calls": 1.0
+    },
+    "RIGHT/HLR.Hide": {
+      "wall_s": 0.4308380000293255,
+      "exclusive_wall_s": 0.4308380000293255,
+      "calls": 1.0
+    },
+    "RIGHT/edge_to_curve": {
+      "wall_s": 0.08380719990236685,
+      "exclusive_wall_s": 0.08380719990236685,
+      "calls": 394.0
+    },
+    "RIGHT/HLR": {
+      "wall_s": 0.7182427000370808,
+      "exclusive_wall_s": 0.014135500066913664,
+      "calls": 1.0
+    },
+    "RIGHT/capture_input": {
+      "wall_s": 0.10763899999437854,
+      "exclusive_wall_s": 0.10763899999437854,
+      "calls": 1.0
+    },
+    "RIGHT/Cut.Build": {
+      "wall_s": 0.2979176001390442,
+      "exclusive_wall_s": 0.2979176001390442,
+      "calls": 65.0
+    },
+    "RIGHT/effect_diagnostics": {
+      "wall_s": 0.003642300085630268,
+      "exclusive_wall_s": 0.003642300085630268,
+      "calls": 65.0
+    },
+    "RIGHT/overlap": {
+      "wall_s": 0.5420947999809869,
+      "exclusive_wall_s": 0.20988289976958185,
+      "calls": 1.0
+    },
+    "RIGHT/capture_output": {
+      "wall_s": 0.06609010003739968,
+      "exclusive_wall_s": 0.06609010003739968,
+      "calls": 1.0
+    },
+    "RIGHT/drafting": {
+      "wall_s": 0.004003899986855686,
+      "exclusive_wall_s": 0.004003899986855686,
+      "calls": 1.0
+    },
+    "RIGHT/view": {
+      "wall_s": 1.4426434999913909,
+      "exclusive_wall_s": 0.004572999954689294,
+      "calls": 1.0
+    },
+    "LEFT/HLR.Update": {
+      "wall_s": 0.22718039999017492,
+      "exclusive_wall_s": 0.22718039999017492,
+      "calls": 1.0
+    },
+    "LEFT/HLR.Hide": {
+      "wall_s": 0.4157431999919936,
+      "exclusive_wall_s": 0.4157431999919936,
+      "calls": 1.0
+    },
+    "LEFT/edge_to_curve": {
+      "wall_s": 0.06980930030113086,
+      "exclusive_wall_s": 0.06980930030113086,
+      "calls": 402.0
+    },
+    "LEFT/HLR": {
+      "wall_s": 0.6934409999521449,
+      "exclusive_wall_s": 0.010399899794720113,
+      "calls": 1.0
+    },
+    "LEFT/capture_input": {
+      "wall_s": 0.08839079999597743,
+      "exclusive_wall_s": 0.08839079999597743,
+      "calls": 1.0
+    },
+    "LEFT/Cut.Build": {
+      "wall_s": 0.2475825998117216,
+      "exclusive_wall_s": 0.2475825998117216,
+      "calls": 65.0
+    },
+    "LEFT/effect_diagnostics": {
+      "wall_s": 0.0033826996223069727,
+      "exclusive_wall_s": 0.0033826996223069727,
+      "calls": 65.0
+    },
+    "LEFT/overlap": {
+      "wall_s": 0.47122020000824705,
+      "exclusive_wall_s": 0.1905631004483439,
+      "calls": 1.0
+    },
+    "LEFT/capture_output": {
+      "wall_s": 0.05414369999198243,
+      "exclusive_wall_s": 0.05414369999198243,
+      "calls": 1.0
+    },
+    "LEFT/drafting": {
+      "wall_s": 0.0022203000262379646,
+      "exclusive_wall_s": 0.0022203000262379646,
+      "calls": 1.0
+    },
+    "LEFT/view": {
+      "wall_s": 1.3140376000083052,
+      "exclusive_wall_s": 0.004621600033715367,
+      "calls": 1.0
+    },
+    "TOP/HLR.Update": {
+      "wall_s": 0.20744090003427118,
+      "exclusive_wall_s": 0.20744090003427118,
+      "calls": 1.0
+    },
+    "TOP/HLR.Hide": {
+      "wall_s": 1.9399260999634862,
+      "exclusive_wall_s": 1.9399260999634862,
+      "calls": 1.0
+    },
+    "TOP/edge_to_curve": {
+      "wall_s": 0.11711869976716116,
+      "exclusive_wall_s": 0.11711869976716116,
+      "calls": 617.0
+    },
+    "TOP/HLR": {
+      "wall_s": 2.2453392000170425,
+      "exclusive_wall_s": 0.01359530066838488,
+      "calls": 1.0
+    },
+    "TOP/capture_input": {
+      "wall_s": 0.08985889999894425,
+      "exclusive_wall_s": 0.08985889999894425,
+      "calls": 1.0
+    },
+    "TOP/Cut.Build": {
+      "wall_s": 9.535817099444102,
+      "exclusive_wall_s": 9.535817099444102,
+      "calls": 139.0
+    },
+    "TOP/effect_diagnostics": {
+      "wall_s": 0.005834199895616621,
+      "exclusive_wall_s": 0.005834199895616621,
+      "calls": 139.0
+    },
+    "TOP/overlap": {
+      "wall_s": 9.861053799977526,
+      "exclusive_wall_s": 0.286660700221546,
+      "calls": 1.0
+    },
+    "TOP/capture_output": {
+      "wall_s": 0.07510820002062246,
+      "exclusive_wall_s": 0.07510820002062246,
+      "calls": 1.0
+    },
+    "TOP/drafting": {
+      "wall_s": 0.002400800003670156,
+      "exclusive_wall_s": 0.002400800003670156,
+      "calls": 1.0
+    },
+    "TOP/view": {
+      "wall_s": 12.2787951999926,
+      "exclusive_wall_s": 0.005034299974795431,
+      "calls": 1.0
+    },
+    "BOTTOM/HLR.Update": {
+      "wall_s": 0.24307189998216927,
+      "exclusive_wall_s": 0.24307189998216927,
+      "calls": 1.0
+    },
+    "BOTTOM/HLR.Hide": {
+      "wall_s": 2.703957099991385,
+      "exclusive_wall_s": 2.703957099991385,
+      "calls": 1.0
+    },
+    "BOTTOM/edge_to_curve": {
+      "wall_s": 0.18069950089557096,
+      "exclusive_wall_s": 0.18069950089557096,
+      "calls": 620.0
+    },
+    "BOTTOM/HLR": {
+      "wall_s": 3.116723900020588,
+      "exclusive_wall_s": 0.02435029944172129,
+      "calls": 1.0
+    },
+    "BOTTOM/capture_input": {
+      "wall_s": 0.11565509997308254,
+      "exclusive_wall_s": 0.11565509997308254,
+      "calls": 1.0
+    },
+    "BOTTOM/Cut.Build": {
+      "wall_s": 9.887727900175378,
+      "exclusive_wall_s": 9.887727900175378,
+      "calls": 141.0
+    },
+    "BOTTOM/effect_diagnostics": {
+      "wall_s": 0.006250699982047081,
+      "exclusive_wall_s": 0.006250699982047081,
+      "calls": 141.0
+    },
+    "BOTTOM/overlap": {
+      "wall_s": 10.251374599989504,
+      "exclusive_wall_s": 0.3220410995418206,
+      "calls": 1.0
+    },
+    "BOTTOM/capture_output": {
+      "wall_s": 0.16461760003585368,
+      "exclusive_wall_s": 0.16461760003585368,
+      "calls": 1.0
+    },
+    "BOTTOM/drafting": {
+      "wall_s": 0.003954599960707128,
+      "exclusive_wall_s": 0.003954599960707128,
+      "calls": 1.0
+    },
+    "BOTTOM/view": {
+      "wall_s": 13.658185699954629,
+      "exclusive_wall_s": 0.0058598999748937786,
+      "calls": 1.0
+    },
+    "setup/face_geometry": {
+      "wall_s": 0.9104519999818876,
+      "exclusive_wall_s": 0.9104519999818876,
+      "calls": 6.0
+    },
+    "setup/public_geometry": {
+      "wall_s": 0.03210710012353957,
+      "exclusive_wall_s": 0.03210710012353957,
+      "calls": 6.0
+    }
+  },
+  "views": [
+    {
+      "view": "FRONT",
+      "overlap_stats": {
+        "input_primitives": 286,
+        "potential_pairs": 40755,
+        "spatial_candidates": 1327,
+        "bbox_rejected": 31706,
+        "preflight_line-other": 352,
+        "exact_pairs": 543,
+        "exact_line-other": 348,
+        "shadow_decisions_total": 130,
+        "shadow_reason_FALLBACK_BSPLINE": 130,
+        "shadow_fallback": 130,
+        "cut_calls": 130,
+        "preflight_other-other": 216,
+        "exact_other-other": 195,
+        "intersection_rejected": 25,
+        "full_duplicates": 34,
+        "partial_overlaps": 11,
+        "overlap_wall_s": 8.32362020004075
+      },
+      "carrier_counts": {
+        "line": 184,
+        "circle": 14,
+        "GeomAbs_BSplineCurve": 76,
+        "GeomAbs_Ellipse": 12
+      },
+      "metrics": {
+        "raw": {
+          "count": 362,
+          "length_mm": 6853.078882343867,
+          "carriers": {
+            "line": 254,
+            "circle": 20,
+            "other": 88
+          },
+          "hidden_length_mm": 4836.50180906161
+        },
+        "emitted": {
+          "count": 286,
+          "length_mm": 5568.8849793078925,
+          "carriers": {
+            "line": 184,
+            "circle": 14,
+            "other": 88
+          },
+          "hidden_length_mm": 4036.5464501972124
+        },
+        "normalized": {
+          "count": 236,
+          "length_mm": 3065.9779037386056,
+          "carriers": {
+            "circle": 8,
+            "line": 120,
+            "other": 108
+          },
+          "hidden_length_mm": 1542.16372843191
+        }
+      }
+    },
+    {
+      "view": "REAR",
+      "overlap_stats": {
+        "input_primitives": 290,
+        "potential_pairs": 41905,
+        "spatial_candidates": 1232,
+        "bbox_rejected": 31633,
+        "preflight_line-other": 351,
+        "exact_pairs": 548,
+        "exact_line-other": 347,
+        "shadow_decisions_total": 132,
+        "shadow_reason_FALLBACK_BSPLINE": 132,
+        "shadow_fallback": 132,
+        "cut_calls": 132,
+        "preflight_other-other": 224,
+        "exact_other-other": 201,
+        "intersection_rejected": 27,
+        "full_duplicates": 35,
+        "partial_overlaps": 10,
+        "overlap_wall_s": 9.257472199969925
+      },
+      "carrier_counts": {
+        "line": 186,
+        "circle": 14,
+        "GeomAbs_BSplineCurve": 78,
+        "GeomAbs_Ellipse": 12
+      },
+      "metrics": {
+        "raw": {
+          "count": 366,
+          "length_mm": 6853.078895467099,
+          "carriers": {
+            "line": 256,
+            "circle": 20,
+            "other": 90
+          },
+          "hidden_length_mm": 4792.863292537394
+        },
+        "emitted": {
+          "count": 290,
+          "length_mm": 5568.884992431124,
+          "carriers": {
+            "line": 186,
+            "circle": 14,
+            "other": 90
+          },
+          "hidden_length_mm": 3989.766341019407
+        },
+        "normalized": {
+          "count": 238,
+          "length_mm": 3065.9778128536923,
+          "carriers": {
+            "circle": 8,
+            "line": 120,
+            "other": 110
+          },
+          "hidden_length_mm": 1542.252085436452
+        }
+      }
+    },
+    {
+      "view": "RIGHT",
+      "overlap_stats": {
+        "input_primitives": 233,
+        "potential_pairs": 27028,
+        "spatial_candidates": 637,
+        "bbox_rejected": 9952,
+        "preflight_circle-other": 404,
+        "exact_pairs": 324,
+        "exact_circle-other": 156,
+        "intersection_rejected": 275,
+        "preflight_line-other": 85,
+        "exact_line-other": 84,
+        "shadow_decisions_total": 65,
+        "shadow_reason_FALLBACK_BSPLINE": 65,
+        "shadow_fallback": 65,
+        "cut_calls": 65,
+        "full_duplicates": 6,
+        "partial_overlaps": 2,
+        "preflight_other-other": 110,
+        "exact_other-other": 84,
+        "overlap_wall_s": 0.5412435000180267
+      },
+      "carrier_counts": {
+        "circle": 136,
+        "line": 33,
+        "GeomAbs_BSplineCurve": 48,
+        "GeomAbs_Ellipse": 16
+      },
+      "metrics": {
+        "raw": {
+          "count": 312,
+          "length_mm": 8703.424688257126,
+          "carriers": {
+            "circle": 167,
+            "line": 81,
+            "other": 64
+          },
+          "hidden_length_mm": 5054.63020321841
+        },
+        "emitted": {
+          "count": 233,
+          "length_mm": 6914.6044608723105,
+          "carriers": {
+            "circle": 136,
+            "line": 33,
+            "other": 64
+          },
+          "hidden_length_mm": 3905.411722003087
+        },
+        "normalized": {
+          "count": 223,
+          "length_mm": 3735.210571872073,
+          "carriers": {
+            "circle": 80,
+            "line": 35,
+            "other": 108
+          },
+          "hidden_length_mm": 791.9912787282348
+        }
+      }
+    },
+    {
+      "view": "LEFT",
+      "overlap_stats": {
+        "input_primitives": 233,
+        "potential_pairs": 27028,
+        "spatial_candidates": 643,
+        "bbox_rejected": 9977,
+        "preflight_circle-other": 404,
+        "intersection_rejected": 278,
+        "exact_pairs": 322,
+        "exact_circle-other": 156,
+        "preflight_line-other": 84,
+        "exact_line-other": 81,
+        "shadow_decisions_total": 65,
+        "shadow_reason_FALLBACK_BSPLINE": 64,
+        "shadow_fallback": 65,
+        "cut_calls": 65,
+        "shadow_reason_FALLBACK_UNSUPPORTED_CARRIER": 1,
+        "full_duplicates": 6,
+        "partial_overlaps": 2,
+        "preflight_other-other": 112,
+        "exact_other-other": 85,
+        "overlap_wall_s": 0.4706582000362687
+      },
+      "carrier_counts": {
+        "circle": 128,
+        "line": 41,
+        "GeomAbs_BSplineCurve": 48,
+        "GeomAbs_Ellipse": 16
+      },
+      "metrics": {
+        "raw": {
+          "count": 321,
+          "length_mm": 8703.424303972859,
+          "carriers": {
+            "circle": 160,
+            "line": 97,
+            "other": 64
+          },
+          "hidden_length_mm": 6905.7755395275935
+        },
+        "emitted": {
+          "count": 233,
+          "length_mm": 6914.604076588043,
+          "carriers": {
+            "circle": 128,
+            "line": 41,
+            "other": 64
+          },
+          "hidden_length_mm": 5150.616667220627
+        },
+        "normalized": {
+          "count": 223,
+          "length_mm": 3735.2101875878056,
+          "carriers": {
+            "circle": 72,
+            "line": 43,
+            "other": 108
+          },
+          "hidden_length_mm": 1971.2227782203897
+        }
+      }
+    },
+    {
+      "view": "TOP",
+      "overlap_stats": {
+        "input_primitives": 337,
+        "potential_pairs": 56616,
+        "spatial_candidates": 1329,
+        "bbox_rejected": 41251,
+        "preflight_line-other": 355,
+        "exact_pairs": 548,
+        "exact_line-other": 351,
+        "shadow_decisions_total": 139,
+        "shadow_reason_FALLBACK_BSPLINE": 139,
+        "shadow_fallback": 139,
+        "cut_calls": 139,
+        "intersection_rejected": 25,
+        "preflight_other-other": 218,
+        "exact_other-other": 197,
+        "full_duplicates": 36,
+        "partial_overlaps": 13,
+        "overlap_wall_s": 9.859923999989405
+      },
+      "carrier_counts": {
+        "line": 233,
+        "circle": 12,
+        "GeomAbs_BSplineCurve": 80,
+        "GeomAbs_Ellipse": 12
+      },
+      "metrics": {
+        "raw": {
+          "count": 443,
+          "length_mm": 7238.980118792907,
+          "carriers": {
+            "line": 333,
+            "circle": 18,
+            "other": 92
+          },
+          "hidden_length_mm": 5095.927251330581
+        },
+        "emitted": {
+          "count": 337,
+          "length_mm": 5568.883015756933,
+          "carriers": {
+            "line": 233,
+            "circle": 12,
+            "other": 92
+          },
+          "hidden_length_mm": 3945.952677773363
+        },
+        "normalized": {
+          "count": 256,
+          "length_mm": 3066.9785653733293,
+          "carriers": {
+            "circle": 6,
+            "line": 137,
+            "other": 113
+          },
+          "hidden_length_mm": 1542.7656298782692
+        }
+      }
+    },
+    {
+      "view": "BOTTOM",
+      "overlap_stats": {
+        "input_primitives": 340,
+        "potential_pairs": 57630,
+        "spatial_candidates": 1343,
+        "bbox_rejected": 41503,
+        "preflight_line-other": 360,
+        "exact_pairs": 566,
+        "exact_line-other": 357,
+        "shadow_decisions_total": 141,
+        "shadow_reason_FALLBACK_BSPLINE": 141,
+        "shadow_fallback": 141,
+        "cut_calls": 141,
+        "preflight_other-other": 227,
+        "exact_other-other": 209,
+        "intersection_rejected": 21,
+        "full_duplicates": 36,
+        "partial_overlaps": 11,
+        "overlap_wall_s": 10.250549400050659
+      },
+      "carrier_counts": {
+        "line": 233,
+        "circle": 12,
+        "GeomAbs_BSplineCurve": 83,
+        "GeomAbs_Ellipse": 12
+      },
+      "metrics": {
+        "raw": {
+          "count": 446,
+          "length_mm": 7238.9821465698,
+          "carriers": {
+            "line": 333,
+            "circle": 18,
+            "other": 95
+          },
+          "hidden_length_mm": 5159.091823700079
+        },
+        "emitted": {
+          "count": 340,
+          "length_mm": 5568.8850435338245,
+          "carriers": {
+            "line": 233,
+            "circle": 12,
+            "other": 95
+          },
+          "hidden_length_mm": 3990.2676942213225
+        },
+        "normalized": {
+          "count": 255,
+          "length_mm": 3067.062744653189,
+          "carriers": {
+            "circle": 6,
+            "line": 135,
+            "other": 114
+          },
+          "hidden_length_mm": 1545.3046351918636
+        }
+      }
+    }
+  ],
+  "cuts": [
+    {
+      "view": "FRONT",
+      "wall_s": 0.0015920000150799751,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0010248000035062432,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0010476000024937093,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001096000021789223,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.00035450002178549767,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0002503999858163297,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0005601000157184899,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.00259419996291399,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0009239999926649034,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0023445000406354666,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0017597000114619732,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0021784999989904463,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.00351279997266829,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0031360999564640224,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0007100999937392771,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.146254500024952,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.002550099976360798,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0009565999498590827,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001118500018492341,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0017628000350669026,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.000909099995624274,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.13135249994229525,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.08988139999564737,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0015292999451048672,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001422800007276237,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0019521000212989748,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.4901094000088051,
+      "cpu_s": 0.375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 6
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0021906999754719436,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.3044262999901548,
+      "cpu_s": 0.25,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 4
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.33767710003303364,
+      "cpu_s": 0.3125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0029941999819129705,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0696349999634549,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.08755380002548918,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0624936000094749,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.1598814000026323,
+      "cpu_s": 0.140625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 2
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.004916400008369237,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.003588800027500838,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.08156599994981661,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.11218150000786409,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.025115599972195923,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0032873000018298626,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001931500039063394,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0017814000020734966,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.011570600036066025,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0036699000047519803,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.002834999992046505,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0011406999547034502,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0010939000057987869,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0702064000070095,
+      "cpu_s": 0.046875,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0651001000078395,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.010621500026900321,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 17,
+      "result_count": 7
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0033607000368647277,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0035481000086292624,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.003413100028410554,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.003966200049035251,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.006149299966637045,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.005970300000626594,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 15,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.006981499958783388,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 18,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.004752200038637966,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 21,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0026445999974384904,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 24,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.003523699997458607,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 25,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0033782999962568283,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 19,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0024277999764308333,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 20,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0030110000516287982,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0019163000397384167,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0017877999925985932,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0013354000402614474,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.00149940000846982,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0014747999957762659,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0007514000171795487,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0006683999672532082,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0007652000058442354,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0012907000491395593,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0010116000194102526,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0014304000069387257,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.005998699984047562,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 16,
+      "result_count": 5
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0012596000451594591,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0008926999871619046,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001261900004465133,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001229999994393438,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0007324999896809459,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0007324999896809459,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.000966200022958219,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0011288999812677503,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.002981900004670024,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0031153999734669924,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001268699998036027,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0007999000372365117,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.005848300002980977,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.01059629995143041,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.007026999955996871,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0034513999707996845,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.010923100053332746,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0015047999913804233,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.002202300005592406,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.12001740001142025,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.43798520002746955,
+      "cpu_s": 0.421875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.22722240001894534,
+      "cpu_s": 0.171875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0035696999984793365,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0029431000002659857,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.3891206000116654,
+      "cpu_s": 0.390625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.5924973000073805,
+      "cpu_s": 0.53125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.5362405000487342,
+      "cpu_s": 0.4375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.3986817999975756,
+      "cpu_s": 0.34375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.5967507000314072,
+      "cpu_s": 0.546875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 8
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.4752530999830924,
+      "cpu_s": 0.421875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 5
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.01722779998090118,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 12,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0035725999623537064,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.05030780000379309,
+      "cpu_s": 0.046875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0028535000164993107,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0034398999996483326,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.07123699999647215,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0029097000369802117,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.43506230000639334,
+      "cpu_s": 0.34375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 4
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.20748189999721944,
+      "cpu_s": 0.203125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 3
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.2642860999912955,
+      "cpu_s": 0.265625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 4
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.1626374000334181,
+      "cpu_s": 0.15625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.08668439998291433,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.004337000020314008,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.001902199990581721,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.005020200042054057,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.06679449998773634,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.07830850000027567,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.16614950000075623,
+      "cpu_s": 0.171875,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0028534000157378614,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.005927000020164996,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 20,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.023774699948262423,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.0029283000039868057,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 18,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.07232290005777031,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "FRONT",
+      "wall_s": 0.07377599994651973,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010704999440349638,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010556000052019954,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010326000046916306,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010186000145040452,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.00038059998769313097,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0003501999890431762,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0011172000085934997,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0007990999729372561,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0006324999849312007,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0020253999973647296,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.1519994999980554,
+      "cpu_s": 0.15625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0013153000036254525,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0016047999961301684,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0026752000558190048,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.12104709999402985,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 2
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010332000092603266,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.12137110001640394,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003077200031839311,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0016191999893635511,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003483499982394278,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010537999914959073,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0014139999984763563,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.00335429998813197,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.10151089995633811,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0016641999827697873,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.005063499964307994,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.5575680999900214,
+      "cpu_s": 0.53125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 6
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.09152360004372895,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003223499981686473,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.3554485000204295,
+      "cpu_s": 0.328125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 4
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.050738400022964925,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0046526999794878066,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.09007079998264089,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.11939609999535605,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.19805440003983676,
+      "cpu_s": 0.171875,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 2
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.17922539997380227,
+      "cpu_s": 0.15625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 2
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0040271999896503985,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.004616399994120002,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003264900005888194,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.12313259998336434,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.08866649999981746,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.008180200005881488,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.03393899998627603,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003789000038523227,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0035371999838389456,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.006396299984771758,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.01701190002495423,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0016776000265963376,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010647000162862241,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.004153099958784878,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.08670129999518394,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.08884410001337528,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.007667800004128367,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 5
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0011476000072434545,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.000714499969035387,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0026054000481963158,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.002454299945384264,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0020300999749451876,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0016715999809093773,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0014273999840952456,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0015666999970562756,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0030674999579787254,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0025195999769493937,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0009907000348903239,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0014207999920472503,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.001763499982189387,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0018498999997973442,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.000887200003489852,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0011078999959863722,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.000812700018286705,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0008580000139772892,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0008265000069513917,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0010973999742418528,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.002119900018442422,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0016901000053621829,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.01462800003355369,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 19,
+      "result_count": 7
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003144300018902868,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0031626999843865633,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0034974999725818634,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003721599990967661,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 13,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.005784399982076138,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 3
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.006399300007615238,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 15,
+      "result_count": 3
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.005792899988591671,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 18,
+      "result_count": 3
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.00765250000404194,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 21,
+      "result_count": 3
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.004697500029578805,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 24,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.004565099952742457,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 25,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0049344999715685844,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 20,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.00412619998678565,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 21,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003558299969881773,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.004431899986229837,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.007539500016719103,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.013696700043510646,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.01910970004973933,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 12,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.008060699969064444,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.1407739000278525,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.01198020001174882,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0015653999871574342,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0033254000009037554,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.11709409998729825,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.25012250000145286,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.7046464000013657,
+      "cpu_s": 0.625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.4229126999853179,
+      "cpu_s": 0.421875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.41542200004914775,
+      "cpu_s": 0.40625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.5584499000106007,
+      "cpu_s": 0.484375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.002943800005596131,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0024936000118032098,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.645038399961777,
+      "cpu_s": 0.59375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 8
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.44618379999883473,
+      "cpu_s": 0.4375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 5
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0036552000092342496,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0031885000062175095,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.10816740000154823,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003782199986744672,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.06596649996936321,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0029955999925732613,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.002892599964980036,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.24715629999991506,
+      "cpu_s": 0.25,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 3
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.4536290999967605,
+      "cpu_s": 0.453125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 4
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.2676017999765463,
+      "cpu_s": 0.265625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 3
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.4298780999961309,
+      "cpu_s": 0.375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 4
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.11972710001282394,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.006069199997000396,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.003899000003002584,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.00857999996514991,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 14,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.09952940000221133,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.09042850002879277,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.23142430000007153,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.006142499973066151,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.03134799998952076,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.010344200010877103,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 20,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.0037668999866582453,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 18,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.091117599979043,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "REAR",
+      "wall_s": 0.08840790000976995,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.001413899997714907,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0011140999849885702,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0013447999954223633,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0010659000254236162,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.001035400026012212,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0010885000228881836,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0011245000059716403,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0016140000079758465,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.003326800011564046,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.003610399959143251,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.003085999982431531,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004037700011394918,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004044200002681464,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.005577899981290102,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.010301999980583787,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0032038000063039362,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0026837000041268766,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0030693000298924744,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.002800899965222925,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0020576000097207725,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0023240000009536743,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0036549000069499016,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.00520350004080683,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0042860000394284725,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004678199999034405,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0050567000289447606,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004898600047454238,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004245699965395033,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004475699970498681,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004512500017881393,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0019452000269666314,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0036100000143051147,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0033567000064067543,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0024402999551966786,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.001979399996344,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0034616999910213053,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.002471800020430237,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.002328299975488335,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0025062999920919538,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0021179000032134354,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004485200042836368,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 14,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004586399998515844,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.004621899977792054,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0044995000353083014,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.001672999991569668,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0014986000023782253,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0015116999857127666,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0015731000457890332,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.001293000008445233,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.001470400020480156,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0012839999981224537,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.0013179000234231353,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.005702500056941062,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.005709699995350093,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.006621800013817847,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.006900699983816594,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 14,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.000667200016323477,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.01020530000096187,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.021960799989756197,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 17,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.009321600024122745,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.018883899960201234,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 16,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.017360500001814216,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.010956800018902868,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 18,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.010382100008428097,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "RIGHT",
+      "wall_s": 0.018466199981048703,
+      "cpu_s": 0.03125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 17,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0010971000301651657,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.001033000007737428,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0010776999988593161,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0010296999826095998,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0022945000091567636,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0010049999691545963,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0009961999603547156,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.00102530000731349,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0010130999726243317,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0032036000047810376,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.003892800014000386,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0031475999858230352,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 0
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.002750899991951883,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0037305000005289912,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004337600024882704,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0035315999994054437,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004316900041885674,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 0
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0019106999970972538,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0030092999804764986,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.002578600018750876,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0018966999487020075,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0030769999721087515,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.002397499978542328,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0024157000007107854,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0048253999557346106,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.003985899966210127,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.003417900006752461,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0020688999793492258,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.003129499964416027,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004801200004294515,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0043938999879173934,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.00469980004709214,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004658000019844621,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004322499968111515,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004337099962867796,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0046446999767795205,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004768099985085428,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.00192320003407076,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0029901000089012086,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.002675499999895692,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 3
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0018281000084243715,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.003960600006394088,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 14,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0052361999987624586,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0039718999760225415,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0015948000364005566,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0014838000060990453,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0018229000270366669,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0015771000180393457,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0013698000111617148,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0008146000327542424,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.001240300014615059,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0013065999955870211,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004183700017165393,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004660099977627397,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.004515799984801561,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.005036999995354563,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 14,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0004346999921835959,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.006783900025766343,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.012675500009208918,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 18,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0074643000261858106,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.014574299973901361,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 16,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.011700599978212267,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.008064099994953722,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 18,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.0109830999863334,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "LEFT",
+      "wall_s": 0.013914800016209483,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 18,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0010379999876022339,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0009938000002875924,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0010122000239789486,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0009502999600954354,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.00032590003684163094,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0002680000034160912,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.000569300027564168,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0015189999830909073,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.002004500012844801,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0015703999670222402,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0015159999602474272,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.001763800042681396,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0018608999671414495,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0014037999790161848,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0008778999908827245,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.002902699983678758,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0030417999951168895,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0006326999864540994,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.13984740001615137,
+      "cpu_s": 0.140625,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003135700011625886,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.001630700018722564,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.09741990000475198,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.002095300005748868,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.1380007000407204,
+      "cpu_s": 0.140625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.002157700015231967,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.587278500024695,
+      "cpu_s": 0.53125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 6
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.13265549996867776,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.3480060999863781,
+      "cpu_s": 0.3125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.10331250005401671,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004706000036094338,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.5391122000291944,
+      "cpu_s": 0.5,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.08414729998912662,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003046399971935898,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0027751000015996397,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.11523579998174682,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.19604150002123788,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003749100025743246,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004292000026907772,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.11894150002626702,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.12999929999932647,
+      "cpu_s": 0.140625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.005568200023844838,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004530399979557842,
+      "cpu_s": 0.03125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.01711239997530356,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003906600002665073,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0053097999771125615,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.014483099977951497,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0027790999738499522,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0010095000034198165,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.000952600035816431,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.07921570003964007,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.07525000005261973,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0065663999994285405,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003657700028270483,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003332899999804795,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004390900023281574,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003405699972063303,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003400999994482845,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003181900014169514,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0034481000038795173,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003075899963732809,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004234300053212792,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 20,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004554400045890361,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 21,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0030420999974012375,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003045499965082854,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.008319100015796721,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 19,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0030713999876752496,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 14,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0030524999601766467,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0034453999833203852,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 19,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0037455999990925193,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 20,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0036912000505253673,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0033271999564021826,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0022808999638073146,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.001707000017631799,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0008564000017940998,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0007882000063546002,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0007385999779216945,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0014933000202290714,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0007945999968796968,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0018918999703601003,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0011058999807573855,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0014392000157386065,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.006645700021181256,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 5
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0011525999871082604,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0006741000106558204,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.002050400013104081,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0016200999962165952,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0013751000515185297,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0016051999991759658,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0033008999889716506,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0021161999902687967,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0027061000000685453,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0021250999998301268,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0006671000155620277,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0006840000278316438,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.013184299983549863,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.006190399988554418,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.007008299988228828,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.12025520001770929,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.011261100007686764,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0018934999825432897,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004093100025784224,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.006075699988286942,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.2480052999453619,
+      "cpu_s": 0.25,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.29283739998936653,
+      "cpu_s": 0.21875,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 3
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004317700047977269,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.4952332000248134,
+      "cpu_s": 0.359375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.6030370999942534,
+      "cpu_s": 0.578125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.6546793999732472,
+      "cpu_s": 0.640625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.3812652000342496,
+      "cpu_s": 0.375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.001787999994121492,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.46191600000020117,
+      "cpu_s": 0.46875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 5
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.8416958000161685,
+      "cpu_s": 0.75,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 8
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0046752000343985856,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.01630630000727251,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 12,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004129400011152029,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003902000025846064,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.17757619998883456,
+      "cpu_s": 0.171875,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.09699330001603812,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.004758999974001199,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.30371079995529726,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 3
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.002961499965749681,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003195500001311302,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.38658470002701506,
+      "cpu_s": 0.359375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 4
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.2566666000057012,
+      "cpu_s": 0.203125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.11149320000549778,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.00534130004234612,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0035933000035583973,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.009231999982148409,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.10172470001270995,
+      "cpu_s": 0.0625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.2200087999808602,
+      "cpu_s": 0.203125,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.3433468000148423,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.005329100007656962,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.019119800010230392,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.010233200038783252,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 20,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.003265200008172542,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 18,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.08773090003523976,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.09147390001453459,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0015248999698087573,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "TOP",
+      "wall_s": 0.0011899000382982194,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0010924999951384962,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.000993699999526143,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0009563000057823956,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0010390000534243882,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.000367900007404387,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0004239000263623893,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0006484999903477728,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.002136700029950589,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0015281999949365854,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0019177999929524958,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0027191000408492982,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.19620040000882,
+      "cpu_s": 0.171875,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003082800016272813,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0018746000132523477,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0030952999950386584,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0012312000035308301,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.001570100022945553,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003769999952055514,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.09888870001304895,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.002009199990425259,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0010826000361703336,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.001999199972487986,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0017982000135816634,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.6085918000317179,
+      "cpu_s": 0.546875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 6
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.07348780002212152,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0028540000203065574,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.4145069000078365,
+      "cpu_s": 0.34375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 4
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.16684059996623546,
+      "cpu_s": 0.171875,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.006751600012648851,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.08730209997156635,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0030963000026531518,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.00311879999935627,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.11637150001479313,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.19930430001113564,
+      "cpu_s": 0.203125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.004606600035913289,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003942799987271428,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.08739359996980056,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0646901999716647,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.12883980001788586,
+      "cpu_s": 0.125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.005530399968847632,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0027267999830655754,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.014107100025285035,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.002966600004583597,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.014393599994946271,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.005181100044865161,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003100799978710711,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.001067599980160594,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0010480000055395067,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.07849799998803064,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.07668729999568313,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.006661600025836378,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 4
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003904300043359399,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0031103999936021864,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0034075999865308404,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003360799979418516,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003043100005015731,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003042500000447035,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.002929000009316951,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003934999986086041,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.005196800047997385,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 20,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.004761099989991635,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 21,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0033509000204503536,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0036345000262372196,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 13,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.007050200016237795,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 19,
+      "result_count": 4
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0034620999940671027,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 14,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0032612999784760177,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 15,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003930000006221235,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 19,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0036971000372432172,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 20,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.004057699989061803,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 10,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003573099966160953,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 11,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0014882999821566045,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0019916000310331583,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0015263999812304974,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.001445000001695007,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0008743999642319977,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0007033000001683831,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0008341000066138804,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0007540999795310199,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0007808000082150102,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0014026000280864537,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.004754699999466538,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 5
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0012177000171504915,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0012044000322930515,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.002104200015310198,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0023030000156722963,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0011959999683313072,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0011745999800041318,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0012508999789133668,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0012736999779008329,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 5,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.001728300005197525,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0015764000127092004,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0007627999875694513,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 7,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0006540000322274864,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "line",
+      "previous_candidates": 8,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.010888399963732809,
+      "cpu_s": 0.03125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.004914200049825013,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.007652300002519041,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0036598999868147075,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.010545500030275434,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 19,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.001492900017183274,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0021445999736897647,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.15608440001960844,
+      "cpu_s": 0.15625,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.2341162000084296,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.2688812999986112,
+      "cpu_s": 0.25,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.2230363999842666,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 12,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0028193999896757305,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.6328309000236914,
+      "cpu_s": 0.640625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.49120399996172637,
+      "cpu_s": 0.484375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.48139050003373995,
+      "cpu_s": 0.484375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 22,
+      "result_count": 4
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.6501315999776125,
+      "cpu_s": 0.671875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 6
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0022855999995954335,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.5762116999831051,
+      "cpu_s": 0.578125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 5
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.7630764999776147,
+      "cpu_s": 0.765625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 8
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.00443440000526607,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.015957899973727763,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 12,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.03893079998670146,
+      "cpu_s": 0.046875,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 7,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003468099981546402,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.07626679999521002,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.09083739999914542,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.003867699997499585,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.10963449999690056,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.24078079999890178,
+      "cpu_s": 0.234375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 3
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.4414286999963224,
+      "cpu_s": 0.4375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 3
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.37542929995106533,
+      "cpu_s": 0.359375,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 5,
+      "result_count": 4
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0031410999945364892,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 1,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.21032840001862496,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 4,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.28645159996813163,
+      "cpu_s": 0.1875,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.005261700018309057,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 2,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.004868199990596622,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0123106999672018,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.10888770001474768,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.1331103999982588,
+      "cpu_s": 0.109375,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.008264200005214661,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 9,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.29497440002160147,
+      "cpu_s": 0.25,
+      "done": true,
+      "effect": "no_loss",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 6,
+      "result_count": 1
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.007169300050009042,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 8,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.01111800002399832,
+      "cpu_s": 0.015625,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 20,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.048127799993380904,
+      "cpu_s": 0.03125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_Ellipse",
+      "previous_candidates": 13,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.00512039999011904,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "removal",
+      "carrier": "line",
+      "previous_candidates": 18,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.10196120000910014,
+      "cpu_s": 0.078125,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.1057392000220716,
+      "cpu_s": 0.09375,
+      "done": true,
+      "effect": "removal",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 10,
+      "result_count": 0
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0013642000267282128,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    },
+    {
+      "view": "BOTTOM",
+      "wall_s": 0.0014274000423029065,
+      "cpu_s": 0.0,
+      "done": true,
+      "effect": "split",
+      "carrier": "GeomAbs_BSplineCurve",
+      "previous_candidates": 3,
+      "result_count": 2
+    }
+  ],
+  "step_sha256": "9ad45658fbcacb6ac8023e3fb632fcb6b518a519e21ffbbff9d871ac6d2868b9"
+}

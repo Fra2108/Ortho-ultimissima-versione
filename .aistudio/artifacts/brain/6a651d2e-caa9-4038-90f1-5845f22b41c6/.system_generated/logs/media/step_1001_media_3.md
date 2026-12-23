@@ -1,0 +1,35 @@
+# Riferimenti a SolidCraft estratti dal capitolato Rev. 3.0
+
+- https://github.com/tangency-labs/solidcraft/tree/d28911c8bb97f4be8190043606174f5a87ee0f4b
+- https://github.com/tangency-labs/solidcraft/tree/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/docs/drawing-hlr.md
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-record/src/brep.rs#L83-L370
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-step/src/lib.rs
+- https://github.com/tangency-labs/solidcraft/tree/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-step
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/kernel/src/step_in/mod.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/kernel/src/step_in/records.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-ops/src/hlr.rs#L243-L395
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/body.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/curve.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/silhouette.rs#L175-L426
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/surface.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/trim.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/spline.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr.rs#L1325-L1386
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr.rs#L1788-L1848
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/kernel/src/hlr.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_view_exact.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_view_lines.rs#L134-L231
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_view_lines.rs#L350-L435
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_scene_marks.rs#L216-L250
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/doc/src/drawing/auto_marks.rs#L235-L366
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/geom/src/drawing_view.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_view.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_view_hatch.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/crates/solidcore-kernel/src/hlr/tests.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/engine/src/drawing_view_exact.rs#L876-L1013
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/crates/kernel/tests/hidden_lines.rs
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/Cargo.toml
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/solidcore/Cargo.toml
+- https://github.com/tangency-labs/solidcraft/blob/d28911c8bb97f4be8190043606174f5a87ee0f4b/README.md#L290-L312

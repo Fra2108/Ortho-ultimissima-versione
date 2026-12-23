@@ -1,0 +1,695 @@
+{
+  "case": "cut-102",
+  "event": {
+    "left_sources": [
+      "SHARP:VISIBLE:40"
+    ],
+    "right_sources": [
+      "SHARP:HIDDEN:138"
+    ],
+    "left_domain": [
+      2.8667720358692077,
+      5.85089259136996
+    ],
+    "right_domain": [
+      0.0,
+      1.0
+    ],
+    "left_category": "SHARP",
+    "right_category": "SHARP",
+    "left_visibility": "VISIBLE",
+    "right_visibility": "HIDDEN",
+    "left_carrier": "line",
+    "right_carrier": "other",
+    "fuzzy": 1e-06,
+    "hlr_endpoint_tolerances": [
+      null,
+      null
+    ],
+    "state": "UNRESOLVED_FUZZY_RELATION",
+    "native_probe": {
+      "is_done": true,
+      "common_parts": [
+        {
+          "type": "TopAbs_ShapeEnum.TopAbs_VERTEX",
+          "left_range": [
+            0.0,
+            1.2473283388053716e-06
+          ],
+          "right_ranges": [
+            [
+              0.0,
+              1.269555405194474e-07
+            ]
+          ],
+          "left_curve_domain_band": [
+            2.8667720358692077,
+            2.8667732831975465
+          ],
+          "right_curve_domain_bands": [
+            [
+              0.0,
+              1.269555405194474e-07
+            ]
+          ]
+        }
+      ],
+      "wall_s": 0.0006276000058278441,
+      "left_parameter_transport": {
+        "native_domain": [
+          0.0,
+          2.984120555500752
+        ],
+        "original_domain": [
+          2.8667720358692077,
+          5.85089259136996
+        ],
+        "curve_parameter_offset": "6455396736248361/2251799813685248",
+        "curve_parameter_scale": "6719642110890913/6719642110890912",
+        "geometric_certificate": "Endpoint-affine transport only; native line rebuilding roundoff and fuzzy split/tolerance semantics remain NOT_CERTIFIED",
+        "edge_tolerance": 1e-07,
+        "vertex_tolerances": [
+          1e-07,
+          1e-07
+        ]
+      },
+      "right_parameter_transport": {
+        "native_domain": [
+          0.0,
+          1.0
+        ],
+        "original_domain": [
+          0.0,
+          1.0
+        ],
+        "curve_parameter_offset": "0",
+        "curve_parameter_scale": "1",
+        "geometric_certificate": "Endpoint-affine transport only; native line rebuilding roundoff and fuzzy split/tolerance semantics remain NOT_CERTIFIED",
+        "edge_tolerance": 1e-07,
+        "vertex_tolerances": [
+          1e-07,
+          1e-07
+        ]
+      },
+      "method": "IntTools_EdgeEdge at unchanged normalization fuzzy",
+      "certificate": "NOT_CERTIFIED_FOR_BOOLEAN_SPLIT_SEMANTICS"
+    },
+    "reason": "Native common parts do not provide a certified continuous parameter map, tolerance propagation and global split/precedence equivalence to the current Boolean chain. No-parts is not accepted as a disjoint certificate."
+  },
+  "input_records": [
+    {
+      "sources": [
+        "SHARP:VISIBLE:40"
+      ],
+      "carrier": "line",
+      "domain": [
+        2.8667720358692077,
+        5.85089259136996
+      ],
+      "category": "SHARP",
+      "visibility": "VISIBLE",
+      "source_metadata": {
+        "source_entity_id": "SHARP:VISIBLE:40",
+        "model_shape_identity": "9ad45658fbcacb6ac8023e3fb632fcb6b518a519e21ffbbff9d871ac6d2868b9",
+        "source_topological_edge_id": 191,
+        "source_face_id": null,
+        "hlr_edge_id": 204,
+        "hlr_category": "SHARP",
+        "visibility_state": "VISIBLE",
+        "carrier_geometry_descriptor": [
+          "line",
+          [
+            -20.00006705263392,
+            -0.5210923034541999,
+            0.026045688914112058,
+            -0.999660753500401
+          ],
+          null
+        ],
+        "source_parameter_range": [
+          3.244527820936649,
+          4.71238898038469
+        ],
+        "oriented_parameter_range": [
+          2.8667720358692077,
+          5.85089259136996
+        ],
+        "orientation": "Curve2D increasing canonical domain",
+        "native_orientation": "TopAbs_Orientation.TopAbs_FORWARD",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            0.8246000000000038
+          ],
+          "right": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "up": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "view_direction": [
+            -0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        "provenance_chain": [
+          "SHARP:VISIBLE:40",
+          "hlr-edge:204",
+          "step-edge:191"
+        ],
+        "ownership_state": "DIRECT",
+        "mapping_class": "A",
+        "hlr_local_faces": [
+          {
+            "hlr_face_index": 64,
+            "outline": false,
+            "internal": false,
+            "iso": false
+          },
+          {
+            "hlr_face_index": 65,
+            "outline": false,
+            "internal": false,
+            "iso": false
+          }
+        ],
+        "tolerance_metadata": {
+          "normalization": 1e-06,
+          "edge": 1.0000000116860974e-07,
+          "endpoint_tolerances": null
+        }
+      }
+    },
+    {
+      "sources": [
+        "SHARP:HIDDEN:138"
+      ],
+      "carrier": "other",
+      "domain": [
+        0.0,
+        1.0
+      ],
+      "category": "SHARP",
+      "visibility": "HIDDEN",
+      "source_metadata": {
+        "source_entity_id": "SHARP:HIDDEN:138",
+        "model_shape_identity": "9ad45658fbcacb6ac8023e3fb632fcb6b518a519e21ffbbff9d871ac6d2868b9",
+        "source_topological_edge_id": 265,
+        "source_face_id": null,
+        "hlr_edge_id": 285,
+        "hlr_category": "SHARP",
+        "visibility_state": "HIDDEN",
+        "carrier_geometry_descriptor": [
+          "other",
+          [],
+          [
+            3,
+            false,
+            [
+              [
+                0.0,
+                4
+              ],
+              [
+                0.12499999999997627,
+                2
+              ],
+              [
+                0.18749999999996442,
+                2
+              ],
+              [
+                0.21874999999995848,
+                2
+              ],
+              [
+                0.24999999999995254,
+                2
+              ],
+              [
+                0.3749999999999251,
+                2
+              ],
+              [
+                0.43749999999991196,
+                2
+              ],
+              [
+                0.4999999999998988,
+                2
+              ],
+              [
+                0.6249999999998725,
+                2
+              ],
+              [
+                0.6874999999998606,
+                2
+              ],
+              [
+                0.7187499999998546,
+                1
+              ],
+              [
+                0.7343749999998516,
+                1
+              ],
+              [
+                0.7421874999998501,
+                1
+              ],
+              [
+                0.7460937499998483,
+                2
+              ],
+              [
+                0.7499999999998467,
+                2
+              ],
+              [
+                0.8124999999998308,
+                2
+              ],
+              [
+                0.843749999999822,
+                2
+              ],
+              [
+                0.8593749999998186,
+                1
+              ],
+              [
+                0.8671874999998167,
+                1
+              ],
+              [
+                0.871093749999817,
+                1
+              ],
+              [
+                0.8730468749998184,
+                1
+              ],
+              [
+                0.87402343749982,
+                2
+              ],
+              [
+                0.8749999999998218,
+                2
+              ],
+              [
+                1.0,
+                4
+              ]
+            ],
+            [
+              [
+                -19.925399999999996,
+                -3.3868917969521197,
+                0.0,
+                1.0
+              ],
+              [
+                -20.31923826453743,
+                -3.402283701982953,
+                0.0,
+                1.0
+              ],
+              [
+                -20.709601398899395,
+                -3.428875536336638,
+                0.0,
+                1.0
+              ],
+              [
+                -21.27912805935147,
+                -3.4855631818514383,
+                0.0,
+                1.0
+              ],
+              [
+                -21.466314577398,
+                -3.50725904602042,
+                0.0,
+                1.0
+              ],
+              [
+                -21.741898420029926,
+                -3.54400281576996,
+                0.0,
+                1.0
+              ],
+              [
+                -21.83289473880594,
+                -3.556950734602485,
+                0.0,
+                1.0
+              ],
+              [
+                -22.01296811855583,
+                -3.5842465634328895,
+                0.0,
+                1.0
+              ],
+              [
+                -22.103084031244176,
+                -3.5987720625635036,
+                0.0,
+                1.0
+              ],
+              [
+                -22.538025594820898,
+                -3.6731236448026374,
+                0.0,
+                1.0
+              ],
+              [
+                -22.874544819719475,
+                -3.7441917826651165,
+                0.0,
+                1.0
+              ],
+              [
+                -23.352411738737956,
+                -3.868174297565597,
+                0.0,
+                1.0
+              ],
+              [
+                -23.507217990527312,
+                -3.912398520550216,
+                0.0,
+                1.0
+              ],
+              [
+                -23.806292324925465,
+                -4.0066404025550435,
+                0.0,
+                1.0
+              ],
+              [
+                -23.95174450288498,
+                -4.057111519541402,
+                0.0,
+                1.0
+              ],
+              [
+                -24.362912492273743,
+                -4.214494276756947,
+                0.0,
+                1.0
+              ],
+              [
+                -24.607473005972313,
+                -4.328096936997867,
+                0.0,
+                1.0
+              ],
+              [
+                -24.927346173053497,
+                -4.511522160505079,
+                0.0,
+                1.0
+              ],
+              [
+                -25.026169075755735,
+                -4.5748341071984555,
+                0.0,
+                1.0
+              ],
+              [
+                -25.16259476950475,
+                -4.6730573355249785,
+                0.0,
+                1.0
+              ],
+              [
+                -25.227857662453914,
+                -4.722982776759856,
+                0.0,
+                1.0
+              ],
+              [
+                -25.298834473202064,
+                -4.7826533222425365,
+                0.0,
+                1.0
+              ],
+              [
+                -25.333033565550142,
+                -4.812844644327706,
+                0.0,
+                1.0
+              ],
+              [
+                -25.34741423278987,
+                -4.825860078652174,
+                0.0,
+                1.0
+              ],
+              [
+                -25.356940017529585,
+                -4.834553989599143,
+                0.0,
+                1.0
+              ],
+              [
+                -25.361143853926293,
+                -4.838418979387302,
+                0.0,
+                1.0
+              ],
+              [
+                -25.45005337359172,
+                -4.920942984718906,
+                0.0,
+                1.0
+              ],
+              [
+                -25.520412667412582,
+                -4.9980616803013165,
+                0.0,
+                1.0
+              ],
+              [
+                -25.609573878582687,
+                -5.112913288933342,
+                0.0,
+                1.0
+              ],
+              [
+                -25.63656452989334,
+                -5.151059419353753,
+                0.0,
+                1.0
+              ],
+              [
+                -25.673397324046277,
+                -5.208072006298969,
+                0.0,
+                1.0
+              ],
+              [
+                -25.69090027132762,
+                -5.236526647600228,
+                0.0,
+                1.0
+              ],
+              [
+                -25.709816428709313,
+                -5.2696333378185045,
+                0.0,
+                1.0
+              ],
+              [
+                -25.7189101669808,
+                -5.286164085102674,
+                0.0,
+                1.0
+              ],
+              [
+                -25.72336740059463,
+                -5.294423809288517,
+                0.0,
+                1.0
+              ],
+              [
+                -25.725258590716024,
+                -5.297962480484685,
+                0.0,
+                1.0
+              ],
+              [
+                -25.7265151673236,
+                -5.300321325593741,
+                0.0,
+                1.0
+              ],
+              [
+                -25.726850641273522,
+                -5.300951346056735,
+                0.0,
+                1.0
+              ],
+              [
+                -25.844858038246322,
+                -5.523917669694233,
+                0.0,
+                1.0
+              ],
+              [
+                -25.8822581194998,
+                -5.724206751984925,
+                0.0,
+                1.0
+              ],
+              [
+                -25.901076718032645,
+                -5.903547014042281,
+                0.0,
+                1.0
+              ]
+            ]
+          ]
+        ],
+        "source_parameter_range": [
+          0.0,
+          1.0
+        ],
+        "oriented_parameter_range": [
+          0.0,
+          1.0
+        ],
+        "orientation": "Curve2D increasing canonical domain",
+        "native_orientation": "TopAbs_Orientation.TopAbs_FORWARD",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            0.8246000000000038
+          ],
+          "right": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "up": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "view_direction": [
+            -0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        "provenance_chain": [
+          "SHARP:HIDDEN:138",
+          "hlr-edge:285",
+          "step-edge:265"
+        ],
+        "ownership_state": "DIRECT",
+        "mapping_class": "A",
+        "hlr_local_faces": [
+          {
+            "hlr_face_index": 88,
+            "outline": false,
+            "internal": false,
+            "iso": false
+          },
+          {
+            "hlr_face_index": 98,
+            "outline": false,
+            "internal": false,
+            "iso": false
+          }
+        ],
+        "tolerance_metadata": {
+          "normalization": 1e-06,
+          "edge": 0.0006129804532974958,
+          "endpoint_tolerances": null
+        }
+      }
+    }
+  ],
+  "what_native_knows": {
+    "is_done": true,
+    "common_parts": [
+      {
+        "type": "TopAbs_ShapeEnum.TopAbs_VERTEX",
+        "left_range": [
+          0.0,
+          1.2473283388053716e-06
+        ],
+        "right_ranges": [
+          [
+            0.0,
+            1.269555405194474e-07
+          ]
+        ],
+        "left_curve_domain_band": [
+          2.8667720358692077,
+          2.8667732831975465
+        ],
+        "right_curve_domain_bands": [
+          [
+            0.0,
+            1.269555405194474e-07
+          ]
+        ]
+      }
+    ],
+    "wall_s": 0.0006276000058278441,
+    "left_parameter_transport": {
+      "native_domain": [
+        0.0,
+        2.984120555500752
+      ],
+      "original_domain": [
+        2.8667720358692077,
+        5.85089259136996
+      ],
+      "curve_parameter_offset": "6455396736248361/2251799813685248",
+      "curve_parameter_scale": "6719642110890913/6719642110890912",
+      "geometric_certificate": "Endpoint-affine transport only; native line rebuilding roundoff and fuzzy split/tolerance semantics remain NOT_CERTIFIED",
+      "edge_tolerance": 1e-07,
+      "vertex_tolerances": [
+        1e-07,
+        1e-07
+      ]
+    },
+    "right_parameter_transport": {
+      "native_domain": [
+        0.0,
+        1.0
+      ],
+      "original_domain": [
+        0.0,
+        1.0
+      ],
+      "curve_parameter_offset": "0",
+      "curve_parameter_scale": "1",
+      "geometric_certificate": "Endpoint-affine transport only; native line rebuilding roundoff and fuzzy split/tolerance semantics remain NOT_CERTIFIED",
+      "edge_tolerance": 1e-07,
+      "vertex_tolerances": [
+        1e-07,
+        1e-07
+      ]
+    },
+    "method": "IntTools_EdgeEdge at unchanged normalization fuzzy",
+    "certificate": "NOT_CERTIFIED_FOR_BOOLEAN_SPLIT_SEMANTICS"
+  },
+  "what_candidate_cannot_certify": "Native common-part parameters alone do not establish continuous correspondence/tolerance propagation or compatibility with Boolean-created vertices and global precedence. No full final partition emitted.",
+  "downstream_risk": "Accepting these parameters as certified split/removal intervals could change geometry coverage, visible/hidden precedence, short fragments or provenance. Actual final mismatch not asserted because no output accepted.",
+  "why_stop": "Further proof would require a new cross-carrier fuzzy relation/parameter solver or reuse native Boolean answers, outside one minimal implementation. No claim that every event primitive is universally insufficient.",
+  "reproducer": "tools/run_global_raw_hlr_front.py with frozen input-emitted.json/.brep and input-source-mapping.json; candidate pair sources in this file.",
+  "correction_budget_used": 1
+}

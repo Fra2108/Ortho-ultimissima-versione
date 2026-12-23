@@ -1,0 +1,4959 @@
+{
+  "model": "componente valvola 2",
+  "rows": [
+    {
+      "id": 498,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.4163355000782758,
+      "wall_s": 0.4604274000739679,
+      "cpu_s": 0.390625,
+      "oracle_recorded_s": 0.49565239995718,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2284056834284308
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2284056834284308,
+            0.2506028085439012
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2506028085439012,
+            0.3746606515251877
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3746606515251877,
+            0.500468981079039
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.500468981079039,
+            0.6264149414209806
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6264149414209806,
+            0.7499537310893061
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499537310893061,
+            0.8082297101170689
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8082297101170689,
+            0.8749873037855626
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8749873037855626,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 497,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.28590350004378706,
+      "wall_s": 0.2873877000529319,
+      "cpu_s": 0.28125,
+      "oracle_recorded_s": 0.4519561999477446,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24995392867849117
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24995392867849117,
+            0.30969848891076734
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.30969848891076734,
+            0.3748008403671011
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3748008403671011,
+            0.44439205744493937
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.44439205744493937,
+            0.4999289874309334
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999289874309334,
+            0.6282897650062496
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6282897650062496,
+            0.7499644722846809
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499644722846809,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 642,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.4314714999636635,
+      "wall_s": 0.4327121999813244,
+      "cpu_s": 0.40625,
+      "oracle_recorded_s": 0.4466323000378907,
+      "oracle_count": 8,
+      "actual_count": 8,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.11245231424645329
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.11245231424645329,
+            0.12499292371805061
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.12499292371805061,
+            0.18869897737046595
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.18869897737046595,
+            0.24274608046518706
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24274608046518706,
+            0.24999364655291523
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24999364655291523,
+            0.3814679869751758
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3814679869751758,
+            0.49998206883491747
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49998206883491747,
+            0.6249986219845844
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6249986219845844,
+            0.7499006721371179
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499006721371179,
+            0.7629126314420792
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7629126314420792,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 503,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.4321203000145033,
+      "wall_s": 0.4333448000252247,
+      "cpu_s": 0.390625,
+      "oracle_recorded_s": 0.4393629999831319,
+      "oracle_count": 8,
+      "actual_count": 8,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.23706910578798956
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.23706910578798956,
+            0.25009281771054304
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.25009281771054304,
+            0.37497917734090963
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37497917734090963,
+            0.500000108799372
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.500000108799372,
+            0.605174204734331
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.605174204734331,
+            0.7499970970222289
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499970970222289,
+            0.7572425665882418
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7572425665882418,
+            0.8113087909351792
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8113087909351792,
+            0.875002159153016
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.875002159153016,
+            0.8875023611534416
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8875023611534416,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 101,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.3715507999295369,
+      "wall_s": 0.3727106999140233,
+      "cpu_s": 0.25,
+      "oracle_recorded_s": 0.42180949996691197,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.22840568678234538
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.22840568678234538,
+            0.2506028089884909
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2506028089884909,
+            0.3746606669894496
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3746606669894496,
+            0.5004689782867521
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5004689782867521,
+            0.626414245803838
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.626414245803838,
+            0.7499537648616167
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499537648616167,
+            0.8082296213404505
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8082296213404505,
+            0.874987315499424
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.874987315499424,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 499,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.366742099984549,
+      "wall_s": 0.3678772000130266,
+      "cpu_s": 0.34375,
+      "oracle_recorded_s": 0.4049083999125287,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.12501841952260145
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.12501841952260145,
+            0.1917782627871909
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.1917782627871909,
+            0.2500512594920181
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2500512594920181,
+            0.3735923504497388
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3735923504497388,
+            0.4995349257908523
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4995349257908523,
+            0.6253473775135517
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6253473775135517,
+            0.7494041362895133
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7494041362895133,
+            0.7715686511075331
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7715686511075331,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 236,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.3749236000003293,
+      "wall_s": 0.37636100000236183,
+      "cpu_s": 0.328125,
+      "oracle_recorded_s": 0.40018989995587617,
+      "oracle_count": 8,
+      "actual_count": 8,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.25007157159040744
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.25007157159040744,
+            0.29193017508204805
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.29193017508204805,
+            0.32162180370960686
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.32162180370960686,
+            0.4286369742756385
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4286369742756385,
+            0.5000000212027838
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5000000212027838,
+            0.5290564571172938
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5290564571172938,
+            0.7446321467506066
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7446321467506066,
+            0.749604107069779
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.749604107069779,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 230,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.35836750001180917,
+      "wall_s": 0.3595337000442669,
+      "cpu_s": 0.3125,
+      "oracle_recorded_s": 0.39998040010686964,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.12501844535452394
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.12501844535452394,
+            0.1917782519096466
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.1917782519096466,
+            0.2500513152906154
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2500513152906154,
+            0.3735940969323754
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3735940969323754,
+            0.49953492860996274
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49953492860996274,
+            0.6253473708165659
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6253473708165659,
+            0.7494041368884108
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7494041368884108,
+            0.7715686565741616
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7715686565741616,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 102,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.36364730005152524,
+      "wall_s": 0.3648734000744298,
+      "cpu_s": 0.328125,
+      "oracle_recorded_s": 0.39448080002330244,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.12501843659979045
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.12501843659979045,
+            0.19177861804397667
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.19177861804397667,
+            0.25005129580880286
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.25005129580880286,
+            0.3735906115985236
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3735906115985236,
+            0.4995349265069382
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4995349265069382,
+            0.6253473776592595
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6253473776592595,
+            0.7494041368117785
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7494041368117785,
+            0.7715686542091208
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7715686542091208,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 104,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.37953050003852695,
+      "wall_s": 0.3806783000472933,
+      "cpu_s": 0.34375,
+      "oracle_recorded_s": 0.389220800017938,
+      "oracle_count": 8,
+      "actual_count": 8,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.25011432118400173
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.25011432118400173,
+            0.30660473872864846
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.30660473872864846,
+            0.33666193611178985
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.33666193611178985,
+            0.4319213202660373
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4319213202660373,
+            0.5000000198783889
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5000000198783889,
+            0.5273754937628221
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5273754937628221,
+            0.7439813153241815
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7439813153241815,
+            0.7495894847717178
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7495894847717178,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 417,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.3150733000366017,
+      "wall_s": 0.31682219996582717,
+      "cpu_s": 0.296875,
+      "oracle_recorded_s": 0.3885012000100687,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.12535826458923344,
+            0.18750421327264258
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.18750421327264258,
+            0.2461294403826515
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2461294403826515,
+            0.24999998775374088
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24999998775374088,
+            0.2538630324787146
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2538630324787146,
+            0.3750039619284395
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3750039619284395,
+            0.5000001437803222
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5000001437803222,
+            0.6250163067306843
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6250163067306843,
+            0.7493002735210275
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 233,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.37307910004165024,
+      "wall_s": 0.3742269000504166,
+      "cpu_s": 0.359375,
+      "oracle_recorded_s": 0.38708690006751567,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.22840568913833176
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.22840568913833176,
+            0.2506028090661242
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2506028090661242,
+            0.37466066015989585
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37466066015989585,
+            0.500468980407143
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.500468980407143,
+            0.6264177310854047
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6264177310854047,
+            0.7499537824569986
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499537824569986,
+            0.8082292551962842
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8082292551962842,
+            0.8749873215702573
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8749873215702573,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 639,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.37152629997581244,
+      "wall_s": 0.37305659998673946,
+      "cpu_s": 0.328125,
+      "oracle_recorded_s": 0.3820780999958515,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.22840569222880827
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.22840569222880827,
+            0.2506028095944558
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2506028095944558,
+            0.3746606603069824
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3746606603069824,
+            0.5004689811296479
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5004689811296479,
+            0.6264159922868762
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6264159922868762,
+            0.7499538152568602
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499538152568602,
+            0.8082296104735843
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8082296104735843,
+            0.8749873334116665
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8749873334116665,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 636,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.35789869993459433,
+      "wall_s": 0.35910619993228465,
+      "cpu_s": 0.3125,
+      "oracle_recorded_s": 0.36926730000413954,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.12501846224800958
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.12501846224800958,
+            0.191778163136426
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.191778163136426,
+            0.25005135268440526
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.25005135268440526,
+            0.3735934013502191
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3735934013502191,
+            0.4995349258403016
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4995349258403016,
+            0.6253473863076843
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6253473863076843,
+            0.7494041373279178
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7494041373279178,
+            0.7715686599407708
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7715686599407708,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 502,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.31759829993825406,
+      "wall_s": 0.31956370000261813,
+      "cpu_s": 0.3125,
+      "oracle_recorded_s": 0.34878809994552284,
+      "oracle_count": 5,
+      "actual_count": 5,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.22623759656161865
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.22623759656161865,
+            0.24999108193292777
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24999108193292777,
+            0.3114413869506309
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3114413869506309,
+            0.3738377464968214
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3738377464968214,
+            0.37887236539362557
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37887236539362557,
+            0.4351314284162951
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4351314284162951,
+            0.4965435455059186
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4965435455059186,
+            0.5038331883438021
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5038331883438021,
+            0.6184862241593025
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6184862241593025,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 641,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.3350274000549689,
+      "wall_s": 0.3362273999955505,
+      "cpu_s": 0.296875,
+      "oracle_recorded_s": 0.3418593999231234,
+      "oracle_count": 5,
+      "actual_count": 5,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.3815152681261859
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3815152681261859,
+            0.49615231918532615
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49615231918532615,
+            0.5034525895186992
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5034525895186992,
+            0.5648629465196826
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5648629465196826,
+            0.6211092274809046
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6211092274809046,
+            0.6265627892182536
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6265627892182536,
+            0.688547808244601
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.688547808244601,
+            0.7499891765128558
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499891765128558,
+            0.7738026223176983
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7738026223176983,
+            1.0
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 554,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.30284919997211546,
+      "wall_s": 0.3041882000397891,
+      "cpu_s": 0.296875,
+      "oracle_recorded_s": 0.33456059999298304,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.12535826457660398,
+            0.1875040605181029
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.1875040605181029,
+            0.2461294431446122
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2461294431446122,
+            0.24999994713459212
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24999994713459212,
+            0.2538630157261957
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2538630157261957,
+            0.37500399459184613
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37500399459184613,
+            0.500000188671944
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.500000188671944,
+            0.6250163179659439
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6250163179659439,
+            0.7493002735212829
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 246,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.2588774999603629,
+      "wall_s": 0.2605209000175819,
+      "cpu_s": 0.234375,
+      "oracle_recorded_s": 0.331464400049299,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.2929774531742525,
+            0.39592364553178744
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.39592364553178744,
+            0.4999999999999566
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999999999999566,
+            0.5936849542117019
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5936849542117019,
+            0.7511830215154507
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 156,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.31228970002848655,
+      "wall_s": 0.3145312999840826,
+      "cpu_s": 0.28125,
+      "oracle_recorded_s": 0.31773380003869534,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.12535826457426336,
+            0.18750421329035402
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.18750421329035402,
+            0.24612942140085553
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24612942140085553,
+            0.24999998183503105
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24999998183503105,
+            0.2538630327375894
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2538630327375894,
+            0.3750039091813694
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3750039091813694,
+            0.5000000262334972
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5000000262334972,
+            0.6250163698175959
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6250163698175959,
+            0.7493002735197871
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 237,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.287709700060077,
+      "wall_s": 0.2889210000867024,
+      "cpu_s": 0.296875,
+      "oracle_recorded_s": 0.30734050006140023,
+      "oracle_count": 5,
+      "actual_count": 5,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2502674964214724
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2502674964214724,
+            0.4944018953909477
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4944018953909477,
+            0.49933958110047
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49933958110047,
+            0.6587038907304944
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6587038907304944,
+            0.750024248459219
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.750024248459219,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 26,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.3175620000110939,
+      "wall_s": 0.3186580999754369,
+      "cpu_s": 0.296875,
+      "oracle_recorded_s": 0.2933757998980582,
+      "oracle_count": 6,
+      "actual_count": 6,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.1253582645846448,
+            0.18750421328066855
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.18750421328066855,
+            0.24612950902533193
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24612950902533193,
+            0.2499999471413928
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2499999471413928,
+            0.2538630056269379
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2538630056269379,
+            0.37500404741242355
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37500404741242355,
+            0.5000002164219781
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5000002164219781,
+            0.6250163542924195
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6250163542924195,
+            0.7493002735202235
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 422,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.28727909992448986,
+      "wall_s": 0.28844989999197423,
+      "cpu_s": 0.25,
+      "oracle_recorded_s": 0.29148040001746267,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.3749790441007963,
+            0.4999999718325584
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999999718325584,
+            0.6017298711646988
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6017298711646988,
+            0.7487748592939768
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7487748592939768,
+            0.757708324328714
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.757708324328714,
+            0.8091708494174477
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 105,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.2821078000124544,
+      "wall_s": 0.283265000092797,
+      "cpu_s": 0.25,
+      "oracle_recorded_s": 0.28855850000400096,
+      "oracle_count": 5,
+      "actual_count": 5,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2502541930563375
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2502541930563375,
+            0.49446245429568453
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49446245429568453,
+            0.49937340653903156
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49937340653903156,
+            0.6509621122671739
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6509621122671739,
+            0.7500299474508352
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7500299474508352,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 500,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.2606505999574438,
+      "wall_s": 0.2619304999243468,
+      "cpu_s": 0.203125,
+      "oracle_recorded_s": 0.2796370000578463,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2499582542277191
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2499582542277191,
+            0.3716210274157571
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3716210274157571,
+            0.4999403775445609
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999403775445609,
+            0.5553784870532004
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5553784870532004,
+            0.624704584897653
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.624704584897653,
+            0.6901339994615563
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6901339994615563,
+            0.7499773539710143
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499773539710143,
+            1.0
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 100,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.25409709999803454,
+      "wall_s": 0.25546299992129207,
+      "cpu_s": 0.21875,
+      "oracle_recorded_s": 0.2768267000792548,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24995385647721116
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24995385647721116,
+            0.30969869044658316
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.30969869044658316,
+            0.37480083643666634
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37480083643666634,
+            0.44439184677807314
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.44439184677807314,
+            0.49992898561779325
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49992898561779325,
+            0.6282894177012054
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6282894177012054,
+            0.7499644715390644
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499644715390644,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 638,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.2660676999948919,
+      "wall_s": 0.26761029998306185,
+      "cpu_s": 0.234375,
+      "oracle_recorded_s": 0.27378339995630085,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24995392701586028
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24995392701586028,
+            0.30969857473883217
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.30969857473883217,
+            0.3748008568842576
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3748008568842576,
+            0.4443920183075729
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4443920183075729,
+            0.49992899712364414
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49992899712364414,
+            0.6282876484877544
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6282876484877544,
+            0.749964474731985
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.749964474731985,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 637,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.26517560007050633,
+      "wall_s": 0.26655770000070333,
+      "cpu_s": 0.25,
+      "oracle_recorded_s": 0.273484900011681,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2499582571333898
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2499582571333898,
+            0.37161891185112356
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37161891185112356,
+            0.4999403894942818
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999403894942818,
+            0.555378450789473
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.555378450789473,
+            0.6247045869549108
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6247045869549108,
+            0.6901340858304414
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6901340858304414,
+            0.7499773518578953
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499773518578953,
+            1.0
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 103,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.26360960002057254,
+      "wall_s": 0.2659327000146732,
+      "cpu_s": 0.21875,
+      "oracle_recorded_s": 0.2716665000189096,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24995824502358568
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24995824502358568,
+            0.37162175528664987
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37162175528664987,
+            0.4999403815198256
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999403815198256,
+            0.5553785750171739
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5553785750171739,
+            0.6247045856877367
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6247045856877367,
+            0.6901340314852068
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6901340314852068,
+            0.74997739879202
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.74997739879202,
+            1.0
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 232,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.29739630001131445,
+      "wall_s": 0.29880480002611876,
+      "cpu_s": 0.25,
+      "oracle_recorded_s": 0.27166339999530464,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2499538918171985
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2499538918171985,
+            0.30969854167840394
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.30969854167840394,
+            0.37480085054756546
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37480085054756546,
+            0.4443919298320181
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4443919298320181,
+            0.4999289939038278
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999289939038278,
+            0.6282869207445738
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6282869207445738,
+            0.7499644824870566
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499644824870566,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 652,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.2800823000725359,
+      "wall_s": 0.2812126000644639,
+      "cpu_s": 0.234375,
+      "oracle_recorded_s": 0.26438489998690784,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.38577440355435,
+            0.4999822400748516
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999822400748516,
+            0.6249987656274452
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6249987656274452,
+            0.7503751719205723
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 231,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.3625363999744877,
+      "wall_s": 0.36612609995063394,
+      "cpu_s": 0.359375,
+      "oracle_recorded_s": 0.25855210004374385,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24995825801826327
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24995825801826327,
+            0.3716192592404838
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3716192592404838,
+            0.4999403917294577
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4999403917294577,
+            0.5553786607110235
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5553786607110235,
+            0.624704587455338
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.624704587455338,
+            0.6901338875728681
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6901338875728681,
+            0.7499774437785371
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499774437785371,
+            1.0
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 245,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.3365644000004977,
+      "wall_s": 0.33844259998295456,
+      "cpu_s": 0.28125,
+      "oracle_recorded_s": 0.234974299906753,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.25086442865287145,
+            0.4996318591835187
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4996318591835187,
+            0.6280058059890282
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6280058059890282,
+            0.7279970830315466
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 113,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.24310359999071807,
+      "wall_s": 0.24426810001023114,
+      "cpu_s": 0.21875,
+      "oracle_recorded_s": 0.22913870005868375,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.25059204873425267,
+            0.4995827744155923
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4995827744155923,
+            0.6293573737117022
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6293573737117022,
+            0.7322614631249381
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7322614631249381,
+            0.7518414349245774
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 495,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.15828279999550432,
+      "wall_s": 0.16035030002240092,
+      "cpu_s": 0.15625,
+      "oracle_recorded_s": 0.22474730003159493,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24355774033313562
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24355774033313562,
+            0.24999512103897809
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24999512103897809,
+            0.3749790441007963
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 96,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.2212685999693349,
+      "wall_s": 0.22243189997971058,
+      "cpu_s": 0.203125,
+      "oracle_recorded_s": 0.21159949991852045,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.0974892304195267
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.0974892304195267,
+            0.2290480782586834
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2290480782586834,
+            0.25000010894937635
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.25000010894937635,
+            0.2804715829466093
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 29,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.2531013999832794,
+      "wall_s": 0.2541799999307841,
+      "cpu_s": 0.234375,
+      "oracle_recorded_s": 0.20085840008687228,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.2804715829466093,
+            0.39418854213072074
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.39418854213072074,
+            0.49999997887005476
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49999997887005476,
+            0.5979990405914858
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 248,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.2185607000719756,
+      "wall_s": 0.22063930006697774,
+      "cpu_s": 0.21875,
+      "oracle_recorded_s": 0.19842020003125072,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.4978261599410415,
+            0.5616069782799004
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5616069782799004,
+            0.6249625358394402
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6249625358394402,
+            0.687515343071291
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.687515343071291,
+            0.7498374090932414
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 115,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.23375810007564723,
+      "wall_s": 0.23483750002924353,
+      "cpu_s": 0.203125,
+      "oracle_recorded_s": 0.19511149998288602,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.49782615786285245,
+            0.5616069481386652
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5616069481386652,
+            0.624962536191936
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.624962536191936,
+            0.6875153449405309
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6875153449405309,
+            0.7498374095481802
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 557,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.21322399994824082,
+      "wall_s": 0.21428149996791035,
+      "cpu_s": 0.171875,
+      "oracle_recorded_s": 0.19310909998603165,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.25074675425186216,
+            0.3750041228135559
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3750041228135559,
+            0.45347637719106526
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.45347637719106526,
+            0.49999984359707356
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49999984359707356,
+            0.6212244462391939
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 514,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.21154789999127388,
+      "wall_s": 0.21262840006966144,
+      "cpu_s": 0.15625,
+      "oracle_recorded_s": 0.1901834000600502,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.497826159356369,
+            0.561606965642606
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.561606965642606,
+            0.6249625370101375
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6249625370101375,
+            0.6875153407275199
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6875153407275199,
+            0.7498374095410086
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 653,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.21551640005782247,
+      "wall_s": 0.2165775999892503,
+      "cpu_s": 0.1875,
+      "oracle_recorded_s": 0.1878162999637425,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.49782616036738947,
+            0.5616069986171703
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5616069986171703,
+            0.62496253510184
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.62496253510184,
+            0.6875153400381617
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6875153400381617,
+            0.749837408742136
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 419,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.22929380007553846,
+      "wall_s": 0.23034510004799813,
+      "cpu_s": 0.171875,
+      "oracle_recorded_s": 0.1872501999605447,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.2507467542477213,
+            0.3750040452021112
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3750040452021112,
+            0.4534763767090004
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4534763767090004,
+            0.50000010773523
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.50000010773523,
+            0.6212244462257487
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 28,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.2509340000106022,
+      "wall_s": 0.25316469999961555,
+      "cpu_s": 0.21875,
+      "oracle_recorded_s": 0.17872179998084903,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.25074675426105597,
+            0.3750040451919611
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3750040451919611,
+            0.4534763768342702
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4534763768342702,
+            0.50000003465468
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.50000003465468,
+            0.6212244461576578
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 159,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.31752400007098913,
+      "wall_s": 0.3186666000401601,
+      "cpu_s": 0.3125,
+      "oracle_recorded_s": 0.17691859998740256,
+      "oracle_count": 4,
+      "actual_count": 4,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.25074675426328147,
+            0.37500404521644864
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.37500404521644864,
+            0.4534763768388733
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4534763768388733,
+            0.5000000347320587
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.5000000347320587,
+            0.6212244462456364
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 255,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.17163289990276098,
+      "wall_s": 0.1726917999330908,
+      "cpu_s": 0.140625,
+      "oracle_recorded_s": 0.14534130005631596,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.8713223180037635,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 634,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.17848689993843436,
+      "wall_s": 0.17963679996319115,
+      "cpu_s": 0.15625,
+      "oracle_recorded_s": 0.1436097000259906,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24910892676071875
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24910892676071875,
+            0.3123046838007994
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3123046838007994,
+            0.373643896482432
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 114,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.17472240002825856,
+      "wall_s": 0.17579580005258322,
+      "cpu_s": 0.140625,
+      "oracle_recorded_s": 0.1431299999821931,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.3750093712028397,
+            0.43815329596122216
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.43815329596122216,
+            0.49820282014083167
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49820282014083167,
+            0.628379217856392
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 247,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.1876654999796301,
+      "wall_s": 0.18874229991342872,
+      "cpu_s": 0.140625,
+      "oracle_recorded_s": 0.14206910005304962,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.3750093713832467,
+            0.4381533239702148
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4381533239702148,
+            0.4982028662312514
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4982028662312514,
+            0.6283790788739433
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 651,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.142161599942483,
+      "wall_s": 0.14374379999935627,
+      "cpu_s": 0.109375,
+      "oracle_recorded_s": 0.14146159996744245,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.37500937138894513,
+            0.43815330745486514
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.43815330745486514,
+            0.4982028850287074
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4982028850287074,
+            0.6283791163244091
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 633,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.1389253999805078,
+      "wall_s": 0.13997399993240833,
+      "cpu_s": 0.140625,
+      "oracle_recorded_s": 0.14106779999565333,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24363810693963028
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24363810693963028,
+            0.24946451217976376
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 632,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.13163780001923442,
+      "wall_s": 0.13272370002232492,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.1395397000014782,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.12499764187556259
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.12499764187556259,
+            0.13796959989066457
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 511,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.1420749999815598,
+      "wall_s": 0.14306729997042567,
+      "cpu_s": 0.140625,
+      "oracle_recorded_s": 0.13661000004503876,
+      "oracle_count": 3,
+      "actual_count": 3,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.3750093710446327,
+            0.4381532738495497
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.4381532738495497,
+            0.49820287479143355
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.49820287479143355,
+            0.628379096293519
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 522,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.12335219990927726,
+      "wall_s": 0.12443069997243583,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.1349895999301225,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.8713223180083056,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 97,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.12258580001071095,
+      "wall_s": 0.12401620007585734,
+      "cpu_s": 0.109375,
+      "oracle_recorded_s": 0.13445890008006245,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24910892716733618
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.24910892716733618,
+            0.31230468242394915
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.31230468242394915,
+            0.37364389880149135
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 494,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.12173500005155802,
+      "wall_s": 0.12318240001332015,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.12963099998887628,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.249108927442191
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.249108927442191,
+            0.31230468613591184
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.31230468613591184,
+            0.3736439003582734
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 229,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.12446710001677275,
+      "wall_s": 0.12561790004838258,
+      "cpu_s": 0.125,
+      "oracle_recorded_s": 0.12492470000870526,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2491089269968906
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2491089269968906,
+            0.3123046771634396
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3123046771634396,
+            0.37364389795445724
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 515,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.12289649993181229,
+      "wall_s": 0.12395769997965544,
+      "cpu_s": 0.109375,
+      "oracle_recorded_s": 0.12458439997863024,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.5036910643378283,
+            0.6588370495845678
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6588370495845678,
+            0.7499986528883874
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499986528883874,
+            0.7563080201219569
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7563080201219569,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 15,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.10005739994812757,
+      "wall_s": 0.10103969997726381,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.1225440000416711,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.7509172115705948
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7509172115705948,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 663,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.1133960000006482,
+      "wall_s": 0.11444949998985976,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.12047530000563711,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.8713223180156046,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 123,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.11498610000126064,
+      "wall_s": 0.11597160005476326,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.113624699995853,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.8713223179984062,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 521,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.09905620000790805,
+      "wall_s": 0.10005280002951622,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.10778560000471771,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.8091708494174477,
+            0.8620685261990912
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8620685261990912,
+            0.8749978685513009
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 164,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.11415129993110895,
+      "wall_s": 0.1151273000286892,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.10656009998638183,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7279970830315466,
+            0.7499999054963302
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7499999054963302,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 140,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.08295439998619258,
+      "wall_s": 0.08394020004197955,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.10381859994959086,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.0974892304207461
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.0974892304207461,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 34,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.10010300006251782,
+      "wall_s": 0.10111289995256811,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.10279380006249994,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7495837369947284,
+            0.7538714623793676
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7538714623793676,
+            0.812503803435853
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.812503803435853,
+            0.8713223179984062
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 564,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.10440359998028725,
+      "wall_s": 0.10554499994032085,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.10197269998025149,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7495837370129455,
+            0.7538713953826987
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7538713953826987,
+            0.8125037104495165
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8125037104495165,
+            0.8713223180156046
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 116,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.09883729997090995,
+      "wall_s": 0.09989730000961572,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.10131880000699311,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.5979990405914858,
+            0.7495527731350915
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 542,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.10259359993506223,
+      "wall_s": 0.10358799993991852,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.10063299990724772,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.7509172115656899
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7509172115656899,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 427,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.09559809998609126,
+      "wall_s": 0.09672769997268915,
+      "cpu_s": 0.109375,
+      "oracle_recorded_s": 0.09879019996151328,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.749583737004411,
+            0.7538714072407605
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7538714072407605,
+            0.812503803449875
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.812503803449875,
+            0.8713223180083056
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 165,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.09800899995025247,
+      "wall_s": 0.09906499995850027,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.09771870006807148,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.749583736997642,
+            0.7538714338409603
+          ],
+          "covered": true,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7538714338409603,
+            0.8125038034225257
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8125038034225257,
+            0.8713223180037635
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 146,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.08816119993571192,
+      "wall_s": 0.08920199994463474,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.09459820005577058,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.7509172115653638
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7509172115653638,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 144,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.08572430000640452,
+      "wall_s": 0.08679029997438192,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.09422990004532039,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.8751836280855145
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.8751836280855145,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 508,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.11407969996798784,
+      "wall_s": 0.11514789995271713,
+      "cpu_s": 0.109375,
+      "oracle_recorded_s": 0.0929047999670729,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.22979040657488495,
+            0.2499900117923849
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.2499900117923849,
+            0.3145234776457695
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 410,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.10141910007223487,
+      "wall_s": 0.10241240006871521,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.08982710004784167,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.7509172115701979
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7509172115701979,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 631,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.10369610006455332,
+      "wall_s": 0.10535610001534224,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.08928610000293702,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.12535826457660398
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 21,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.08965799992438406,
+      "wall_s": 0.09063449990935624,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.08832830004394054,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            2.0341789803466816e-07,
+            0.12477387889658793
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 656,
+      "effect": "SPLIT_NO_LOSS",
+      "native_filler_s": 0.08377129992004484,
+      "wall_s": 0.08501089992932975,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.08410930004902184,
+      "oracle_count": 2,
+      "actual_count": 2,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6281239860185678,
+            0.6869899818162687
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.6869899818162687,
+            0.7504923981704335
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 558,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.08176519989501685,
+      "wall_s": 0.08272359997499734,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.08357569994404912,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.2525066815517979,
+            0.38577440355435
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 240,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.07831969996914268,
+      "wall_s": 0.08006159996148199,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.08199790003709495,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.08226208868323172,
+            0.22436391640041245
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 415,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.0830381999257952,
+      "wall_s": 0.08404009998776019,
+      "cpu_s": 0.09375,
+      "oracle_recorded_s": 0.07766800001263618,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.00038749442598226785,
+            0.12477387889887119
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 95,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06958520004991442,
+      "wall_s": 0.07056749996263534,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.07331709994468838,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.24837394141537292
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 38,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.07876820000819862,
+      "wall_s": 0.07978379994165152,
+      "cpu_s": 0.078125,
+      "oracle_recorded_s": 0.07319390005432069,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7519574032662164,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 569,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06568720005452633,
+      "wall_s": 0.06680360005702823,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.07163900008890778,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7519574032667323,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 37,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.05160140001680702,
+      "wall_s": 0.05275389994494617,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.07161139999516308,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7518414349245774,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 430,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.07699710002634674,
+      "wall_s": 0.07795539998915046,
+      "cpu_s": 0.03125,
+      "oracle_recorded_s": 0.07047000003512949,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7519574032665262,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 431,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.0661485999589786,
+      "wall_s": 0.06717539997771382,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.0693009999813512,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.8749978685513009,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 169,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.07606270001269877,
+      "wall_s": 0.07703919999767095,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.06766439997591078,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7519574032673223,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 249,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.05894090002402663,
+      "wall_s": 0.060319800046272576,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.06702710001263767,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6212244462456364,
+            0.7461375497974183
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7461375497974183,
+            0.749583736997642
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 117,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.06152470002416521,
+      "wall_s": 0.06260780000593513,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.0668940000468865,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6212244461576578,
+            0.7461375482771702
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7461375482771702,
+            0.7495837369947284
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 418,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06237250007688999,
+      "wall_s": 0.0633992999792099,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.06542020000051707,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.1276032645604166,
+            0.22979040657488495
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 228,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06295480008702725,
+      "wall_s": 0.06412440002895892,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.06477119994815439,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.0,
+            0.2503603306413055
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 32,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06426590005867183,
+      "wall_s": 0.06534980004653335,
+      "cpu_s": 0.03125,
+      "oracle_recorded_s": 0.06392809993121773,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.628379217856392,
+            0.7481015038227539
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 163,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06270159990526736,
+      "wall_s": 0.06366079999133945,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.06323660002090037,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6283790788739433,
+            0.7481015031870155
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 516,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.061028400086797774,
+      "wall_s": 0.062085699988529086,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.062079899944365025,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6212244462257487,
+            0.746137535316082
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.746137535316082,
+            0.749583737004411
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 650,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06433209998067468,
+      "wall_s": 0.06537850003223866,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.06185139995068312,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.37483197879197855,
+            0.4962924088664393
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 426,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.05954439996276051,
+      "wall_s": 0.06054700003005564,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.06180529994890094,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.628379096293519,
+            0.748101505205644
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 655,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.060792400036007166,
+      "wall_s": 0.06225750001613051,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.06148060003761202,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6212244462391939,
+            0.7461375537785975
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.7461375537785975,
+            0.7495837370129455
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 420,
+      "effect": "PARTIAL",
+      "native_filler_s": 0.06779050000477582,
+      "wall_s": 0.06884069996885955,
+      "cpu_s": 0.0625,
+      "oracle_recorded_s": 0.05984060000628233,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.3145234776457695,
+            0.3719534746201201
+          ],
+          "covered": false,
+          "has_edge": true
+        },
+        {
+          "range": [
+            0.3719534746201201,
+            0.3797255291549772
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 563,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.06255069992039353,
+      "wall_s": 0.06351339991670102,
+      "cpu_s": 0.03125,
+      "oracle_recorded_s": 0.05952010001055896,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.6283791163244091,
+            0.7481015028424449
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 423,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.043659300077706575,
+      "wall_s": 0.04461530002299696,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.05797239998355508,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.3790267349645082,
+            0.497826159356369
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 242,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.05331510002724826,
+      "wall_s": 0.055889900075271726,
+      "cpu_s": 0.03125,
+      "oracle_recorded_s": 0.055885700043290854,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.24717523070547764,
+            0.379026735409657
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 254,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.044895100058056414,
+      "wall_s": 0.04587779997382313,
+      "cpu_s": 0.03125,
+      "oracle_recorded_s": 0.05031730001792312,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7525108235969291,
+            0.8062792781082222
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 253,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.04977849998977035,
+      "wall_s": 0.05081109993625432,
+      "cpu_s": 0.046875,
+      "oracle_recorded_s": 0.04883369989693165,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.751915910496497,
+            1.0
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 162,
+      "effect": "SINGLE_NO_LOSS",
+      "native_filler_s": 0.04391929996199906,
+      "wall_s": 0.04488489998038858,
+      "cpu_s": 0.03125,
+      "oracle_recorded_s": 0.0450999999884516,
+      "oracle_count": 1,
+      "actual_count": 1,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.379026735409657,
+            0.4978261599410415
+          ],
+          "covered": false,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 662,
+      "effect": "FULL",
+      "native_filler_s": 0.0033253999426960945,
+      "wall_s": 0.004335599951446056,
+      "cpu_s": 0.015625,
+      "oracle_recorded_s": 0.003182100015692413,
+      "oracle_count": 0,
+      "actual_count": 0,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.7703003287167041,
+            1.0
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 649,
+      "effect": "FULL",
+      "native_filler_s": 0.0031005999771878123,
+      "wall_s": 0.004489300074055791,
+      "cpu_s": 0.015625,
+      "oracle_recorded_s": 0.002648000023327768,
+      "oracle_count": 0,
+      "actual_count": 0,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.2490725417406897,
+            0.25074675425186216
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": 110,
+      "effect": "FULL",
+      "native_filler_s": 0.0018995000282302499,
+      "wall_s": 0.0028842000756412745,
+      "cpu_s": 0.0,
+      "oracle_recorded_s": 0.002093799994327128,
+      "oracle_count": 0,
+      "actual_count": 0,
+      "descriptors_equal": true,
+      "orientations_equal": true,
+      "equivalent": true,
+      "intervals": [
+        {
+          "range": [
+            0.12477387889658793,
+            0.1253582645846448
+          ],
+          "covered": true,
+          "has_edge": true
+        }
+      ],
+      "unresolved": []
+    }
+  ],
+  "method": "One filler per actual Cut, native vertex/common-block processing retained, no shared batching. Reconstruction from native split edges; no production bypass.",
+  "production_bypass": false
+}

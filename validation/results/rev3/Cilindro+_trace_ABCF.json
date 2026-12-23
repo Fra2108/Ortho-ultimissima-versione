@@ -1,0 +1,470 @@
+{
+  "model_id": "6b73659cf3fecc3c789bb9a4a1ba7ee79baa3d72874c022fd29ddcfdd2e2adc5",
+  "filename": "Cilindro+.STEP",
+  "effective_backend": "OCCT",
+  "validation_status": "PASS",
+  "quality_report": {
+    "backend": "OCCT",
+    "geometryBackend": "OCCT",
+    "visibilityBackend": "OCCT",
+    "engineVersion": "replicad-opencascadejs@1.2.1",
+    "mode": "EXACT_FIRST",
+    "analyticPieces": 50,
+    "boundedPieces": 56,
+    "sampledPieces": 0,
+    "uncertainPieces": 0,
+    "fallbackReasons": [],
+    "unsupportedFaces": [],
+    "validationStatus": "PASS",
+    "validated": true
+  },
+  "cross_view_check": {
+    "passed": true,
+    "checks": [
+      {
+        "pair": "FRONT",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "REAR",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "RIGHT",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "LEFT",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "TOP",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "BOTTOM",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~REAR",
+        "metric": "width_Lx",
+        "expected": 30,
+        "actual": 30,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~REAR",
+        "metric": "height_Lz",
+        "expected": 100,
+        "actual": 100,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "width_Lx",
+        "expected": 30,
+        "actual": 30,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~BOTTOM",
+        "metric": "width_Lx",
+        "expected": 30,
+        "actual": 30,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~RIGHT",
+        "metric": "height_Lz",
+        "expected": 100,
+        "actual": 100,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "height_Lz",
+        "expected": 100,
+        "actual": 100,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "RIGHT~LEFT",
+        "metric": "width_Ly",
+        "expected": 30,
+        "actual": 30,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "TOP~BOTTOM",
+        "metric": "depth_Ly",
+        "expected": 30,
+        "actual": 30,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "center_X_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~BOTTOM",
+        "metric": "center_X_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "center_Y_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~RIGHT",
+        "metric": "center_Y_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:0_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:1_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:2_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:3_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      }
+    ],
+    "diagnostics": [
+      {
+        "ruleId": "R048",
+        "view": "FRONT~REAR",
+        "targetId": "width_Lx",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Lx coerente tra FRONT e REAR"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~REAR",
+        "targetId": "height_Lz",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro height_Lz coerente tra FRONT e REAR"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~TOP",
+        "targetId": "width_Lx",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Lx coerente tra FRONT e TOP"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~BOTTOM",
+        "targetId": "width_Lx",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Lx coerente tra FRONT e BOTTOM"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~RIGHT",
+        "targetId": "height_Lz",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro height_Lz coerente tra FRONT e RIGHT"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~LEFT",
+        "targetId": "height_Lz",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro height_Lz coerente tra FRONT e LEFT"
+      },
+      {
+        "ruleId": "R048",
+        "view": "RIGHT~LEFT",
+        "targetId": "width_Ly",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Ly coerente tra RIGHT e LEFT"
+      },
+      {
+        "ruleId": "R048",
+        "view": "TOP~BOTTOM",
+        "targetId": "depth_Ly",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro depth_Ly coerente tra TOP e BOTTOM"
+      }
+    ]
+  },
+  "timings": {
+    "total_ms": 1919,
+    "import_ms": 1145,
+    "prepare_ms": 1,
+    "project_ms": 738,
+    "section_ms": 0,
+    "export_ms": 29
+  },
+  "stage_trace": [
+    {
+      "stage": "A_CANDIDATES",
+      "curveCount": 34,
+      "pieceCount": 34,
+      "totalLengthMm": 660.4853,
+      "events": [],
+      "angularCoverageByFeature": {}
+    },
+    {
+      "stage": "B_HLR_RAW",
+      "curveCount": 32,
+      "pieceCount": 32,
+      "totalLengthMm": 654.4853,
+      "events": [
+        {
+          "sourceRefId": "edge:1",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.02801,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:3",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.02801,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        }
+      ],
+      "angularCoverageByFeature": {}
+    },
+    {
+      "stage": "C_COVERAGE",
+      "curveCount": 21,
+      "pieceCount": 21,
+      "totalLengthMm": 528.4853,
+      "events": [
+        {
+          "sourceRefId": "FRONT:H:12ea841368bd",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:0d17b3db966e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:19",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:V:7c15c772ca69",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:25",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:3937f0351ef0",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:4",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:593cd070b063",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:28",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:0ad68c19ab0b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:8",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:7b4350d20ea1",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:17",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:V:0f2e46479958",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:21",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:0fc18335f8b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:14",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:a80eea6f1946",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:29",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:24f7a3e7e38d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:ff7958e3d933",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.02001,
+          "evidence": "Coincident freeform/polyline within eps_c=0.02001mm suppressed in favor of FRONT:H:ec131372d4e9",
+          "outcome": "OK"
+        }
+      ],
+      "angularCoverageByFeature": {}
+    },
+    {
+      "stage": "D_CLASSIFICATION",
+      "curveCount": 21,
+      "pieceCount": 21,
+      "totalLengthMm": 528.4853,
+      "events": [],
+      "angularCoverageByFeature": {}
+    },
+    {
+      "stage": "E_DRAFTING_SCENE",
+      "curveCount": 21,
+      "pieceCount": 21,
+      "totalLengthMm": 528.4853,
+      "events": [],
+      "angularCoverageByFeature": {}
+    },
+    {
+      "stage": "F_EXPORT_DECODED",
+      "curveCount": 126,
+      "pieceCount": 126,
+      "totalLengthMm": 4550.9202,
+      "events": [
+        {
+          "sourceRefId": "sheet:svg",
+          "operation": "KEEP",
+          "ruleId": "R023",
+          "toleranceMm": 0.01,
+          "evidence": "circles=6, arcs=0, ellipses=0, splines=45, polylines=63, labels=19",
+          "outcome": "OK"
+        }
+      ]
+    }
+  ]
+}

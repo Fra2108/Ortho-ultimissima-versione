@@ -1,0 +1,3060 @@
+{
+  "model_id": "d7b050b41c1e1046a3be2a0923a760f3fa36a02c3c35cea55f071de1560cf6e4",
+  "filename": "Componente valvola 1.STEP",
+  "effective_backend": "OCCT",
+  "validation_status": "PASS",
+  "quality_report": {
+    "backend": "OCCT",
+    "geometryBackend": "OCCT",
+    "visibilityBackend": "OCCT",
+    "engineVersion": "replicad-opencascadejs@1.2.1",
+    "mode": "EXACT_FIRST",
+    "analyticPieces": 968,
+    "boundedPieces": 443,
+    "sampledPieces": 16,
+    "uncertainPieces": 0,
+    "fallbackReasons": [],
+    "unsupportedFaces": [],
+    "validationStatus": "PASS",
+    "validated": true
+  },
+  "cross_view_check": {
+    "passed": true,
+    "checks": [
+      {
+        "pair": "FRONT",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "REAR",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "RIGHT",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "LEFT",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "TOP",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "BOTTOM",
+        "metric": "right_handed_basis",
+        "expected": 1,
+        "actual": 1,
+        "residual": 0,
+        "tolerance": 0.001,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~REAR",
+        "metric": "width_Lx",
+        "expected": 165.1,
+        "actual": 165.1,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~REAR",
+        "metric": "height_Lz",
+        "expected": 133.075,
+        "actual": 133.075,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "width_Lx",
+        "expected": 165.1,
+        "actual": 165.1,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~BOTTOM",
+        "metric": "width_Lx",
+        "expected": 165.1,
+        "actual": 165.1,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~RIGHT",
+        "metric": "height_Lz",
+        "expected": 133.075,
+        "actual": 133.075,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "height_Lz",
+        "expected": 133.075,
+        "actual": 133.075,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "RIGHT~LEFT",
+        "metric": "width_Ly",
+        "expected": 165.1,
+        "actual": 165.1,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "TOP~BOTTOM",
+        "metric": "depth_Ly",
+        "expected": 165.1,
+        "actual": 165.1,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "center_X_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~BOTTOM",
+        "metric": "center_X_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "center_Y_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~RIGHT",
+        "metric": "center_Y_alignment",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:0_X",
+        "expected": 40.81,
+        "actual": 40.81,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:1_X",
+        "expected": -40.55,
+        "actual": -40.55,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:2_X",
+        "expected": -40.81,
+        "actual": -40.81,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:3_X",
+        "expected": 40.55,
+        "actual": 40.55,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:12_X",
+        "expected": 9.484,
+        "actual": 9.484,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:13_X",
+        "expected": -9.484,
+        "actual": -9.484,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:14_X",
+        "expected": -39.566,
+        "actual": -39.566,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:15_X",
+        "expected": -39.566,
+        "actual": -39.566,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:16_X",
+        "expected": -9.484,
+        "actual": -9.484,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:17_X",
+        "expected": 9.484,
+        "actual": 9.484,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:18_X",
+        "expected": 39.566,
+        "actual": 39.566,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:19_X",
+        "expected": 39.566,
+        "actual": 39.566,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:20_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:21_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:22_Y",
+        "expected": 33.538,
+        "actual": 33.538,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:23_Y",
+        "expected": 33.538,
+        "actual": 33.538,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:24_Y",
+        "expected": 33.538,
+        "actual": 33.538,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:25_Y",
+        "expected": 8.863,
+        "actual": 8.863,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:26_Y",
+        "expected": 8.863,
+        "actual": 8.863,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:27_Y",
+        "expected": 58.213,
+        "actual": 58.213,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:28_Y",
+        "expected": 58.213,
+        "actual": 58.213,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:37_Y",
+        "expected": 38.908,
+        "actual": 38.908,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:38_Y",
+        "expected": 38.908,
+        "actual": 38.908,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:43_Y",
+        "expected": 33.538,
+        "actual": 33.538,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:44_X",
+        "expected": 41.578,
+        "actual": 41.578,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:45_X",
+        "expected": -41.579,
+        "actual": -41.579,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:46_X",
+        "expected": -41.578,
+        "actual": -41.578,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:47_X",
+        "expected": 41.579,
+        "actual": 41.579,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:48_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:49_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:50_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:51_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:52_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~LEFT",
+        "metric": "feature_cyl:53_Y",
+        "expected": 33.538,
+        "actual": 33.538,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:58_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      },
+      {
+        "pair": "FRONT~TOP",
+        "metric": "feature_cyl:59_X",
+        "expected": 0,
+        "actual": 0,
+        "residual": 0,
+        "tolerance": 0.25,
+        "passed": true
+      }
+    ],
+    "diagnostics": [
+      {
+        "ruleId": "R048",
+        "view": "FRONT~REAR",
+        "targetId": "width_Lx",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Lx coerente tra FRONT e REAR"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~REAR",
+        "targetId": "height_Lz",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro height_Lz coerente tra FRONT e REAR"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~TOP",
+        "targetId": "width_Lx",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Lx coerente tra FRONT e TOP"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~BOTTOM",
+        "targetId": "width_Lx",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Lx coerente tra FRONT e BOTTOM"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~RIGHT",
+        "targetId": "height_Lz",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro height_Lz coerente tra FRONT e RIGHT"
+      },
+      {
+        "ruleId": "R048",
+        "view": "FRONT~LEFT",
+        "targetId": "height_Lz",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro height_Lz coerente tra FRONT e LEFT"
+      },
+      {
+        "ruleId": "R048",
+        "view": "RIGHT~LEFT",
+        "targetId": "width_Ly",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro width_Ly coerente tra RIGHT e LEFT"
+      },
+      {
+        "ruleId": "R048",
+        "view": "TOP~BOTTOM",
+        "targetId": "depth_Ly",
+        "operation": "cross_view_span",
+        "residualOrTolerance": "0.000 / 0.250mm",
+        "outcome": "OK",
+        "reason": "Ingombro depth_Ly coerente tra TOP e BOTTOM"
+      }
+    ]
+  },
+  "timings": {
+    "total_ms": 14128,
+    "import_ms": 1941,
+    "prepare_ms": 1,
+    "project_ms": 9659,
+    "section_ms": 2425,
+    "export_ms": 79
+  },
+  "stage_trace": [
+    {
+      "stage": "A_CANDIDATES",
+      "curveCount": 741,
+      "pieceCount": 741,
+      "totalLengthMm": 9801.3367,
+      "events": [],
+      "angularCoverageByFeature": {
+        "edge:351": 1.5708,
+        "edge:375": 1.5708,
+        "edge:569": 1.0323,
+        "edge:570": 1.0323
+      }
+    },
+    {
+      "stage": "B_HLR_RAW",
+      "curveCount": 703,
+      "pieceCount": 703,
+      "totalLengthMm": 9271.9181,
+      "events": [
+        {
+          "sourceRefId": "edge:228",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:230",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:407",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:448",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:489",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:565",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:226",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:232",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:279",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:279",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:285",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:285",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:291",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:291",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:299",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:299",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:299",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:299",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:307",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:307",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:307",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:307",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:449",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:452",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:454",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:456",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:458",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:460",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:462",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:464",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:466",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:490",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:492",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:493",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:496",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:525",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:529",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:566",
+          "operation": "SUPPRESS",
+          "ruleId": "R047",
+          "toleranceMm": 0.04,
+          "evidence": "Interior parametric seam suppressed while keeping boundary seams as OUTLINE",
+          "outcome": "OK"
+        }
+      ],
+      "angularCoverageByFeature": {
+        "edge:351": 1.5708,
+        "edge:375": 1.5708,
+        "edge:569": 1.0323,
+        "edge:570": 1.0323
+      }
+    },
+    {
+      "stage": "C_COVERAGE",
+      "curveCount": 433,
+      "pieceCount": 433,
+      "totalLengthMm": 5055.1215,
+      "events": [
+        {
+          "sourceRefId": "edge:114",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:6214cfaf4e76",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:38",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:9aa49ed40a52",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:120",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:5c020b5dd3c4",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:212",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:5e6201fc20b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:212",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:5e6201fc20b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:212",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:5e6201fc20b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:209",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:7751a5185f4c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:209",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:7751a5185f4c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:209",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:7751a5185f4c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:221",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:229a5834769b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:547",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:1e1354daf75f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:215",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:010c3f63f915",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:551",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:98582278aa44",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:201",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:3f59c5c5007c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:223",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:71029fb16227",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:548",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:6e85760ab007",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:214",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:5cf6253060a1",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:552",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:726871bc2372",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:203",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:abe6ef95cc4e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:257",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:1fb0046e0940",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:268",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:55fe5934581f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:537",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:b464bc65a36e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:534",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:a2efbefc42f6",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:272",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:ed868c8a4986",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:469",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:52a4d20278a7",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:323",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:319d2b099b4b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:335",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:c1cdc6f74b2d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:422",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:0d8d410cac42",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:422",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:0d8d410cac42",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:422",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:0d8d410cac42",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:428",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:528d82b831ee",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:428",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:528d82b831ee",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:428",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:528d82b831ee",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:531",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:1659b207df18",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:540",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:V:6b7043fff9ed",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:115",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:222c6a383b0c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:98",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:34020b35055b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:97",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:a4e6610063d1",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:149",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:ce900a66292e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:167",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:7ef6bfecc5a7",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:166",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:eb39b68897c5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:180",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:b9945423c630",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:179",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:e46025aa7fdd",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:178",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:839f5f4ff2e3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:185",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:3d3c6b2896bf",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:334",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:7a665addba94",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:322",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:d0e9d0d1cfcb",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:406",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:98c380281cd6",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:420",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:902c62e9ab0e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:430",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:5f7aadc3be18",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:536",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:c3929047be9c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:539",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:G1V:4cd6cba7fed2",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:200",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:0e4a3305e662",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:220",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:H:4cd8d60917b8",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:a571b7529f97",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:7cdae2b40322",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:b1ca8449713b",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:3c34f1e1031f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:fe526b39dbba",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:30c66b9443c8",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:d092689fe738",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:66a76772007f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:a26fd0bef3b3",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:33ac7a759a8d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:d4e1e3220fe0",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:7e984bf333de",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:c5f4aaa40028",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:71131278ec9f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:e8c7009cff8b",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident collinear overlap resolved in favor of FRONT:OH:a1648828a95f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:351",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:4a438ca7c472",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:351",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:4a438ca7c472",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:351",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:4a438ca7c472",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:351",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:4a438ca7c472",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:375",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:dad3e0424e7b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:375",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:dad3e0424e7b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:375",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:dad3e0424e7b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:375",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:dad3e0424e7b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:375",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Arc/circle fully covered on same (cx,cy,r) by FRONT:V:dad3e0424e7b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:69",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:OV:845733888ee7",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:170",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:2e214ed3c2a5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:176",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:4b9331e53010",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:117",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:OV:6126282cd610",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:38",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:3777638a565e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:913488fc5fff",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:522976a2da4e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:917bb1a55700",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:65ada8db30b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:175",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:0ee71a101e21",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:172",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:2e214ed3c2a5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:349",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:b86415296e70",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:160",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:c7b432b8b31c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:30",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:1886df21ef1c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:411",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:11675eb21db5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:145",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:9f4de8f9f853",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:162",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:bcc13f2ad861",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:328",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:adacb12cf683",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:419",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:e6ef1c5739db",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:99",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:50100ea03758",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:157",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:8dc78f85968b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:1de75df0bc38",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:07b20ba7d8dd",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:421",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:4a00aab1df45",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:26c380ca7f2c",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:7c142bb198cc",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:298f468c02ba",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:298d7e56884e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:429",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:7b99a09792ae",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:2b142ac6b7fa",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:1335d533437f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:2c080a37f86d",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:9f147d53597d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:258",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:db89eea1a851",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:2daaa6eef652",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0375a017d810",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:267",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:155511d443ff",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:173",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:c8d636f91823",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:3d7ef062015a",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0468a96ac9cf",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:152",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:216456ad612f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:395",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:facef774b327",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:422c94957a62",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:882959297a58",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:329",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:6f7fd825d220",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:164",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:b1281d21dcf8",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:47b3a35b0995",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:305e5ae66990",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:47f22c8ff1e0",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:3b9516220675",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:4b9629f7d0ab",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:34a19c05ebe8",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:389",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:07a81e254abe",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:28",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:f3696a5335bc",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:4f25ce9a90ee",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0a77e4a004cd",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:92",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:5546da5e7e12",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:96",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:4869b7ab91e4",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:163",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:0b6a901a4940",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:520",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:2e231bdeef7d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:545f74ee7560",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:1225ecdfbf60",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:91",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:930ef93cc78d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:112",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:06facdd2e98d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:24",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:0eaab26057d5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:165",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:082b247a1ea5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:5f411256adf2",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:4bfa2f115aa7",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:6048933829b1",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0d6efb998426",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:60e79be9a1c6",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:58f8a6acf2ef",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:25",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:fd2cd1f36f66",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:666c9b55d221",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:20c6acc4b1a1",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:427",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:a9d4152d277e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:694ad9e73907",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:5d54b91c8adc",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:29",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:e3189dd9e028",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:7068ca6d9aea",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:4fe1ca0ea111",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:70e296dbd3e0",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:31a86ef3d680",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:7199c0189833",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:58a622215925",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:541",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:63105785259b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:77cc4e041609",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0375a017d810",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:482",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:3773efd8f478",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:388",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:b1e8f7809d5f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:811809525ae8",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:2663723ee8cd",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:249",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:420d4ffd7ab6",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:83103c4df78e",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:419777c2b208",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:8319c5d18a04",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:423d108e53f9",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:84055f60b2e1",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:3470e4794b39",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:177",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:0ee71a101e21",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:347",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:184091795f3d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:85058282f311",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:423d108e53f9",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:321",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:e28ffd625a38",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:374",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:82529ceff8e4",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:88041f6f2002",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:3b9516220675",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:357",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:a98a7606b412",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:174",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:400926710b90",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:88f3c22e8bc8",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:1311fa4c94d5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:89916b91397b",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:29fdf73b6546",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:332",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:8ed9279948ad",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:90",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:c43816932184",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:8b98cfa02174",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:1932ab3f4a18",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:8f94f01b1c6d",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:2467f254b3b9",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:409",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:c46e402e5e7b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:26",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:f8f9b1bdba37",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:27",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:02b272db4eb4",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:947552db2041",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:5caac1a06dd2",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:952cbb8eef47",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:7f65d84ceeb5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:980701d7beba",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:58f8a6acf2ef",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:9a9404398755",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:02acc396d941",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:144",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:d5b39d273561",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:9f19fb0fac15",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0375a017d810",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:a2a064a2791a",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:5d223db8ed51",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:a414f3034d69",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:535823e8dc6b",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:a4aca0c2ee32",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:29fdf73b6546",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:528",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:14ab52db5dcd",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:a6c1babc1825",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:2876e4f27707",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:151",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:ecfed4f897b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:a71fe7d819a5",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:82986dfd3611",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:a943b0ebec78",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:4edf117d7248",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:237",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:3f2109c649b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:aa1a54c21403",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:7e2a3297b99e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:308",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:d37c34f76dcf",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:106",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:be029d47c8c6",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:113",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:c75d2de6b01f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:514",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:951bb15979db",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:313",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:eba50920df1c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:93",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:12cadc6a547f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:100",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:cdd4987ef14c",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:b3b618fea860",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:0468a96ac9cf",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:476",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:2a1c589fbd4f",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:38",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:3777638a565e",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:256",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:4a0d71357ba3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:442",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:11251699e3a6",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:c108f633bd23",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:453c966151cd",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:c2f92a80974b",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:a6a361455895",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:c6e7ae2874c0",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:764eb2d9f0e9",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:474",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:4ca94a7c99f6",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:526",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:a21298e340b8",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:234",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:3f2109c649b3",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "edge:176",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:4b9331e53010",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:cd1e46428930",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:971991b2d682",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:ce93abc3bb29",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:6dfb32fd15b5",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:ced1cdc2d3b2",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:3470e4794b39",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:cf6ead1e76f6",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:V:6dcac3434e0d",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:d0aef7465b33",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:51cbeae1ac80",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:d3863061bc08",
+          "operation": "SUPPRESS",
+          "ruleId": "R011",
+          "toleranceMm": 0.03,
+          "evidence": "Coincident freeform/polyline within eps_c=0.03mm suppressed in favor of FRONT:H:453c966151cd",
+          "outcome": "OK"
+        }
+      ],
+      "angularCoverageByFeature": {
+        "edge:351": 1.5708,
+        "edge:375": 1.5708,
+        "edge:569": 1.0323,
+        "edge:570": 1.0323
+      }
+    },
+    {
+      "stage": "D_CLASSIFICATION",
+      "curveCount": 194,
+      "pieceCount": 194,
+      "totalLengthMm": 4357.2988,
+      "events": [
+        {
+          "sourceRefId": "piece:1ded111ef080",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:49d8bc5a1b53",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:2408f8b57e8c",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:0a463c13d22e",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:d5f4d0c06665",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:3a51518e9519",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:d04ebe2c1aee",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:9235633eab49",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:8891bcfc5b86",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:e7f97d0e79a3",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:11bf1d667ecf",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:f7084fb9286c",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:6a15323e495d",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:21101ce978df",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:3e0f1eda593b",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:28734636fab3",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:181beb98c942",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:4e74f663a3f9",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:dfab0a460ab8",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:a0721f93452a",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:6a83689fb15d",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:af1a02da317c",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:a740a3f965e8",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:45e03b9c3498",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:331e036448db",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:dda8bf04b695",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:4d36265a89f7",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:401d1132cc2a",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:95e2eb1c4767",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:319ed3aeb4fb",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:01eb4d3690cd",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:f619a6086371",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:078e6f611d9f",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:ca93f08e8018",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:a109f18fe72e",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:182b8db284a9",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "piece:649f2af452a8",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:8fea1165fe6b",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_hidden_clutter",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OH:7ea4e6e53b76",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_hidden_clutter",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:dad3e0424e7b",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:e1abb945c234",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:b7f8ba566e48",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:d229c9e0607c",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:15d13e02ad60",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:ad4b07d68006",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:H:07efff380357",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:G1V:88350ef09dda",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:G1V:988e5ed85a98",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:G1H:e5b3e08d4ea9",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:G1V:93241041b2e3",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:G1H:01a569404668",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:6126282cd610",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:61c5323c3fe5",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:f07d6296b6aa",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:OV:f964d3ccd8fb",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:06facdd2e98d",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:07ddf6b18a12",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_micro_fragment",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:082b247a1ea5",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:0b6a901a4940",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        },
+        {
+          "sourceRefId": "FRONT:V:0dcafe9df221",
+          "operation": "OMIT",
+          "ruleId": "R010",
+          "toleranceMm": 0.03,
+          "evidence": "omit_tangent_or_fillet",
+          "outcome": "OK"
+        }
+      ],
+      "angularCoverageByFeature": {
+        "FRONT:V:4df2cc85976e": 0.4648,
+        "edge:123": 1.4484
+      }
+    },
+    {
+      "stage": "E_DRAFTING_SCENE",
+      "curveCount": 194,
+      "pieceCount": 194,
+      "totalLengthMm": 4357.2988,
+      "events": [],
+      "angularCoverageByFeature": {
+        "FRONT:V:4df2cc85976e": 0.4648,
+        "edge:123": 1.4484
+      }
+    },
+    {
+      "stage": "F_EXPORT_DECODED",
+      "curveCount": 1402,
+      "pieceCount": 1402,
+      "totalLengthMm": 14569.1091,
+      "events": [
+        {
+          "sourceRefId": "sheet:svg",
+          "operation": "KEEP",
+          "ruleId": "R023",
+          "toleranceMm": 0.01,
+          "evidence": "circles=38, arcs=67, ellipses=0, splines=339, polylines=946, labels=18",
+          "outcome": "OK"
+        }
+      ]
+    }
+  ]
+}

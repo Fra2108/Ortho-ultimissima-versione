@@ -1,0 +1,40 @@
+{
+  "wall_s": 17.201763300108723,
+  "cpu_s": 14.59375,
+  "trimmed": 291,
+  "poles_before": 12845,
+  "poles_after": 3255,
+  "stats": {
+    "input_primitives": 611,
+    "potential_pairs": 186355,
+    "spatial_candidates": 2550,
+    "bbox_rejected": 140659,
+    "preflight_line-other": 335,
+    "exact_pairs": 965,
+    "exact_line-other": 319,
+    "cut_calls": 279,
+    "preflight_other-other": 754,
+    "exact_other-other": 625,
+    "preflight_circle-other": 21,
+    "exact_circle-other": 21,
+    "intersection_rejected": 145,
+    "cuts_avoided": 2,
+    "partial_overlaps": 36,
+    "full_duplicates": 65,
+    "overlap_wall_s": 17.200134100043215
+  },
+  "mismatches": [
+    {
+      "source": "SHARP|HIDDEN|SHARP:HIDDEN:236",
+      "before": {
+        "count": 1,
+        "length": 0.7601509902612816
+      },
+      "after": {
+        "count": 1,
+        "length": 0.7601493845893604
+      }
+    }
+  ],
+  "decision": "REJECTED"
+}

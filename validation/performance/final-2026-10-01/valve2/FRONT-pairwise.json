@@ -1,0 +1,26 @@
+{
+  "wall_s": 5.403723099967465,
+  "cpu_s": 5.34375,
+  "native_cut_calls": 428,
+  "stats": {
+    "input_primitives": 286,
+    "potential_pairs": 40755,
+    "spatial_candidates": 1327,
+    "bbox_rejected": 31706,
+    "preflight_line-other": 352,
+    "exact_pairs": 543,
+    "exact_line-other": 348,
+    "shadow_decisions_total": 130,
+    "shadow_reason_FALLBACK_BSPLINE": 130,
+    "shadow_fallback": 130,
+    "cut_calls": 130,
+    "preflight_other-other": 216,
+    "exact_other-other": 195,
+    "intersection_rejected": 25,
+    "full_duplicates": 34,
+    "partial_overlaps": 11,
+    "overlap_wall_s": 5.403238300001249
+  },
+  "mismatches": [],
+  "decision": "NEEDS_EXACT_GEOMETRY_CHECK"
+}

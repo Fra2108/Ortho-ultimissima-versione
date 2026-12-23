@@ -1,0 +1,37 @@
+{
+  "scope": "One IntTools_EdgeEdge::Perform; no reuse across lifetimes. Exact binary keys; hash collisions resolved by full key equality.",
+  "totals": {
+    "projection_calls": 33037,
+    "unique_geometric_queries": 30586,
+    "unique_decision_queries": 30586,
+    "box_calls": 8084,
+    "unique_box_requests": 5515,
+    "unique_box_intervals": 5515,
+    "unique_box_results": 5515,
+    "unregistered_projectors": 0,
+    "key_and_set_wall_s": 0.03573909999999854,
+    "geometric_duplicates": 2451,
+    "geometric_hit_rate": 0.07418954505554376,
+    "geometric_reuse_factor": 1.080134702151311,
+    "decision_duplicates": 2451,
+    "decision_hit_rate": 0.07418954505554376,
+    "decision_reuse_factor": 1.080134702151311,
+    "box_duplicates": 2569,
+    "box_hit_rate": 0.3177882236516576,
+    "box_reuse_factor": 1.4658204895738893
+  },
+  "scopes": 24,
+  "projector_initialization_sites": {
+    "863": 9029,
+    "1169": 19341,
+    "1143": 4667
+  },
+  "samples": [],
+  "limits": [
+    "Pointer identity distinguishes equivalent but separate carriers.",
+    "Near-duplicates not grouped; no tolerance rounding permitted in exact-key cache.",
+    "Actual allocator memory overhead not measured by these counters.",
+    "No native call skipped. Theoretical hit rate does not establish ROI.",
+    "Samples are first compatible successful query per projector initialization site per Perform, not random or comprehensive."
+  ]
+}

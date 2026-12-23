@@ -1,0 +1,713 @@
+# OrthoLearn — Perfezionamento geometrico e grafico delle proiezioni ortogonali
+
+Il sistema di generazione delle proiezioni ortogonali di OrthoLearn deve raggiungere un livello di precisione geometrica, completezza rappresentativa e qualità grafica paragonabile a quello dei migliori software CAD professionali.
+
+Ogni proiezione deve costituire una rappresentazione matematicamente fedele del modello tridimensionale, rispettando tutte le convenzioni del disegno tecnico e garantendo la massima leggibilità anche in presenza di geometrie estremamente complesse.
+
+## 1. Correttezza geometrica assoluta
+
+Ogni proiezione deve rispettare rigorosamente le caratteristiche geometriche del modello tridimensionale di origine.
+
+Devono essere garantiti:
+
+- Corretta posizione di ogni punto, spigolo, vertice e curva.
+- Conservazione delle dimensioni reali proiettate.
+- Conservazione delle proporzioni geometriche.
+- Corretta rappresentazione delle inclinazioni.
+- Corretta rappresentazione delle relazioni di parallelismo e perpendicolarità quando preservate dalla proiezione.
+- Corretta rappresentazione delle simmetrie.
+- Corretta rappresentazione delle tangenze.
+- Corretta proiezione delle geometrie interne ed esterne.
+- Corrispondenza rigorosa tra tutte le viste.
+- Assenza di deformazioni introdotte durante la proiezione.
+- Assenza di alterazioni dovute all'orientamento del modello.
+- Assenza di deformazioni prospettiche.
+- Assenza di arrotondamenti che compromettano la precisione geometrica.
+
+Ogni entità deve occupare esattamente la posizione determinata dalla sua proiezione ortogonale sul piano di riferimento, entro tolleranze geometriche controllate.
+
+Devono essere gestiti correttamente anche i casi degeneri, come segmenti paralleli alla direzione di osservazione che si proiettano in punti, circonferenze che si proiettano in ellissi o segmenti e superfici osservate di taglio.
+
+## 2. Eliminazione completa delle linee duplicate e sovrapposte
+
+Nessuna porzione geometrica della proiezione deve essere rappresentata più volte attraverso entità ridondanti.
+
+Devono essere riconosciute e risolte tutte le possibili configurazioni:
+
+- Segmenti perfettamente coincidenti.
+- Segmenti coincidenti con orientamento inverso.
+- Segmenti parzialmente sovrapposti.
+- Segmenti completamente contenuti in altri segmenti.
+- Segmenti multipli sovrapposti lungo la stessa direzione.
+- Archi circolari coincidenti.
+- Archi parzialmente coincidenti.
+- Circonferenze duplicate.
+- Ellissi duplicate.
+- Curve coincidenti con parametrizzazioni differenti.
+- Curve coincidenti rappresentate mediante segmentazioni differenti.
+- Contorni apparenti coincidenti con spigoli geometrici.
+- Linee nascoste coincidenti con linee visibili.
+- Assi duplicati.
+- Linee generate contemporaneamente da più facce.
+- Linee generate dalla proiezione di spigoli tridimensionali differenti che occupano la stessa posizione bidimensionale.
+
+La gestione delle sovrapposizioni deve interessare anche singole porzioni delle entità.
+
+Per esempio, se una linea visibile si sovrappone soltanto alla parte centrale di una linea nascosta, deve essere rappresentata la linea visibile nella regione comune, preservando le porzioni nascoste esterne alla sovrapposizione.
+
+Non devono comparire:
+
+- Ispessimenti locali.
+- Tratti apparentemente più scuri.
+- Linee continue sovrapposte a tratteggi.
+- Doppi contorni artificiali.
+- Tratteggi multipli sovrapposti.
+- Linee quasi coincidenti generate da imprecisioni numeriche.
+- Estremità duplicate.
+
+Le linee realmente distinte, anche quando estremamente vicine, devono essere preservate integralmente.
+
+Gli incroci geometricamente legittimi tra linee non devono essere confusi con duplicazioni.
+
+## 3. Determinazione esatta delle linee visibili e nascoste
+
+Ogni entità geometrica deve essere classificata correttamente in funzione della direzione di osservazione e della geometria interposta.
+
+Devono essere rappresentate correttamente:
+
+- Linee completamente visibili.
+- Linee completamente nascoste.
+- Linee parzialmente visibili.
+- Linee parzialmente nascoste.
+- Linee che alternano più volte visibilità e occultamento.
+- Spigoli visibili attraverso aperture.
+- Spigoli visibili attraverso fori.
+- Spigoli interni occultati soltanto parzialmente.
+- Contorni di cavità.
+- Contorni di componenti occultati da altri componenti.
+- Contorni apparenti parzialmente nascosti.
+
+La transizione tra linea visibile e linea nascosta deve avvenire esattamente nel punto geometrico in cui cambia la condizione di visibilità.
+
+Una singola curva può essere composta da numerosi intervalli visibili e nascosti, ciascuno rappresentato con il tipo di linea appropriato.
+
+Non devono verificarsi:
+
+- Linee nascoste rappresentate come visibili.
+- Linee visibili rappresentate come nascoste.
+- Interruzioni premature.
+- Prolungamenti oltre il limite effettivo di visibilità.
+- Porzioni mancanti.
+- Cambiamenti di visibilità geometricamente ingiustificati.
+- Microsegmenti visibili generati artificialmente in prossimità delle occlusioni.
+
+La visibilità deve essere corretta anche in presenza di superfici curve, concavità, intersezioni, cavità profonde e geometrie sovrapposte.
+
+## 4. Rappresentazione rigorosa dei contorni apparenti
+
+I contorni apparenti devono essere determinati in funzione della geometria effettiva delle superfici e della direzione di osservazione.
+
+Devono essere gestiti correttamente i contorni di:
+
+- Cilindri.
+- Coni.
+- Tronchi di cono.
+- Sfere.
+- Calotte sferiche.
+- Ellissoidi.
+- Tori.
+- Superfici di rivoluzione.
+- Superfici estruse.
+- Superfici generate mediante sweep e loft.
+- Superfici Bézier.
+- Superfici B-spline e NURBS.
+- Superfici raccordate.
+- Superfici a doppia curvatura.
+- Superfici a geometria libera.
+
+I contorni apparenti devono essere presenti anche quando non corrispondono ad alcuno spigolo fisico del modello tridimensionale.
+
+Per le superfici regolari, devono essere individuate correttamente le regioni in cui la normale alla superficie risulta ortogonale alla direzione di osservazione, distinguendo i contorni effettivamente rappresentabili dalle regioni occultate o degeneri.
+
+I contorni devono essere continui, regolari e privi di oscillazioni artificiali.
+
+## 5. Corretta rappresentazione degli spigoli
+
+Devono essere distinti rigorosamente:
+
+- Spigoli geometrici reali.
+- Spigoli di intersezione.
+- Spigoli vivi.
+- Bordi liberi delle superfici.
+- Contorni apparenti.
+- Spigoli di raccordo.
+- Spigoli di smusso.
+- Giunzioni tangenziali.
+- Discontinuità geometriche.
+- Discontinuità di curvatura.
+- Separazioni puramente topologiche.
+- Linee di cucitura delle superfici periodiche.
+- Spigoli artificiali derivanti dalla triangolazione.
+
+Non devono essere rappresentati come spigoli reali:
+
+- I bordi dei triangoli della mesh.
+- Le suddivisioni artificiali delle superfici.
+- Le linee parametriche prive di significato geometrico.
+- Le linee di cucitura artificiali delle superfici cilindriche, coniche, sferiche o toroidali.
+- Le separazioni tra facce geometricamente complanari e continue, quando prive di significato fisico.
+- Le giunzioni tra superfici lisce che non costituiscono effettive discontinuità da rappresentare.
+
+Le linee tangenziali devono essere eventualmente rappresentabili attraverso una modalità specifica, senza essere confuse con gli spigoli vivi.
+
+## 6. Continuità e connessione perfetta delle linee
+
+Tutte le entità geometricamente connesse devono apparire perfettamente unite.
+
+Devono essere eliminate:
+
+- Microinterruzioni.
+- Gap numerici.
+- Estremità non coincidenti.
+- Segmenti interrotti artificialmente.
+- Piccoli prolungamenti oltre i vertici.
+- Microsegmenti privi di significato.
+- Segmenti di lunghezza nulla.
+- Punti isolati erroneamente generati.
+- Discontinuità artificiali tra archi e segmenti.
+- Discontinuità artificiali tra curve consecutive.
+- Frammentazioni non necessarie.
+
+Un contorno geometricamente chiuso deve risultare effettivamente chiuso.
+
+Una linea rettilinea continua non deve apparire come una successione di piccoli segmenti indipendenti.
+
+Le entità collineari e contigue devono essere rappresentate in modo continuo quando appartengono alla medesima categoria geometrica e grafica.
+
+Devono essere conservate tutte le discontinuità effettivamente presenti nel modello.
+
+## 7. Precisione delle intersezioni e dei vertici
+
+Ogni intersezione deve essere individuata e rappresentata correttamente, indipendentemente dalla natura delle entità coinvolte.
+
+Devono essere gestite:
+
+- Intersezioni tra rette.
+- Intersezioni tra rette e circonferenze.
+- Intersezioni tra rette ed ellissi.
+- Intersezioni tra archi.
+- Intersezioni tra curve spline.
+- Intersezioni multiple.
+- Intersezioni tangenziali.
+- Intersezioni quasi tangenziali.
+- Intersezioni ad angoli estremamente piccoli.
+- Giunzioni a T.
+- Giunzioni a Y.
+- Giunzioni a X.
+- Vertici condivisi da numerose entità.
+
+Le linee devono convergere esattamente nei vertici previsti.
+
+Gli incroci dovuti esclusivamente alla proiezione di elementi tridimensionali distinti non devono essere interpretati erroneamente come connessioni fisiche del modello.
+
+Non devono comparire prolungamenti, piccoli vuoti, deformazioni degli angoli o segmenti residui in prossimità delle intersezioni.
+
+## 8. Qualità geometrica delle curve
+
+Tutte le curve devono essere rappresentate con la massima fedeltà alla loro geometria originale.
+
+Devono essere supportate:
+
+- Circonferenze.
+- Semicirconferenze.
+- Archi circolari.
+- Ellissi.
+- Archi ellittici.
+- Parabole.
+- Iperboli.
+- Curve Bézier.
+- B-spline.
+- NURBS.
+- Curve chiuse complesse.
+- Curve di intersezione tra superfici.
+- Curve a curvatura variabile.
+- Curve con punti di flesso.
+
+Le circonferenze osservate frontalmente devono risultare perfettamente circolari.
+
+Le circonferenze inclinate rispetto al piano di proiezione devono produrre ellissi geometricamente corrette, salvo i casi degeneri.
+
+Gli archi devono possedere estremi, centro, apertura angolare e curvatura coerenti con la geometria proiettata.
+
+Non devono comparire:
+
+- Circonferenze poligonali.
+- Curve seghettate.
+- Archi deformati.
+- Oscillazioni numeriche.
+- Cambiamenti artificiali di curvatura.
+- Discontinuità non presenti nel modello.
+- Approssimazioni visibili durante lo zoom.
+- Estremità leggermente disallineate.
+- Perdita delle condizioni di tangenza preservate dalla proiezione.
+
+Le curve devono mantenere la propria qualità anche a ingrandimenti elevati.
+
+## 9. Gerarchia e precedenza delle linee
+
+In caso di coincidenza geometrica, devono essere rispettate le appropriate regole di precedenza del disegno tecnico.
+
+In particolare, secondo le convenzioni applicabili:
+
+1. Contorni e spigoli visibili.
+2. Contorni e spigoli nascosti.
+3. Tracce dei piani di sezione.
+4. Assi e linee di simmetria.
+5. Linee ausiliarie, di riferimento e di costruzione.
+
+Una linea nascosta coincidente con una linea visibile deve essere soppressa lungo la regione comune.
+
+Una linea d'asse coincidente con un contorno visibile deve lasciare la precedenza al contorno, secondo le convenzioni pertinenti.
+
+Le parti non coincidenti devono rimanere integralmente rappresentate.
+
+La precedenza deve valere anche per sovrapposizioni parziali, curve complesse e coincidenze tra più di due entità.
+
+La risoluzione delle coincidenze deve riguardare la geometria effettiva, evitando di disegnare semplicemente più linee una sopra l'altra.
+
+## 10. Differenziazione grafica delle tipologie di linea
+
+Ogni linea deve risultare immediatamente riconoscibile attraverso il proprio stile grafico.
+
+### Contorni e spigoli visibili
+
+- Linea continua.
+- Spessore adeguato.
+- Colore uniforme.
+- Elevata nitidezza.
+- Assenza di interruzioni artificiali.
+
+### Contorni e spigoli nascosti
+
+- Linea tratteggiata.
+- Spessore inferiore rispetto alle linee principali, secondo la convenzione adottata.
+- Tratti regolari.
+- Intervalli proporzionati.
+- Elevata riconoscibilità.
+
+### Assi e linee di simmetria
+
+- Alternanza coerente di tratti lunghi e corti.
+- Spessore sottile.
+- Estensione appropriata.
+- Centratura geometrica rigorosa.
+
+### Linee di costruzione e proiezione
+
+- Spessore ridotto.
+- Aspetto discreto.
+- Distinzione immediata dalle entità fisiche del modello.
+
+### Linee di quota e riferimento
+
+- Spessore appropriato.
+- Estremità chiaramente definite.
+- Assenza di interferenze grafiche inutili con il modello.
+
+### Tratteggi delle sezioni
+
+- Linee sottili.
+- Spaziatura uniforme.
+- Inclinazione coerente.
+- Corretta delimitazione delle regioni sezionate.
+
+Tutte le tipologie devono rispettare una gerarchia visiva coerente con le convenzioni del disegno tecnico.
+
+## 11. Perfezionamento del tratteggio delle linee nascoste
+
+Le linee nascoste devono presentare un tratteggio professionale, uniforme e geometricamente coerente.
+
+Devono essere garantiti:
+
+- Lunghezza regolare dei tratti.
+- Spaziatura regolare.
+- Continuità del pattern lungo la stessa entità.
+- Corretta rappresentazione dei tratteggi lungo curve.
+- Corretta distribuzione dei tratti in prossimità delle estremità.
+- Corretta gestione delle linee molto corte.
+- Corretta gestione delle intersezioni.
+- Corretta transizione tra porzioni visibili e nascoste.
+- Continuità grafica tra segmenti geometricamente consecutivi.
+- Rispetto delle convenzioni di raccordo dei tratteggi in corrispondenza di vertici e intersezioni.
+
+Il tratteggio non deve ricominciare arbitrariamente ogni volta che una curva viene suddivisa internamente.
+
+Le linee nascoste molto corte devono rimanere riconoscibili senza essere rappresentate come normali linee visibili.
+
+Non devono esistere tratti troppo fitti, sovrapposti, eccessivamente distanziati o privi di una distribuzione coerente.
+
+## 12. Generazione automatica e rigorosa degli assi
+
+Le proiezioni devono comprendere, quando geometricamente giustificati e previsti dalla convenzione adottata, gli opportuni assi e riferimenti centrali.
+
+Devono essere individuati:
+
+- Assi di simmetria.
+- Assi di rivoluzione.
+- Assi dei cilindri.
+- Assi dei coni.
+- Assi dei fori passanti.
+- Assi dei fori ciechi.
+- Assi dei fori inclinati.
+- Assi delle filettature, quando riconoscibili.
+- Centri delle circonferenze.
+- Centri degli archi.
+- Centri delle ellissi.
+- Geometrie concentriche.
+- Geometrie coassiali.
+
+Gli assi devono:
+
+- Essere perfettamente centrati.
+- Coincidere con la proiezione dell'asse geometrico effettivo.
+- Presentare la corretta inclinazione.
+- Estendersi oltre i contorni secondo proporzioni appropriate.
+- Essere chiaramente distinguibili dalle linee nascoste.
+- Conservare una rappresentazione coerente nelle differenti viste.
+- Essere privi di duplicazioni.
+
+Più elementi coassiali devono condividere un unico asse grafico quando appropriato.
+
+Un foro circolare osservato frontalmente deve poter presentare una corretta croce di centratura, mentre la sua rappresentazione laterale deve includere il corrispondente asse longitudinale.
+
+Non devono essere introdotti assi basati su simmetrie apparenti che non corrispondono alle caratteristiche geometriche reali.
+
+## 13. Corretta rappresentazione dei fori
+
+Il sistema deve gestire tutte le principali configurazioni di foratura:
+
+- Fori passanti.
+- Fori ciechi.
+- Fori cilindrici.
+- Fori conici.
+- Fori inclinati.
+- Fori svasati.
+- Fori lamati.
+- Fori filettati, quando identificabili.
+- Fori a gradini.
+- Fori concentrici.
+- Fori intersecanti.
+- Fori tangenti ad altre geometrie.
+- Fori parzialmente aperti.
+- Fori appartenenti a superfici curve.
+- Serie circolari e lineari di fori.
+
+Devono essere rappresentati correttamente:
+
+- Contorni di ingresso e uscita.
+- Pareti interne.
+- Fondi dei fori ciechi.
+- Variazioni di diametro.
+- Svasature.
+- Lamature.
+- Assi.
+- Spigoli interni.
+- Intersezioni con altre superfici.
+- Porzioni visibili e nascoste.
+
+I fori non devono essere semplificati erroneamente come cilindri ideali quando presentano geometrie più complesse.
+
+## 14. Rappresentazione di raccordi e smussi
+
+Devono essere gestiti:
+
+- Raccordi concavi.
+- Raccordi convessi.
+- Raccordi interni.
+- Raccordi esterni.
+- Raccordi a raggio costante.
+- Raccordi a raggio variabile.
+- Raccordi multipli.
+- Smussi lineari.
+- Smussi con inclinazione variabile.
+- Smussi su superfici curve.
+- Intersezioni tra raccordi.
+- Intersezioni tra smussi e raccordi.
+
+Devono essere rispettate le condizioni di continuità geometrica.
+
+Non devono comparire spigoli artificiali lungo superfici tangenzialmente continue, salvo quando la rappresentazione delle linee tangenziali è espressamente prevista.
+
+I contorni apparenti dei raccordi devono essere rappresentati con precisione.
+
+## 15. Geometrie interne e configurazioni complesse
+
+Le proiezioni devono essere corrette anche in presenza di:
+
+- Tasche.
+- Scanalature.
+- Cave.
+- Nervature.
+- Alette.
+- Pareti sottili.
+- Cavità completamente interne.
+- Cavità aperte.
+- Incastri.
+- Sottosquadri.
+- Gradini multipli.
+- Geometrie cave.
+- Superfici concave.
+- Superfici sovrapposte.
+- Geometrie a spessore variabile.
+- Gusci.
+- Lamiere piegate.
+- Reticoli.
+- Strutture con numerosi dettagli ripetuti.
+- Solidi multipli.
+- Assiemi complessi.
+- Componenti reciprocamente occultati.
+
+Ogni dettaglio geometricamente significativo deve essere preservato, anche quando presenta dimensioni estremamente ridotte rispetto al modello complessivo.
+
+## 16. Allineamento geometrico tra le viste
+
+Tutte le proiezioni devono appartenere a un unico sistema di riferimento coerente.
+
+Devono essere garantiti:
+
+- Perfetto allineamento orizzontale tra vista frontale e pianta.
+- Perfetto allineamento verticale tra vista frontale e viste laterali.
+- Corrispondenza delle coordinate di profondità tra pianta e viste laterali.
+- Corretta corrispondenza di fori, assi, vertici e spigoli.
+- Conservazione delle dimensioni comuni.
+- Identica scala geometrica per tutte le viste principali.
+- Corretta relazione tra viste opposte.
+- Corretta rappresentazione delle simmetrie.
+- Corretta disposizione secondo il metodo di proiezione selezionato.
+
+La centratura delle viste non deve compromettere i loro allineamenti reciproci.
+
+Non devono essere applicate traslazioni indipendenti che alterino la corrispondenza geometrica tra le proiezioni.
+
+La vista frontale, la pianta, le viste laterali, la vista posteriore e quella inferiore devono rispettare rigorosamente le relazioni previste dal metodo del primo o del terzo diedro, secondo la convenzione selezionata.
+
+## 17. Centratura e disposizione delle proiezioni
+
+L'insieme delle proiezioni deve risultare perfettamente centrato all'interno dell'area disponibile.
+
+Devono essere garantiti:
+
+- Equilibrio visivo complessivo.
+- Corretta distribuzione dello spazio.
+- Margini appropriati.
+- Distanze coerenti tra le viste.
+- Assenza di sovrapposizioni tra viste.
+- Assenza di elementi tagliati.
+- Assenza di spazi vuoti sproporzionati.
+- Utilizzo ottimale della superficie disponibile.
+- Dimensioni delle proiezioni adeguate alla loro complessità.
+- Conservazione della scala comune.
+- Corretta collocazione delle eventuali etichette.
+
+La centratura deve considerare anche gli ingombri effettivi degli assi, delle annotazioni, delle quote e delle linee ausiliarie.
+
+I contorni devono essere completamente contenuti nell'area disponibile, compreso lo spessore grafico delle linee.
+
+L'intero sistema di viste deve risultare centrato, preservando gli allineamenti geometrici delle singole proiezioni.
+
+## 18. Spessori, nitidezza e uniformità grafica
+
+Ogni tipologia di linea deve possedere uno spessore uniforme e appropriato.
+
+Devono essere evitati:
+
+- Cambiamenti arbitrari di spessore.
+- Linee eccessivamente sottili.
+- Linee eccessivamente spesse.
+- Contorni poco distinguibili.
+- Ispessimenti in prossimità delle intersezioni.
+- Ispessimenti alle estremità dei segmenti.
+- Ispessimenti derivanti da sovrapposizioni.
+- Angoli eccessivamente appuntiti.
+- Estremità arrotondate quando inappropriate.
+- Artefatti grafici.
+- Scalettature.
+- Sfocature.
+- Perdita di contrasto.
+
+Le giunzioni tra linee devono risultare pulite, precise e naturali.
+
+Gli angoli devono preservare la propria geometria senza essere deformati dallo spessore delle linee.
+
+I dettagli di piccole dimensioni devono rimanere distinguibili, senza alterarne artificialmente la posizione geometrica.
+
+## 19. Rappresentazione delle sezioni
+
+Le eventuali viste in sezione devono rappresentare rigorosamente l'intersezione del modello con il piano di taglio.
+
+Devono essere garantiti:
+
+- Corretta individuazione delle superfici sezionate.
+- Corretta rappresentazione dei contorni di sezione.
+- Corretta distinzione tra materiale pieno e cavità.
+- Corretta rappresentazione delle geometrie interne.
+- Corretta rappresentazione degli elementi posteriori al piano di taglio.
+- Rispetto delle convenzioni relative agli elementi che non devono essere tratteggiati in determinate sezioni.
+- Corretta rappresentazione delle sezioni complete.
+- Corretta rappresentazione delle semisezioni.
+- Corretta rappresentazione delle sezioni locali.
+- Corretta rappresentazione delle sezioni sfalsate, se previste.
+
+I tratteggi devono:
+
+- Essere confinati rigorosamente nelle regioni di materiale sezionato.
+- Non attraversare fori o cavità.
+- Presentare inclinazione uniforme all'interno dello stesso componente.
+- Presentare spaziatura regolare.
+- Terminare esattamente in corrispondenza dei contorni.
+- Distinguere opportunamente componenti adiacenti.
+- Non produrre sovrapposizioni o duplicazioni.
+
+## 20. Elementi rappresentativi aggiuntivi
+
+Quando pertinenti alla geometria del modello e alle funzionalità disponibili, devono essere previste le seguenti rappresentazioni:
+
+- Linee di simmetria.
+- Croci di centratura.
+- Assi di rivoluzione.
+- Tracce dei piani di sezione.
+- Frecce di osservazione.
+- Identificativi delle viste.
+- Indicazione della scala.
+- Simbolo del metodo di proiezione.
+- Linee di richiamo.
+- Rappresentazioni convenzionali delle filettature.
+- Indicazioni dei diametri.
+- Indicazioni dei raggi.
+- Linee di interruzione.
+- Viste di dettaglio.
+- Viste ausiliarie per superfici inclinate.
+- Viste parziali.
+- Rappresentazioni convenzionali di elementi ripetitivi, quando esplicitamente richieste.
+
+Gli elementi aggiuntivi devono contribuire alla comprensione del modello senza appesantire inutilmente la rappresentazione.
+
+Non devono essere generate informazioni geometriche o annotazioni che non siano ricavabili con certezza dal modello.
+
+## 21. Gestione delle geometrie quasi coincidenti e degeneri
+
+Devono essere rappresentate correttamente anche configurazioni numericamente delicate:
+
+- Linee quasi parallele.
+- Linee quasi coincidenti.
+- Superfici quasi complanari.
+- Superfici quasi tangenti.
+- Spigoli estremamente corti.
+- Angoli estremamente piccoli.
+- Fori di diametro ridotto.
+- Pareti di spessore minimo.
+- Archi di apertura molto piccola.
+- Curve con raggi di curvatura molto elevati.
+- Curve quasi rettilinee.
+- Proiezioni degeneri.
+- Dettagli molto piccoli rispetto alle dimensioni complessive.
+- Elementi geometrici con differenze dimensionali di diversi ordini di grandezza.
+
+Le tolleranze geometriche non devono causare la fusione di elementi realmente distinti.
+
+Allo stesso tempo, differenze puramente numeriche non devono generare linee duplicate o discontinuità artificiali.
+
+## 22. Invarianza della rappresentazione durante lo zoom
+
+L'ingrandimento delle proiezioni deve consentire di osservare ogni dettaglio senza evidenziare imperfezioni geometriche.
+
+Durante lo zoom non devono emergere:
+
+- Duplicazioni precedentemente invisibili.
+- Microinterruzioni.
+- Disallineamenti.
+- Curve poligonali.
+- Segmentazioni artificiali.
+- Estremità non coincidenti.
+- Oscillazioni delle curve.
+- Cambiamenti di visibilità.
+- Deformazioni geometriche.
+- Errori di centratura.
+- Differenze nella posizione delle entità.
+
+Lo zoom deve modificare esclusivamente la modalità di osservazione della geometria.
+
+La qualità grafica deve rimanere elevata anche a ingrandimenti molto superiori a quelli normalmente utilizzati.
+
+## 23. Coerenza tra tutte le rappresentazioni
+
+La medesima proiezione deve mantenere identiche caratteristiche geometriche indipendentemente dalla modalità con cui viene visualizzata.
+
+Devono rimanere invariati:
+
+- Coordinate.
+- Proporzioni.
+- Orientamenti.
+- Dimensioni.
+- Contorni.
+- Classificazione delle linee.
+- Intersezioni.
+- Assi.
+- Visibilità.
+- Allineamenti.
+- Relazioni geometriche.
+- Dettagli rappresentati.
+
+La rappresentazione a schermo, l'anteprima della tavola tecnica e le eventuali esportazioni vettoriali devono essere geometricamente equivalenti.
+
+Le sole differenze ammissibili devono riguardare gli adattamenti grafici necessari al supporto di destinazione, come gli spessori fisici delle linee in stampa.
+
+## 24. Conformità alle convenzioni del disegno tecnico
+
+La rappresentazione complessiva deve essere coerente con le pertinenti norme UNI EN ISO relative a:
+
+- Proiezioni ortogonali.
+- Tipologie di linea.
+- Spessori delle linee.
+- Precedenza delle linee.
+- Contorni visibili e nascosti.
+- Assi e simmetrie.
+- Sezioni e tagli.
+- Tratteggi.
+- Quotatura.
+- Scale.
+- Disposizione delle viste.
+- Rappresentazioni convenzionali.
+
+Ogni scelta rappresentativa deve possedere una giustificazione geometrica oppure derivare da una convenzione riconosciuta del disegno tecnico.
+
+## 25. Risultato geometrico e grafico finale richiesto
+
+Ogni proiezione generata da OrthoLearn deve presentare contemporaneamente:
+
+- Geometria matematicamente fedele.
+- Contorni perfettamente definiti.
+- Linee nitide e uniformi.
+- Curve regolari.
+- Circonferenze ed ellissi precise.
+- Intersezioni rigorose.
+- Vertici perfettamente connessi.
+- Assenza di duplicazioni.
+- Assenza di sovrapposizioni ridondanti.
+- Assenza di microinterruzioni artificiali.
+- Assenza di spigoli inesistenti.
+- Assenza di dettagli geometrici mancanti.
+- Assenza di deformazioni.
+- Corretta rappresentazione delle linee nascoste.
+- Tratteggi uniformi e leggibili.
+- Assi perfettamente centrati.
+- Corretta gerarchia degli spessori.
+- Perfetto allineamento tra le viste.
+- Centratura ottimale dell'intero disegno.
+- Elevata leggibilità delle geometrie complesse.
+- Conservazione dei dettagli di piccole dimensioni.
+- Coerenza con le convenzioni del disegno tecnico.
+
+Il risultato finale deve possedere la precisione geometrica di un software CAD professionale, la pulizia grafica di una tavola tecnica realizzata da un disegnatore esperto e la chiarezza espositiva necessaria a uno strumento didattico avanzato.
+
+Anche osservando una proiezione a ingrandimenti estremamente elevati, non devono emergere imperfezioni geometriche o grafiche imputabili al sistema di generazione.

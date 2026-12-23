@@ -1,0 +1,1440 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type {
+  Bounds6,
+  BoxAnimation,
+  CameraPreset,
+  CameraProjectionMode,
+  FaceProjection,
+  MeshData,
+  SelectedFacePreview,
+  Vec3,
+  ViewKind,
+} from '../types';
+import {
+  buildAxisTriadGroup,
+  buildBoundingAndDimensionsGroup,
+  buildChainLineSegments3D,
+  buildHiddenDashedSegments3D,
+  buildTechnicalFloorGroup,
+  computeBoundsMetrics,
+  computePlanarCapUVs,
+  computePresetPose,
+  createCapHatchTexture,
+  createCrispLabelSprite,
+} from '../utils/viewport3d';
+
+interface CadViewportProps {
+  mode: 'model3d' | 'box';
+  modelId: string | null;
+  mesh: MeshData | null;
+  sectionMesh: MeshData | null;
+  showSectionMesh: boolean;
+  box: BoxAnimation | null;
+  faceProjections: Record<string, FaceProjection> | null;
+  boxProgress: number; // 0..1
+  boxFaceOpacity?: number; // 0..0.9
+  showProjectionRays?: boolean;
+  projectionReady: boolean;
+  showGrid: boolean;
+  showAxes: boolean;
+  showDimensions?: boolean;
+  showPlanes: boolean;
+  showObject: boolean;
+  showSectionPlane?: boolean;
+  sectionViewKind?: ViewKind;
+  sectionOffsetMm?: number;
+  auxiliaryPlanePreview?: {
+    parentViewId: ViewKind;
+    tiltAngleDeg: number;
+    normal?: Vec3;
+    inverted: boolean;
+    origin?: Vec3;
+  } | null;
+  cameraMode?: CameraProjectionMode;
+  cameraPresetSignal?: { preset: CameraPreset; seq: number } | null;
+  resetSignal: number;
+  facePickMode?: boolean;
+  selectedFacePreview?: SelectedFacePreview | null;
+  onPickPlanarFace?: (normal: Vec3) => void;
+  onPickFace?: (face: Omit<SelectedFacePreview, 'rotationDeg' | 'inverted'>) => void;
+}
+
+interface CameraTransitionState {
+  active: boolean;
+  goalPos: THREE.Vector3;
+  goalTarget: THREE.Vector3;
+  goalUp: THREE.Vector3;
+  goalOrthoHalfH: number;
+}
+
+interface PickTarget {
+  mesh: THREE.Mesh;
+  triToFaceIndex: Int32Array | null;
+}
+
+// Module-scope reusable temporaries (zero per-frame GC)
+const _tmpPos = new THREE.Vector3();
+const _tmpTarget = new THREE.Vector3();
+const _tmpPrevCamPos = new THREE.Vector3();
+const _tmpPrevTarget = new THREE.Vector3();
+const _tmpBasisR = new THREE.Vector3();
+const _tmpBasisU = new THREE.Vector3();
+const _tmpBasisN = new THREE.Vector3();
+const _tmpBasisC = new THREE.Vector3();
+
+function detectSoftwareWebGL(): boolean {
+  try {
+    const probe = document.createElement('canvas');
+    probe.width = 1;
+    probe.height = 1;
+    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (!gl) return false;
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const rendererStr = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '') : '';
+    const isSoft = /SwiftShader|llvmpipe|Software/i.test(rendererStr);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return isSoft;
+  } catch {
+    return false;
+  }
+}
+
+function disposeGroupChildren(group: THREE.Group) {
+  while (group.children.length > 0) {
+    const child = group.children.pop()!;
+    group.remove(child);
+    child.traverse((obj) => {
+      const anyObj = obj as THREE.Object3D & {
+        geometry?: THREE.BufferGeometry;
+        material?: THREE.Material | THREE.Material[];
+      };
+      if (anyObj.geometry) {
+        anyObj.geometry.dispose();
+      }
+      if (anyObj.material) {
+        const mats = Array.isArray(anyObj.material) ? anyObj.material : [anyObj.material];
+        for (const m of mats) {
+          const texMat = m as THREE.Material & { map?: THREE.Texture | null };
+          if (texMat.map) texMat.map.dispose();
+          m.dispose();
+        }
+      }
+    });
+  }
+}
+
+function viewDirInTeaching(viewKind: ViewKind): THREE.Vector3 {
+  switch (viewKind) {
+    case 'FRONT':
+      return new THREE.Vector3(0, 0, -1);
+    case 'REAR':
+      return new THREE.Vector3(0, 0, 1);
+    case 'RIGHT':
+      return new THREE.Vector3(-1, 0, 0);
+    case 'LEFT':
+      return new THREE.Vector3(1, 0, 0);
+    case 'TOP':
+      return new THREE.Vector3(0, -1, 0);
+    case 'BOTTOM':
+      return new THREE.Vector3(0, 1, 0);
+  }
+}
+
+function viewBasisInTeaching(viewKind: ViewKind): { right: THREE.Vector3; up: THREE.Vector3; dir: THREE.Vector3 } {
+  switch (viewKind) {
+    case 'FRONT':
+      return { right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 1, 0), dir: new THREE.Vector3(0, 0, -1) };
+    case 'REAR':
+      return { right: new THREE.Vector3(-1, 0, 0), up: new THREE.Vector3(0, 1, 0), dir: new THREE.Vector3(0, 0, 1) };
+    case 'RIGHT':
+      return { right: new THREE.Vector3(0, 0, -1), up: new THREE.Vector3(0, 1, 0), dir: new THREE.Vector3(-1, 0, 0) };
+    case 'LEFT':
+      return { right: new THREE.Vector3(0, 0, 1), up: new THREE.Vector3(0, 1, 0), dir: new THREE.Vector3(1, 0, 0) };
+    case 'TOP':
+      return { right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 0, -1), dir: new THREE.Vector3(0, -1, 0) };
+    case 'BOTTOM':
+      return { right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 0, 1), dir: new THREE.Vector3(0, 1, 0) };
+  }
+}
+
+function buildFaceOverlayMesh(
+  meshData: MeshData,
+  faceIdx: number,
+  color: number,
+  opacity: number
+): THREE.Mesh | null {
+  const f = meshData.faces[faceIdx];
+  if (!f || f.triangle_count <= 0) return null;
+  const start = f.first_triangle * 3;
+  const end = (f.first_triangle + f.triangle_count) * 3;
+  const subIndices: number[] = [];
+  for (let i = start; i < end; i++) {
+    subIndices.push(meshData.indices[i]);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(meshData.positions, 3));
+  geo.setIndex(subIndices);
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+    depthTest: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  return new THREE.Mesh(geo, mat);
+}
+
+export function CadViewport({
+  mode,
+  modelId,
+  mesh,
+  sectionMesh,
+  showSectionMesh,
+  box,
+  faceProjections,
+  boxProgress,
+  boxFaceOpacity = 0.22,
+  showProjectionRays = true,
+  projectionReady,
+  showGrid,
+  showAxes,
+  showDimensions = true,
+  showPlanes,
+  showObject,
+  showSectionPlane = false,
+  sectionViewKind = 'FRONT',
+  sectionOffsetMm = 0,
+  auxiliaryPlanePreview = null,
+  cameraMode = 'perspective',
+  cameraPresetSignal = null,
+  resetSignal,
+  facePickMode = false,
+  selectedFacePreview = null,
+  onPickPlanarFace,
+  onPickFace,
+}: CadViewportProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    scene: THREE.Scene;
+    perspCam: THREE.PerspectiveCamera;
+    orthoCam: THREE.OrthographicCamera;
+    activeCam: THREE.PerspectiveCamera | THREE.OrthographicCamera;
+    controls: OrbitControls;
+    keyLight: THREE.DirectionalLight;
+    fillLight: THREE.DirectionalLight;
+    rimLight: THREE.DirectionalLight;
+    cadGroup: THREE.Group;
+    floorGroup: THREE.Group;
+    axesGroup: THREE.Group;
+    dimsGroup: THREE.Group;
+    planesGroup: THREE.Group;
+    sectionPlaneGroup: THREE.Group;
+    faceHoverGroup: THREE.Group;
+    faceSelectGroup: THREE.Group;
+    boxGroup: THREE.Group;
+    boxFaceGroups: Map<string, THREE.Group>;
+    boxGlassMats: THREE.MeshBasicMaterial[];
+    boxRayLines: THREE.LineSegments | null;
+    pickTargets: PickTarget[];
+    activeMeshData: MeshData | null;
+    hoveredFaceId: number | null;
+    activeBounds: Bounds6;
+    fitCenter: THREE.Vector3;
+    fitDist: number;
+    orthoHalfHeight: number;
+    isSoftwareGl: boolean;
+    maxAnisotropy: number;
+    transition: CameraTransitionState;
+    requestRender: () => void;
+    updateOrthoFrustum: (w: number, h: number, halfH: number) => void;
+    applyCameraImmediate: (pos: Vec3, target: Vec3, up: Vec3, orthoHalfH: number) => void;
+  } | null>(null);
+
+  const onPickRef = useRef(onPickPlanarFace);
+  onPickRef.current = onPickPlanarFace;
+  const onPickFaceRef = useRef(onPickFace);
+  onPickFaceRef.current = onPickFace;
+  const facePickModeRef = useRef(facePickMode);
+  facePickModeRef.current = facePickMode;
+
+  // Initialize Three.js once
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const isSoftwareGl = detectSoftwareWebGL();
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      alpha: false,
+      preserveDrawingBuffer: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.03;
+    renderer.shadowMap.enabled = false;
+
+    const initW = el.clientWidth || 800;
+    const initH = el.clientHeight || 600;
+    renderer.setSize(initW, initH);
+    renderer.setClearColor(0xedf3f9, 1);
+    el.innerHTML = '';
+    el.appendChild(renderer.domElement);
+
+    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe7eef5);
+
+    const perspCam = new THREE.PerspectiveCamera(36, initW / initH, 0.5, 12000);
+    perspCam.position.set(170, 125, 190);
+
+    const orthoCam = new THREE.OrthographicCamera(-100, 100, 75, -75, 0.1, 12000);
+    orthoCam.position.copy(perspCam.position);
+
+    const updateOrthoFrustum = (w: number, h: number, halfH: number) => {
+      const aspect = Math.max(0.1, w / Math.max(1, h));
+      const safeHalfH = Math.max(8, halfH);
+      const halfW = safeHalfH * aspect;
+      orthoCam.left = -halfW;
+      orthoCam.right = halfW;
+      orthoCam.top = safeHalfH;
+      orthoCam.bottom = -safeHalfH;
+      orthoCam.updateProjectionMatrix();
+    };
+    updateOrthoFrustum(initW, initH, 95);
+
+    const controls = new OrbitControls(perspCam, renderer.domElement);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.14;
+    controls.rotateSpeed = 0.85;
+    controls.zoomSpeed = 0.95;
+    controls.panSpeed = 0.85;
+    controls.target.set(0, 0, 0);
+    controls.update();
+
+    // Lightweight, zero-IBL calibrated studio lighting for sharp planar contrast at 60fps
+    const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x7da7d1, 0.98);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.44);
+    keyLight.position.set(220, 340, 200);
+    scene.add(keyLight);
+    scene.add(keyLight.target);
+
+    const fillLight = new THREE.DirectionalLight(0xc2dcf7, 0.46);
+    fillLight.position.set(-240, 90, -180);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xeef6ff, 0.36);
+    rimLight.position.set(-90, 220, -280);
+    scene.add(rimLight);
+
+    const cadGroup = new THREE.Group();
+    const floorGroup = new THREE.Group();
+    const axesGroup = new THREE.Group();
+    const dimsGroup = new THREE.Group();
+    const planesGroup = new THREE.Group();
+    const sectionPlaneGroup = new THREE.Group();
+    const faceHoverGroup = new THREE.Group();
+    const faceSelectGroup = new THREE.Group();
+    const boxGroup = new THREE.Group();
+
+    scene.add(floorGroup);
+    scene.add(cadGroup);
+    scene.add(axesGroup);
+    scene.add(dimsGroup);
+    scene.add(planesGroup);
+    scene.add(sectionPlaneGroup);
+    scene.add(faceHoverGroup);
+    scene.add(faceSelectGroup);
+    scene.add(boxGroup);
+
+    const transition: CameraTransitionState = {
+      active: false,
+      goalPos: new THREE.Vector3(),
+      goalTarget: new THREE.Vector3(),
+      goalUp: new THREE.Vector3(0, 1, 0),
+      goalOrthoHalfH: 95,
+    };
+
+    let rafId = 0;
+    let pacingTimeoutId = 0;
+    let disposed = false;
+    let isUpdatingControls = false;
+    let lastTime = performance.now();
+    let slowFramesStreak = 0;
+
+    const scheduleNext = (fn: () => void) => {
+      if (disposed || rafId || pacingTimeoutId) return;
+      if (isSoftwareGl) {
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (!disposed) {
+            pacingTimeoutId = window.setTimeout(fn, 0);
+          }
+        });
+      } else {
+        rafId = requestAnimationFrame(fn);
+      }
+    };
+
+    const drawLoop = () => {
+      rafId = 0;
+      pacingTimeoutId = 0;
+      if (disposed) return;
+
+      const ctx = sceneRef.current;
+      if (!ctx) return;
+
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      let needsMoreFrames = false;
+
+      if (ctx.transition.active) {
+        const lambda = 15;
+        ctx.activeCam.position.x = THREE.MathUtils.damp(ctx.activeCam.position.x, ctx.transition.goalPos.x, lambda, dt);
+        ctx.activeCam.position.y = THREE.MathUtils.damp(ctx.activeCam.position.y, ctx.transition.goalPos.y, lambda, dt);
+        ctx.activeCam.position.z = THREE.MathUtils.damp(ctx.activeCam.position.z, ctx.transition.goalPos.z, lambda, dt);
+
+        ctx.controls.target.x = THREE.MathUtils.damp(ctx.controls.target.x, ctx.transition.goalTarget.x, lambda, dt);
+        ctx.controls.target.y = THREE.MathUtils.damp(ctx.controls.target.y, ctx.transition.goalTarget.y, lambda, dt);
+        ctx.controls.target.z = THREE.MathUtils.damp(ctx.controls.target.z, ctx.transition.goalTarget.z, lambda, dt);
+
+        ctx.activeCam.up.x = THREE.MathUtils.damp(ctx.activeCam.up.x, ctx.transition.goalUp.x, lambda, dt);
+        ctx.activeCam.up.y = THREE.MathUtils.damp(ctx.activeCam.up.y, ctx.transition.goalUp.y, lambda, dt);
+        ctx.activeCam.up.z = THREE.MathUtils.damp(ctx.activeCam.up.z, ctx.transition.goalUp.z, lambda, dt);
+        ctx.activeCam.up.normalize();
+
+        ctx.orthoHalfHeight = THREE.MathUtils.damp(ctx.orthoHalfHeight, ctx.transition.goalOrthoHalfH, lambda, dt);
+        if (ctx.activeCam === ctx.orthoCam) {
+          const w = el.clientWidth || 800;
+          const h = el.clientHeight || 600;
+          ctx.updateOrthoFrustum(w, h, ctx.orthoHalfHeight);
+        }
+
+        const posErr = ctx.activeCam.position.distanceTo(ctx.transition.goalPos);
+        const tgtErr = ctx.controls.target.distanceTo(ctx.transition.goalTarget);
+        const upErr = ctx.activeCam.up.distanceTo(ctx.transition.goalUp);
+
+        if (posErr < 0.08 && tgtErr < 0.08 && upErr < 0.002) {
+          ctx.activeCam.position.copy(ctx.transition.goalPos);
+          ctx.controls.target.copy(ctx.transition.goalTarget);
+          ctx.activeCam.up.copy(ctx.transition.goalUp);
+          ctx.orthoHalfHeight = ctx.transition.goalOrthoHalfH;
+          ctx.transition.active = false;
+        } else {
+          needsMoreFrames = true;
+        }
+
+        const otherCam = ctx.activeCam === ctx.perspCam ? ctx.orthoCam : ctx.perspCam;
+        otherCam.position.copy(ctx.activeCam.position);
+        otherCam.up.copy(ctx.activeCam.up);
+        isUpdatingControls = true;
+        ctx.controls.update();
+        isUpdatingControls = false;
+      } else if (ctx.controls.enableDamping) {
+        _tmpPrevCamPos.copy(ctx.activeCam.position);
+        _tmpPrevTarget.copy(ctx.controls.target);
+        isUpdatingControls = true;
+        ctx.controls.update();
+        isUpdatingControls = false;
+        const moved =
+          _tmpPrevCamPos.distanceToSquared(ctx.activeCam.position) +
+          _tmpPrevTarget.distanceToSquared(ctx.controls.target);
+        if (moved > 1e-5) {
+          needsMoreFrames = true;
+        }
+      }
+
+      const t0 = performance.now();
+      renderer.render(scene, ctx.activeCam);
+      const frameMs = performance.now() - t0;
+
+      // Auto-adapt pixel ratio & damping if GPU struggles (>28ms/frame)
+      if (!isSoftwareGl && frameMs > 28) {
+        slowFramesStreak++;
+        if (slowFramesStreak >= 2) {
+          if (renderer.getPixelRatio() > 1) {
+            renderer.setPixelRatio(1);
+          }
+          if (ctx.controls.enableDamping) {
+            ctx.controls.enableDamping = false;
+          }
+          slowFramesStreak = 0;
+        }
+      } else {
+        slowFramesStreak = 0;
+      }
+
+      if (needsMoreFrames) {
+        scheduleNext(drawLoop);
+      }
+    };
+
+    const requestRender = () => {
+      if (disposed) return;
+      if (!rafId && !pacingTimeoutId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(drawLoop);
+      }
+    };
+
+    const applyCameraImmediate = (pos: Vec3, target: Vec3, up: Vec3, orthoHalfH: number) => {
+      const ctx = sceneRef.current;
+      if (!ctx) return;
+      ctx.transition.active = false;
+      ctx.controls.target.set(target[0], target[1], target[2]);
+      ctx.perspCam.position.set(pos[0], pos[1], pos[2]);
+      ctx.perspCam.up.set(up[0], up[1], up[2]);
+      ctx.orthoCam.position.set(pos[0], pos[1], pos[2]);
+      ctx.orthoCam.up.set(up[0], up[1], up[2]);
+      ctx.orthoCam.zoom = 1;
+      ctx.orthoHalfHeight = orthoHalfH;
+      const w = el.clientWidth || 800;
+      const h = el.clientHeight || 600;
+      ctx.updateOrthoFrustum(w, h, orthoHalfH);
+      isUpdatingControls = true;
+      ctx.controls.update();
+      isUpdatingControls = false;
+      requestRender();
+    };
+
+    const onControlsStart = () => {
+      transition.active = false;
+      requestRender();
+    };
+    const onControlsChange = () => {
+      if (!isUpdatingControls && !transition.active) {
+        requestRender();
+      }
+    };
+    controls.addEventListener('start', onControlsStart);
+    controls.addEventListener('change', onControlsChange);
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (pacingTimeoutId) {
+        clearTimeout(pacingTimeoutId);
+        pacingTimeoutId = 0;
+      }
+    };
+    const onContextRestored = () => {
+      requestRender();
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    const ro = new ResizeObserver(() => {
+      const w = el.clientWidth || 800;
+      const h = el.clientHeight || 600;
+      perspCam.aspect = w / h;
+      perspCam.updateProjectionMatrix();
+      const ctx = sceneRef.current;
+      const halfH = ctx ? ctx.orthoHalfHeight : 95;
+      updateOrthoFrustum(w, h, halfH);
+      renderer.setSize(w, h);
+      requestRender();
+    });
+    ro.observe(el);
+
+    // Interactive face hover & picking (planar + curved)
+    let downPos: { x: number; y: number } | null = null;
+    const raycaster = new THREE.Raycaster();
+
+    const resolveHitFace = (ev: PointerEvent) => {
+      const ctx = sceneRef.current;
+      if (!ctx || ctx.pickTargets.length === 0 || !ctx.activeMeshData) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((ev.clientX - rect.left) / rect.width) * 2 - 1,
+        -((ev.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, ctx.activeCam);
+      const meshes = ctx.pickTargets.map((p) => p.mesh);
+      const hits = raycaster.intersectObjects(meshes, false);
+      if (hits.length === 0 || typeof hits[0].faceIndex !== 'number') return null;
+      const hit = hits[0];
+      const targetInfo = ctx.pickTargets.find((p) => p.mesh === hit.object);
+      if (!targetInfo) return null;
+      let faceIdx = -1;
+      if (targetInfo.triToFaceIndex) {
+        faceIdx = targetInfo.triToFaceIndex[hit.faceIndex!] ?? -1;
+      } else {
+        const triIdx = hit.faceIndex!;
+        faceIdx = ctx.activeMeshData.faces.findIndex(
+          (f) => triIdx >= f.first_triangle && triIdx < f.first_triangle + f.triangle_count
+        );
+      }
+      if (faceIdx < 0) return null;
+      const face = ctx.activeMeshData.faces[faceIdx];
+      if (!face) return null;
+      return { hit, face, faceIdx, meshData: ctx.activeMeshData };
+    };
+
+    const handlePointerMove = (ev: PointerEvent) => {
+      const ctx = sceneRef.current;
+      if (!ctx) return;
+      if (!facePickModeRef.current) {
+        if (ctx.hoveredFaceId !== null) {
+          ctx.hoveredFaceId = null;
+          disposeGroupChildren(ctx.faceHoverGroup);
+          ctx.requestRender();
+        }
+        return;
+      }
+      const res = resolveHitFace(ev);
+      if (!res) {
+        if (ctx.hoveredFaceId !== null) {
+          ctx.hoveredFaceId = null;
+          disposeGroupChildren(ctx.faceHoverGroup);
+          ctx.requestRender();
+        }
+        return;
+      }
+      if (ctx.hoveredFaceId !== res.face.id) {
+        ctx.hoveredFaceId = res.face.id;
+        disposeGroupChildren(ctx.faceHoverGroup);
+        const overlay = buildFaceOverlayMesh(res.meshData, res.faceIdx, 0x0284c7, 0.28);
+        if (overlay) ctx.faceHoverGroup.add(overlay);
+        ctx.requestRender();
+      }
+    };
+
+    const handlePointerDown = (ev: PointerEvent) => {
+      downPos = { x: ev.clientX, y: ev.clientY };
+    };
+    const handlePointerUp = (ev: PointerEvent) => {
+      if (!downPos) return;
+      const moved = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
+      downPos = null;
+      if (moved > 5) return;
+      const res = resolveHitFace(ev);
+      if (!res) return;
+      const { hit, face } = res;
+
+      if (facePickModeRef.current && onPickFaceRef.current) {
+        let localNormal: Vec3;
+        let isCurved = !face.planar_normal;
+        if (face.planar_normal) {
+          const n = new THREE.Vector3(...face.planar_normal).normalize();
+          localNormal = [n.x, n.y, n.z];
+          isCurved = Boolean(face.surface_type && face.surface_type.toLowerCase() !== 'plane');
+        } else if (hit.face) {
+          const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+          localNormal = [n.x, n.y, n.z];
+          isCurved = true;
+        } else {
+          localNormal = [0, 0, 1];
+          isCurved = true;
+        }
+        const pt: Vec3 = [hit.point.x, hit.point.y, hit.point.z];
+        const surfaceType = face.surface_type ?? (face.planar_normal ? 'plane' : 'other');
+        onPickFaceRef.current({
+          faceId: face.id,
+          surfaceType,
+          point: pt,
+          normal: localNormal,
+          isCurved,
+          isUnstable: Boolean(face.face_normal_unstable || isCurved),
+        });
+        return;
+      }
+
+      if (onPickRef.current && face.planar_normal) {
+        onPickRef.current(face.planar_normal);
+      }
+    };
+
+    renderer.domElement.addEventListener('pointermove', handlePointerMove);
+    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
+    renderer.domElement.addEventListener('pointerup', handlePointerUp);
+
+    sceneRef.current = {
+      renderer,
+      scene,
+      perspCam,
+      orthoCam,
+      activeCam: perspCam,
+      controls,
+      keyLight,
+      fillLight,
+      rimLight,
+      cadGroup,
+      floorGroup,
+      axesGroup,
+      dimsGroup,
+      planesGroup,
+      sectionPlaneGroup,
+      faceHoverGroup,
+      faceSelectGroup,
+      boxGroup,
+      boxFaceGroups: new Map(),
+      boxGlassMats: [],
+      boxRayLines: null,
+      pickTargets: [],
+      activeMeshData: null,
+      hoveredFaceId: null,
+      activeBounds: [-50, -50, -50, 50, 50, 50],
+      fitCenter: new THREE.Vector3(0, 0, 0),
+      fitDist: 180,
+      orthoHalfHeight: 95,
+      isSoftwareGl,
+      maxAnisotropy,
+      transition,
+      requestRender,
+      updateOrthoFrustum,
+      applyCameraImmediate,
+    };
+
+    requestRender();
+
+    return () => {
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (pacingTimeoutId) clearTimeout(pacingTimeoutId);
+      ro.disconnect();
+      controls.removeEventListener('start', onControlsStart);
+      controls.removeEventListener('change', onControlsChange);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      renderer.domElement.removeEventListener('pointermove', handlePointerMove);
+      renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
+      renderer.domElement.removeEventListener('pointerup', handlePointerUp);
+      disposeGroupChildren(cadGroup);
+      disposeGroupChildren(floorGroup);
+      disposeGroupChildren(axesGroup);
+      disposeGroupChildren(dimsGroup);
+      disposeGroupChildren(planesGroup);
+      disposeGroupChildren(sectionPlaneGroup);
+      disposeGroupChildren(faceHoverGroup);
+      disposeGroupChildren(faceSelectGroup);
+      disposeGroupChildren(boxGroup);
+      controls.dispose();
+      renderer.dispose();
+      sceneRef.current = null;
+    };
+  }, []);
+
+  // Switch between Perspective and Orthographic camera seamlessly
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+    const prevCam = ctx.activeCam;
+    const targetCam = cameraMode === 'orthographic' ? ctx.orthoCam : ctx.perspCam;
+    if (prevCam === targetCam) return;
+
+    targetCam.position.copy(prevCam.position);
+    targetCam.quaternion.copy(prevCam.quaternion);
+    targetCam.up.copy(prevCam.up);
+
+    const el = containerRef.current;
+    const w = el?.clientWidth || 800;
+    const h = el?.clientHeight || 600;
+    const dist = Math.max(10, prevCam.position.distanceTo(ctx.controls.target));
+    if (cameraMode === 'orthographic') {
+      const halfH = Math.max(8, dist * Math.tan(THREE.MathUtils.degToRad(36 / 2)));
+      ctx.orthoHalfHeight = halfH;
+      ctx.updateOrthoFrustum(w, h, halfH);
+      ctx.orthoCam.zoom = 1;
+      ctx.orthoCam.updateProjectionMatrix();
+    } else {
+      ctx.perspCam.aspect = w / h;
+      ctx.perspCam.updateProjectionMatrix();
+    }
+
+    ctx.activeCam = targetCam;
+    ctx.controls.object = targetCam;
+    ctx.controls.update();
+    ctx.requestRender();
+  }, [cameraMode]);
+
+  // 1) Build CAD solid geometry & static bounds helpers ONLY when active mesh geometry changes
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+
+    disposeGroupChildren(ctx.cadGroup);
+    disposeGroupChildren(ctx.floorGroup);
+    disposeGroupChildren(ctx.axesGroup);
+    disposeGroupChildren(ctx.dimsGroup);
+    disposeGroupChildren(ctx.planesGroup);
+    ctx.pickTargets = [];
+
+    const usingSection = Boolean(showSectionMesh && sectionMesh);
+    const active = usingSection ? sectionMesh : mesh;
+    ctx.activeMeshData = active;
+
+    if (active && active.positions.length > 0 && active.indices.length > 0) {
+      const hasCap = usingSection && active.faces.some((f) => f.is_cap && f.triangle_count > 0);
+
+      // Lightweight Phong CAD finish: crisp planar/cylindrical contrast with ~3x lower fragment cost than GGX PBR
+      const bodyMaterial = new THREE.MeshPhongMaterial({
+        color: 0xcce2fa,
+        specular: 0x355d86,
+        shininess: 16,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      });
+
+      const edgeMaterial = new THREE.LineBasicMaterial({
+        color: 0x1b3654,
+        transparent: true,
+        opacity: 0.88,
+      });
+
+      if (hasCap) {
+        // Merge ALL non-cap faces into 1 single draw call + 1 EdgesGeometry pass (instead of hundreds of meshes)
+        const bodyIndices: number[] = [];
+        const bodyTriToFace: number[] = [];
+        const capIndices: number[] = [];
+        const capTriToFace: number[] = [];
+        let firstCapTri = -1;
+        let capTriCount = 0;
+
+        for (let fi = 0; fi < active.faces.length; fi++) {
+          const f = active.faces[fi];
+          if (f.triangle_count <= 0) continue;
+          const start = f.first_triangle * 3;
+          const end = (f.first_triangle + f.triangle_count) * 3;
+          if (f.is_cap) {
+            if (firstCapTri < 0) firstCapTri = f.first_triangle;
+            capTriCount += f.triangle_count;
+            for (let k = start; k < end; k++) capIndices.push(active.indices[k]);
+            for (let t = 0; t < f.triangle_count; t++) capTriToFace.push(fi);
+          } else {
+            for (let k = start; k < end; k++) bodyIndices.push(active.indices[k]);
+            for (let t = 0; t < f.triangle_count; t++) bodyTriToFace.push(fi);
+          }
+        }
+
+        if (bodyIndices.length > 0) {
+          const bodyGeo = new THREE.BufferGeometry();
+          bodyGeo.setAttribute('position', new THREE.Float32BufferAttribute(active.positions, 3));
+          bodyGeo.setIndex(bodyIndices);
+          bodyGeo.computeVertexNormals();
+
+          const bodyMesh = new THREE.Mesh(bodyGeo, bodyMaterial);
+          ctx.cadGroup.add(bodyMesh);
+          ctx.pickTargets.push({ mesh: bodyMesh, triToFaceIndex: new Int32Array(bodyTriToFace) });
+
+          const bodyEdges = new THREE.EdgesGeometry(bodyGeo, 22);
+          ctx.cadGroup.add(new THREE.LineSegments(bodyEdges, edgeMaterial));
+        }
+
+        if (capIndices.length > 0) {
+          const capGeo = new THREE.BufferGeometry();
+          capGeo.setAttribute('position', new THREE.Float32BufferAttribute(active.positions, 3));
+          capGeo.setIndex(capIndices);
+          const uvs = computePlanarCapUVs(active.positions, active.indices, firstCapTri, capTriCount);
+          capGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+          capGeo.computeVertexNormals();
+
+          const capTex = createCapHatchTexture();
+          capTex.anisotropy = ctx.maxAnisotropy;
+          const capMat = new THREE.MeshPhongMaterial({
+            map: capTex,
+            color: 0xffffff,
+            specular: 0x1d3f63,
+            shininess: 8,
+            side: THREE.FrontSide,
+            polygonOffset: true,
+            polygonOffsetFactor: 0.5,
+            polygonOffsetUnits: 0.5,
+          });
+          const capMesh = new THREE.Mesh(capGeo, capMat);
+          ctx.cadGroup.add(capMesh);
+          ctx.pickTargets.push({ mesh: capMesh, triToFaceIndex: new Int32Array(capTriToFace) });
+
+          const capEdges = new THREE.EdgesGeometry(capGeo, 8);
+          ctx.cadGroup.add(
+            new THREE.LineSegments(
+              capEdges,
+              new THREE.LineBasicMaterial({ color: 0x0f2744, transparent: true, opacity: 0.94 })
+            )
+          );
+        }
+      } else {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(active.positions, 3));
+        geo.setIndex(active.indices);
+        geo.computeVertexNormals();
+
+        const solidMesh = new THREE.Mesh(geo, bodyMaterial);
+        ctx.cadGroup.add(solidMesh);
+        ctx.pickTargets.push({ mesh: solidMesh, triToFaceIndex: null });
+
+        const edgesGeo = new THREE.EdgesGeometry(geo, 22);
+        ctx.cadGroup.add(new THREE.LineSegments(edgesGeo, edgeMaterial));
+      }
+
+      ctx.activeBounds = active.bounds;
+      const metrics = computeBoundsMetrics(active.bounds);
+      ctx.fitCenter.set(metrics.center[0], metrics.center[1], metrics.center[2]);
+      ctx.fitDist = metrics.diag * 1.65;
+
+      const lightSpan = Math.max(80, metrics.maxExtent * 1.9);
+      ctx.keyLight.position.set(
+        metrics.center[0] + lightSpan * 1.1,
+        metrics.center[1] + lightSpan * 1.6,
+        metrics.center[2] + lightSpan * 1.25
+      );
+      ctx.keyLight.target.position.copy(ctx.fitCenter);
+      ctx.keyLight.target.updateMatrixWorld();
+      ctx.fillLight.position.set(
+        metrics.center[0] - lightSpan * 1.4,
+        metrics.center[1] + lightSpan * 0.55,
+        metrics.center[2] - lightSpan * 1.1
+      );
+      ctx.rimLight.position.set(
+        metrics.center[0] - lightSpan * 0.5,
+        metrics.center[1] + lightSpan * 1.2,
+        metrics.center[2] - lightSpan * 1.6
+      );
+    }
+
+    // Build static bounds helpers once per geometry change
+    const b = ctx.activeBounds;
+    const metrics = computeBoundsMetrics(b);
+    ctx.floorGroup.add(buildTechnicalFloorGroup(b, ctx.maxAnisotropy));
+    ctx.axesGroup.add(buildAxisTriadGroup(b, ctx.maxAnisotropy));
+    if (active) {
+      ctx.dimsGroup.add(
+        buildBoundingAndDimensionsGroup(b, ctx.maxAnisotropy, {
+          showBounds: true,
+          showDimensions: true,
+        })
+      );
+    }
+
+    const planeSize = Math.max(80, metrics.maxExtent * 1.5);
+    const planeConfigs: Array<{ rot: [number, number, number]; color: number }> = [
+      { rot: [0, 0, 0], color: 0x2563eb },
+      { rot: [Math.PI / 2, 0, 0], color: 0x16a34a },
+      { rot: [0, Math.PI / 2, 0], color: 0xd97706 },
+    ];
+    for (const cfg of planeConfigs) {
+      const pg = new THREE.PlaneGeometry(planeSize, planeSize);
+      const pm = new THREE.MeshBasicMaterial({
+        color: cfg.color,
+        transparent: true,
+        opacity: 0.065,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const pmMesh = new THREE.Mesh(pg, pm);
+      pmMesh.rotation.set(...cfg.rot);
+      pmMesh.position.copy(ctx.fitCenter);
+      ctx.planesGroup.add(pmMesh);
+
+      const edgeGeo = new THREE.EdgesGeometry(pg);
+      const edgeLine = new THREE.LineSegments(
+        edgeGeo,
+        new THREE.LineBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.35 })
+      );
+      edgeLine.rotation.set(...cfg.rot);
+      edgeLine.position.copy(ctx.fitCenter);
+      ctx.planesGroup.add(edgeLine);
+    }
+
+    ctx.requestRender();
+  }, [mesh, sectionMesh, showSectionMesh]);
+
+  // 2) O(1) Visibility toggles without touching any BufferGeometry
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+    ctx.cadGroup.visible = showObject;
+    ctx.floorGroup.visible = showGrid;
+    ctx.axesGroup.visible = showAxes;
+    ctx.dimsGroup.visible = mode === 'model3d' && showDimensions;
+    ctx.planesGroup.visible = showPlanes;
+    ctx.requestRender();
+  }, [mode, showObject, showGrid, showAxes, showDimensions, showPlanes]);
+
+  // 2b) Selected face highlight & 3D normal ArrowHelper preview
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+    disposeGroupChildren(ctx.faceSelectGroup);
+    if (!facePickMode) {
+      ctx.hoveredFaceId = null;
+      disposeGroupChildren(ctx.faceHoverGroup);
+    }
+
+    const active = ctx.activeMeshData;
+    if (mode === 'model3d' && selectedFacePreview && active) {
+      const fIdx = active.faces.findIndex((f) => f.id === selectedFacePreview.faceId);
+      if (fIdx >= 0) {
+        const overlay = buildFaceOverlayMesh(active, fIdx, 0xf59e0b, 0.36);
+        if (overlay) ctx.faceSelectGroup.add(overlay);
+      }
+
+      const metrics = computeBoundsMetrics(active.bounds);
+      const arrowLen = Math.max(16, metrics.diag * 0.28);
+      const rawDir = new THREE.Vector3(...selectedFacePreview.normal).normalize();
+      if (selectedFacePreview.inverted) rawDir.negate();
+      const origin = new THREE.Vector3(...selectedFacePreview.point);
+      const arrowColor = selectedFacePreview.isUnstable ? 0xd97706 : 0x0284c7;
+      const arrow = new THREE.ArrowHelper(
+        rawDir,
+        origin,
+        arrowLen,
+        arrowColor,
+        arrowLen * 0.24,
+        arrowLen * 0.14
+      );
+      ctx.faceSelectGroup.add(arrow);
+
+      const dotGeo = new THREE.SphereGeometry(Math.max(0.8, arrowLen * 0.055), 12, 12);
+      const dotMat = new THREE.MeshBasicMaterial({ color: arrowColor });
+      const dot = new THREE.Mesh(dotGeo, dotMat);
+      dot.position.copy(origin);
+      ctx.faceSelectGroup.add(dot);
+    }
+
+    ctx.requestRender();
+  }, [mode, mesh, sectionMesh, showSectionMesh, facePickMode, selectedFacePreview]);
+
+  // 3) Single-plane section preview & concurrent-plane auxiliary projection preview (+ common intersection line)
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+    disposeGroupChildren(ctx.sectionPlaneGroup);
+
+    const active = showSectionMesh && sectionMesh ? sectionMesh : mesh;
+    if (mode !== 'model3d' || !active || (!showSectionPlane && !auxiliaryPlanePreview)) {
+      ctx.requestRender();
+      return;
+    }
+
+    const metrics = computeBoundsMetrics(active.bounds);
+    const center = new THREE.Vector3(metrics.center[0], metrics.center[1], metrics.center[2]);
+
+    if (showSectionPlane) {
+      const planeSpan = Math.max(48, metrics.diag * 1.12);
+      const dir = viewDirInTeaching(sectionViewKind).normalize();
+      const centerPos = center.clone().addScaledVector(dir, sectionOffsetMm);
+
+      const secPlaneGeo = new THREE.PlaneGeometry(planeSpan, planeSpan);
+      const secPlaneMat = new THREE.MeshBasicMaterial({
+        color: 0x0284c7,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const secPlaneMesh = new THREE.Mesh(secPlaneGeo, secPlaneMat);
+      secPlaneMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+      secPlaneMesh.position.copy(centerPos);
+      ctx.sectionPlaneGroup.add(secPlaneMesh);
+
+      const borderGeo = new THREE.EdgesGeometry(secPlaneGeo);
+      const borderLine = new THREE.LineSegments(
+        borderGeo,
+        new THREE.LineBasicMaterial({ color: 0x0369a1, transparent: true, opacity: 0.92 })
+      );
+      borderLine.quaternion.copy(secPlaneMesh.quaternion);
+      borderLine.position.copy(centerPos);
+      ctx.sectionPlaneGroup.add(borderLine);
+    }
+
+    if (auxiliaryPlanePreview) {
+      const span = Math.max(42, metrics.diag * 0.96);
+      const parentBasis = viewBasisInTeaching(auxiliaryPlanePreview.parentViewId);
+      const parentN = parentBasis.dir.clone().normalize();
+
+      // Parent reference plane (subtle slate/sky)
+      const refGeo = new THREE.PlaneGeometry(span, span);
+      const refMesh = new THREE.Mesh(
+        refGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x0ea5e9,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      refMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), parentN);
+      refMesh.position.copy(center);
+      ctx.sectionPlaneGroup.add(refMesh);
+      const refBorder = new THREE.LineSegments(
+        new THREE.EdgesGeometry(refGeo),
+        new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.55 })
+      );
+      refBorder.quaternion.copy(refMesh.quaternion);
+      refBorder.position.copy(center);
+      ctx.sectionPlaneGroup.add(refBorder);
+
+      // Compute auxiliary normal & intersection axis d = normalize(n1 × n2)
+      let auxN: THREE.Vector3;
+      let hingeDir: THREE.Vector3;
+      if (auxiliaryPlanePreview.normal) {
+        auxN = new THREE.Vector3(
+          auxiliaryPlanePreview.normal[0],
+          auxiliaryPlanePreview.normal[1],
+          auxiliaryPlanePreview.normal[2]
+        ).normalize();
+        if (auxiliaryPlanePreview.inverted) auxN.negate();
+        const cr = new THREE.Vector3().crossVectors(parentN, auxN);
+        hingeDir = cr.length() > 1e-4 ? cr.normalize() : parentBasis.right.clone().normalize();
+        if (Math.abs(auxiliaryPlanePreview.tiltAngleDeg) > 1e-4) {
+          auxN.applyAxisAngle(hingeDir, (auxiliaryPlanePreview.tiltAngleDeg * Math.PI) / 180).normalize();
+        }
+      } else {
+        hingeDir = parentBasis.right.clone().normalize();
+        auxN = parentN
+          .clone()
+          .applyAxisAngle(hingeDir, (auxiliaryPlanePreview.tiltAngleDeg * Math.PI) / 180)
+          .normalize();
+        if (auxiliaryPlanePreview.inverted) auxN.negate();
+      }
+
+      const auxCenter = auxiliaryPlanePreview.origin
+        ? new THREE.Vector3(
+            auxiliaryPlanePreview.origin[0],
+            auxiliaryPlanePreview.origin[1],
+            auxiliaryPlanePreview.origin[2]
+          )
+        : center.clone();
+
+      // Auxiliary plane (indigo translucent)
+      const auxGeo = new THREE.PlaneGeometry(span, span);
+      const auxMesh = new THREE.Mesh(
+        auxGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x6366f1,
+          transparent: true,
+          opacity: 0.2,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      auxMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), auxN);
+      auxMesh.position.copy(auxCenter);
+      ctx.sectionPlaneGroup.add(auxMesh);
+
+      const auxBorder = new THREE.LineSegments(
+        new THREE.EdgesGeometry(auxGeo),
+        new THREE.LineBasicMaterial({ color: 0x4338ca, transparent: true, opacity: 0.95 })
+      );
+      auxBorder.quaternion.copy(auxMesh.quaternion);
+      auxBorder.position.copy(auxCenter);
+      ctx.sectionPlaneGroup.add(auxBorder);
+
+      // Common intersection axis line between the two concurrent planes (bold amber, always visible through solid)
+      const axisLen = span * 1.38;
+      const axisRadius = Math.max(0.28, metrics.diag * 0.0055);
+      const axisGeo = new THREE.CylinderGeometry(axisRadius, axisRadius, axisLen, 12);
+      const axisMat = new THREE.MeshBasicMaterial({
+        color: 0xd97706,
+        transparent: true,
+        opacity: 0.95,
+        depthTest: false,
+        depthWrite: false,
+      });
+      const axisTube = new THREE.Mesh(axisGeo, axisMat);
+      axisTube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hingeDir);
+      axisTube.position.copy(center);
+      axisTube.renderOrder = 20;
+      ctx.sectionPlaneGroup.add(axisTube);
+
+      const axisPts = [
+        center.clone().addScaledVector(hingeDir, -axisLen * 0.56),
+        center.clone().addScaledVector(hingeDir, axisLen * 0.56),
+      ];
+      const axisLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(axisPts),
+        new THREE.LineBasicMaterial({ color: 0xb45309, transparent: true, opacity: 1, depthTest: false })
+      );
+      axisLine.renderOrder = 21;
+      ctx.sectionPlaneGroup.add(axisLine);
+
+      // Auxiliary viewing normal arrow
+      const arrowLen = Math.max(12, metrics.diag * 0.22);
+      const arrow = new THREE.ArrowHelper(auxN, auxCenter, arrowLen, 0x4338ca, arrowLen * 0.22, arrowLen * 0.14);
+      ctx.sectionPlaneGroup.add(arrow);
+    }
+
+    ctx.requestRender();
+  }, [
+    mode,
+    mesh,
+    sectionMesh,
+    showSectionMesh,
+    showSectionPlane,
+    sectionViewKind,
+    sectionOffsetMm,
+    auxiliaryPlanePreview,
+  ]);
+
+  // 4) Fit camera cleanly on modelId, resetSignal, or mode changes
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+    const el = containerRef.current;
+    const aspect = (el?.clientWidth || 800) / Math.max(1, el?.clientHeight || 600);
+    const pose = computePresetPose(mode === 'box' ? 'box' : 'isometric', ctx.activeBounds, aspect, 36);
+
+    if (resetSignal === 0 || ctx.isSoftwareGl) {
+      ctx.applyCameraImmediate(pose.position, pose.target, pose.up, pose.orthoHalfHeight);
+    } else {
+      ctx.transition.goalPos.set(...pose.position);
+      ctx.transition.goalTarget.set(...pose.target);
+      ctx.transition.goalUp.set(...pose.up);
+      ctx.transition.goalOrthoHalfH = pose.orthoHalfHeight;
+      ctx.transition.active = true;
+      ctx.requestRender();
+    }
+  }, [modelId, resetSignal, mode]);
+
+  // 5) Smooth camera preset transitions (ISO, FRONTE, ALTO, DESTRA, SINISTRA)
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx || !cameraPresetSignal) return;
+    const el = containerRef.current;
+    const aspect = (el?.clientWidth || 800) / Math.max(1, el?.clientHeight || 600);
+    const pose = computePresetPose(cameraPresetSignal.preset, ctx.activeBounds, aspect, 36);
+
+    if (ctx.isSoftwareGl) {
+      ctx.applyCameraImmediate(pose.position, pose.target, pose.up, pose.orthoHalfHeight);
+    } else {
+      ctx.transition.goalPos.set(...pose.position);
+      ctx.transition.goalTarget.set(...pose.target);
+      ctx.transition.goalUp.set(...pose.up);
+      ctx.transition.goalOrthoHalfH = pose.orthoHalfHeight;
+      ctx.transition.active = true;
+      ctx.requestRender();
+    }
+  }, [cameraPresetSignal]);
+
+  // 6) Build Projection Cube faces ONCE per model/projection change (zero rebuild during unfold animation!)
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+
+    disposeGroupChildren(ctx.boxGroup);
+    ctx.boxFaceGroups.clear();
+    ctx.boxGlassMats = [];
+    ctx.boxRayLines = null;
+
+    if (mode !== 'box' || !box || !box.frames.length) {
+      ctx.boxGroup.visible = false;
+      ctx.requestRender();
+      return;
+    }
+
+    ctx.boxGroup.visible = true;
+    const baseFrame = box.frames[0];
+    const metrics = computeBoundsMetrics(ctx.activeBounds);
+    const badgeHeight = Math.max(5.5, Math.min(12, metrics.diag * 0.06));
+
+    for (const [name, pose] of Object.entries(baseFrame)) {
+      const faceGroup = new THREE.Group();
+      faceGroup.matrixAutoUpdate = false;
+      const hw = pose.width / 2;
+      const hh = pose.height / 2;
+      const isFront = name === 'FRONT';
+
+      const planeGeo = new THREE.PlaneGeometry(pose.width, pose.height);
+      const planeMat = new THREE.MeshBasicMaterial({
+        color: isFront ? 0xdbeafe : 0xf1f5f9,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      ctx.boxGlassMats.push(planeMat);
+      faceGroup.add(new THREE.Mesh(planeGeo, planeMat));
+
+      const borderPts = [
+        new THREE.Vector3(-hw, -hh, 0),
+        new THREE.Vector3(hw, -hh, 0),
+        new THREE.Vector3(hw, hh, 0),
+        new THREE.Vector3(-hw, hh, 0),
+        new THREE.Vector3(-hw, -hh, 0),
+      ];
+      const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+      const borderMat = new THREE.LineBasicMaterial({
+        color: isFront ? 0x0284c7 : 0x64748b,
+        transparent: true,
+        opacity: isFront ? 0.95 : 0.72,
+      });
+      faceGroup.add(new THREE.Line(borderGeo, borderMat));
+
+      const labelSprite = createCrispLabelSprite(name, {
+        color: isFront ? '#0369a1' : '#0f172a',
+        fontPx: 40,
+        worldHeight: badgeHeight,
+        maxAnisotropy: ctx.maxAnisotropy,
+        bgFill: 'rgba(255, 255, 255, 0.95)',
+        borderColor: isFront ? '#0284c7' : '#64748b',
+      });
+      labelSprite.position.set(0, hh - badgeHeight * 0.72, 0.6);
+      faceGroup.add(labelSprite);
+
+      const proj = faceProjections?.[name];
+      if (proj) {
+        const visibleVerts: number[] = [];
+        const hiddenVerts: number[] = [];
+        const centerVerts: number[] = [];
+
+        for (const s of proj.strokes) {
+          if (s.points.length < 2) continue;
+          const isCenter =
+            s.kind === 'CENTERLINE' ||
+            s.kind === 'CENTERMARK' ||
+            s.kind === 'PITCH_CIRCLE' ||
+            s.kind === 'SYMMETRY_AXIS';
+          if (isCenter) {
+            const segs = buildChainLineSegments3D(s.points, {
+              zOffset: 0.25,
+              diag: metrics.diag,
+              kind: s.kind,
+            });
+            for (let i = 0; i < segs.length; i++) centerVerts.push(segs[i]);
+          } else if (s.visibility === 'HIDDEN') {
+            const segs = buildHiddenDashedSegments3D(s.points, {
+              zOffset: 0.25,
+              diag: metrics.diag,
+            });
+            for (let i = 0; i < segs.length; i++) hiddenVerts.push(segs[i]);
+          } else {
+            for (let i = 0; i < s.points.length - 1; i++) {
+              const [x0, y0] = s.points[i];
+              const [x1, y1] = s.points[i + 1];
+              visibleVerts.push(x0, y0, 0.25, x1, y1, 0.25);
+            }
+          }
+        }
+
+        if (visibleVerts.length > 0) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(visibleVerts, 3));
+          faceGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+        }
+        if (hiddenVerts.length > 0) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(hiddenVerts, 3));
+          faceGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x475569 })));
+        }
+        if (centerVerts.length > 0) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(centerVerts, 3));
+          faceGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0284c7 })));
+        }
+      }
+
+      ctx.boxFaceGroups.set(name, faceGroup);
+      ctx.boxGroup.add(faceGroup);
+    }
+
+    if (mesh) {
+      const b = mesh.bounds;
+      const corners: THREE.Vector3[] = [
+        new THREE.Vector3(b[0], b[1], b[2]),
+        new THREE.Vector3(b[3], b[1], b[2]),
+        new THREE.Vector3(b[3], b[4], b[2]),
+        new THREE.Vector3(b[0], b[4], b[2]),
+        new THREE.Vector3(b[0], b[1], b[5]),
+        new THREE.Vector3(b[3], b[1], b[5]),
+        new THREE.Vector3(b[3], b[4], b[5]),
+        new THREE.Vector3(b[0], b[4], b[5]),
+      ];
+
+      const rayVerts: number[] = [];
+      for (const pose of Object.values(baseFrame)) {
+        const fc = new THREE.Vector3(...pose.center);
+        const fn = new THREE.Vector3(...pose.normal);
+        for (const pt of corners) {
+          const dist = _tmpPos.copy(pt).sub(fc).dot(fn);
+          const onPlane = _tmpTarget.copy(pt).addScaledVector(fn, -dist);
+          rayVerts.push(pt.x, pt.y, pt.z, onPlane.x, onPlane.y, onPlane.z);
+        }
+      }
+
+      if (rayVerts.length > 0) {
+        const rayGeo = new THREE.BufferGeometry();
+        rayGeo.setAttribute('position', new THREE.Float32BufferAttribute(rayVerts, 3));
+        const rayMat = new THREE.LineDashedMaterial({
+          color: 0x0284c7,
+          dashSize: 2.2,
+          gapSize: 2.2,
+          transparent: true,
+          opacity: 0.42,
+        });
+        const rayLines = new THREE.LineSegments(rayGeo, rayMat);
+        rayLines.computeLineDistances();
+        ctx.boxRayLines = rayLines;
+        ctx.boxGroup.add(rayLines);
+      }
+    }
+
+    ctx.requestRender();
+  }, [mode, box, faceProjections, mesh]);
+
+  // 7) O(1) Zero-Allocation Projection Cube animation & slider updates
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx || mode !== 'box' || !box || !box.frames.length) return;
+
+    const idx = Math.max(0, Math.min(box.frames.length - 1, Math.round(boxProgress * (box.frames.length - 1))));
+    const frame = box.frames[idx];
+    const clampedOpacity = Math.max(0.02, Math.min(0.92, boxFaceOpacity));
+
+    for (const [name, pose] of Object.entries(frame)) {
+      const faceGroup = ctx.boxFaceGroups.get(name);
+      if (!faceGroup) continue;
+      _tmpBasisR.set(...pose.right);
+      _tmpBasisU.set(...pose.up);
+      _tmpBasisN.set(...pose.normal);
+      _tmpBasisC.set(...pose.center);
+      faceGroup.matrix.makeBasis(_tmpBasisR, _tmpBasisU, _tmpBasisN);
+      faceGroup.matrix.setPosition(_tmpBasisC);
+      faceGroup.matrixWorldNeedsUpdate = true;
+    }
+
+    for (const mat of ctx.boxGlassMats) {
+      mat.opacity = clampedOpacity;
+    }
+
+    if (ctx.boxRayLines) {
+      const visibleRays = showProjectionRays && boxProgress < 0.25;
+      ctx.boxRayLines.visible = visibleRays;
+      if (visibleRays) {
+        (ctx.boxRayLines.material as THREE.LineDashedMaterial).opacity = 0.42 * (1 - boxProgress * 4);
+      }
+    }
+
+    ctx.requestRender();
+  }, [mode, box, boxProgress, boxFaceOpacity, showProjectionRays]);
+
+  return (
+    <div
+      ref={containerRef}
+      data-testid="cad-viewport"
+      data-model-id={modelId ?? ''}
+      data-projection-ready={String(projectionReady)}
+      data-box-ready={String(mode === 'box' && Boolean(box && box.frames.length > 0))}
+      data-face-pick-mode={String(facePickMode)}
+      className={`relative h-full w-full overflow-hidden select-none ${facePickMode ? 'cursor-crosshair' : ''}`}
+    />
+  );
+}

@@ -1,0 +1,207 @@
+{
+  "correct": 3,
+  "total": 3,
+  "rows": [
+    {
+      "id": "valve1/0034",
+      "correct": true
+    },
+    {
+      "id": "valve1/0063",
+      "correct": true
+    },
+    {
+      "id": "valve1/0064",
+      "correct": true
+    }
+  ],
+  "executable_wall_s": 1.1093263998627663,
+  "phases": {
+    "BOPAlgo_PaveFiller::CheckSelfInterference": {
+      "calls": 3,
+      "inclusive_wall_s": 6.47e-05,
+      "exclusive_wall_s": 6.47e-05
+    },
+    "BOPAlgo_PaveFiller::FillShrunkData": {
+      "calls": 40,
+      "inclusive_wall_s": 0.0085848,
+      "exclusive_wall_s": 0.0085848
+    },
+    "BOPAlgo_PaveFiller::ForceInterfEE": {
+      "calls": 3,
+      "inclusive_wall_s": 0.18314940000000002,
+      "exclusive_wall_s": 0.005813700000000019
+    },
+    "BOPAlgo_PaveFiller::ForceInterfEF": {
+      "calls": 6,
+      "inclusive_wall_s": 0.0013804000000000002,
+      "exclusive_wall_s": 0.00015049999999999997
+    },
+    "BOPAlgo_PaveFiller::Init": {
+      "calls": 3,
+      "inclusive_wall_s": 0.0056332,
+      "exclusive_wall_s": 0.0056332
+    },
+    "BOPAlgo_PaveFiller::MakeBlocks": {
+      "calls": 3,
+      "inclusive_wall_s": 1.23e-05,
+      "exclusive_wall_s": 1.23e-05
+    },
+    "BOPAlgo_PaveFiller::MakePCurves": {
+      "calls": 3,
+      "inclusive_wall_s": 2.75e-05,
+      "exclusive_wall_s": 2.75e-05
+    },
+    "BOPAlgo_PaveFiller::MakeSplitEdges": {
+      "calls": 3,
+      "inclusive_wall_s": 0.0011437,
+      "exclusive_wall_s": 0.0011416
+    },
+    "BOPAlgo_PaveFiller::PerformEE": {
+      "calls": 3,
+      "inclusive_wall_s": 0.5083748,
+      "exclusive_wall_s": 0.03594480000000001
+    },
+    "BOPAlgo_PaveFiller::PerformEF": {
+      "calls": 3,
+      "inclusive_wall_s": 7.8e-06,
+      "exclusive_wall_s": 7.3e-06
+    },
+    "BOPAlgo_PaveFiller::PerformFF": {
+      "calls": 3,
+      "inclusive_wall_s": 1.53e-05,
+      "exclusive_wall_s": 1.53e-05
+    },
+    "BOPAlgo_PaveFiller::PerformInternal": {
+      "calls": 3,
+      "inclusive_wall_s": 0.705414,
+      "exclusive_wall_s": 0.00045159999999985767
+    },
+    "BOPAlgo_PaveFiller::PerformNewVertices": {
+      "calls": 3,
+      "inclusive_wall_s": 0.0007466,
+      "exclusive_wall_s": 0.0002668
+    },
+    "BOPAlgo_PaveFiller::PerformVE": {
+      "calls": 6,
+      "inclusive_wall_s": 0.0051944999999999995,
+      "exclusive_wall_s": 0.0007610999999999996
+    },
+    "BOPAlgo_PaveFiller::PerformVF": {
+      "calls": 6,
+      "inclusive_wall_s": 1.51e-05,
+      "exclusive_wall_s": 1.51e-05
+    },
+    "BOPAlgo_PaveFiller::PerformVV": {
+      "calls": 6,
+      "inclusive_wall_s": 0.0005169,
+      "exclusive_wall_s": 0.0005169
+    },
+    "BOPAlgo_PaveFiller::Prepare": {
+      "calls": 3,
+      "inclusive_wall_s": 3.9e-06,
+      "exclusive_wall_s": 3.9e-06
+    },
+    "BOPAlgo_PaveFiller::ProcessDE": {
+      "calls": 3,
+      "inclusive_wall_s": 1.2999999999999998e-06,
+      "exclusive_wall_s": 1.2999999999999998e-06
+    },
+    "BOPAlgo_PaveFiller::RemoveMicroEdges": {
+      "calls": 3,
+      "inclusive_wall_s": 1e-05,
+      "exclusive_wall_s": 1e-05
+    },
+    "BOPAlgo_PaveFiller::RepeatIntersection": {
+      "calls": 3,
+      "inclusive_wall_s": 0.0007231,
+      "exclusive_wall_s": 7.709999999999996e-05
+    },
+    "BOPAlgo_PaveFiller::UpdateBlocksWithSharedVertices": {
+      "calls": 3,
+      "inclusive_wall_s": 3e-07,
+      "exclusive_wall_s": 3e-07
+    },
+    "BOPAlgo_PaveFiller::UpdateInterfsWithSDVertices": {
+      "calls": 9,
+      "inclusive_wall_s": 3.4e-06,
+      "exclusive_wall_s": 3.4e-06
+    },
+    "BOPAlgo_PaveFiller::UpdatePaveBlocksWithSDVertices": {
+      "calls": 27,
+      "inclusive_wall_s": 1.26e-05,
+      "exclusive_wall_s": 1.26e-05
+    },
+    "BOPAlgo_PaveFiller::UpdateVerticesOfCB": {
+      "calls": 3,
+      "inclusive_wall_s": 1.8e-06,
+      "exclusive_wall_s": 1.8e-06
+    },
+    "EdgeEdgeHelper::BndBuildBox": {
+      "calls": 8084,
+      "inclusive_wall_s": 0.15091550000000056,
+      "exclusive_wall_s": 0.15091550000000056
+    },
+    "EdgeEdgeHelper::DistPC": {
+      "calls": 63585,
+      "inclusive_wall_s": 0.8029692999999953,
+      "exclusive_wall_s": 0.42409910000004436
+    },
+    "EdgeEdgeHelper::FindDistPC": {
+      "calls": 1684,
+      "inclusive_wall_s": 0.4077368999999998,
+      "exclusive_wall_s": 0.015282499999999997
+    },
+    "EdgeEdgeHelper::ResolutionCoeff": {
+      "calls": 48,
+      "inclusive_wall_s": 6.699999999999999e-06,
+      "exclusive_wall_s": 6.699999999999999e-06
+    },
+    "IntTools_EdgeEdge::FindSolutions": {
+      "calls": 2106,
+      "inclusive_wall_s": 4.0258167999999985,
+      "exclusive_wall_s": 0.04826509999999999
+    },
+    "IntTools_EdgeEdge::IsCoincident": {
+      "calls": 10,
+      "inclusive_wall_s": 0.0032308,
+      "exclusive_wall_s": 0.0032308
+    },
+    "IntTools_EdgeEdge::MergeSolutions": {
+      "calls": 21,
+      "inclusive_wall_s": 0.11084360000000001,
+      "exclusive_wall_s": 0.000395999999999985
+    },
+    "IntTools_EdgeEdge::Perform": {
+      "calls": 24,
+      "inclusive_wall_s": 0.6458432000000001,
+      "exclusive_wall_s": 0.0001138999999999881
+    },
+    "IntTools_EdgeEdge::Prepare": {
+      "calls": 24,
+      "inclusive_wall_s": 0.0035403000000000006,
+      "exclusive_wall_s": 0.0035336000000000005
+    },
+    "BOPAlgo_PaveFiller::TreatNewVertices": {
+      "calls": 2,
+      "inclusive_wall_s": 5.3200000000000006e-05,
+      "exclusive_wall_s": 5.3200000000000006e-05
+    }
+  },
+  "environment_before": {
+    "snapshot": "{\"Name\":\"Intel(R) Core(TM) i7-6650U CPU @ 2.20GHz\",\"NumberOfCores\":2,\"NumberOfLogicalProcessors\":4,\"CurrentClockSpeed\":2208,\"MaxClockSpeed\":2208}\n{\"BatteryStatus\":2,\"EstimatedChargeRemaining\":71}\nGUID combinazione risparmio energia: 381b4222-f694-41f0-9685-ff5bb260df2e  (Bilanciato)[{\"Name\":\"MoUsoCoreWorker.exe\",\"ProcessId\":7124},{\"Name\":\"python.exe\",\"ProcessId\":20096},{\"Name\":\"python.exe\",\"ProcessId\":6476}]\n",
+    "errors": "",
+    "temperature": "unavailable",
+    "thermal_throttling": "not measured",
+    "clock_note": "WMI clock snapshot is not a continuous effective-frequency measurement"
+  },
+  "environment_after": {
+    "snapshot": "{\"Name\":\"Intel(R) Core(TM) i7-6650U CPU @ 2.20GHz\",\"NumberOfCores\":2,\"NumberOfLogicalProcessors\":4,\"CurrentClockSpeed\":2208,\"MaxClockSpeed\":2208}\n{\"BatteryStatus\":2,\"EstimatedChargeRemaining\":71}\nGUID combinazione risparmio energia: 381b4222-f694-41f0-9685-ff5bb260df2e  (Bilanciato)[{\"Name\":\"MoUsoCoreWorker.exe\",\"ProcessId\":7124},{\"Name\":\"python.exe\",\"ProcessId\":20096},{\"Name\":\"python.exe\",\"ProcessId\":6476}]\n",
+    "errors": "",
+    "temperature": "unavailable",
+    "thermal_throttling": "not measured",
+    "clock_note": "WMI clock snapshot is not a continuous effective-frequency measurement"
+  },
+  "method": "Separate OCCT 7.9.3 Release build, MSVC v145, native serial, TBB off; production OCP remains untouched. Recursive scopes aggregate wall times in memory and flush once per outer operation. Instrumentation adds overhead; do not compare total directly with production speed.",
+  "phase_cpu_note": "CPU is recorded per native operation in stdout.tsv; recursive phase scopes collect wall only to limit instrumentation overhead."
+}

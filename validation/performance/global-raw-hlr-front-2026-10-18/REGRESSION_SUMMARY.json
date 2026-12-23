@@ -1,0 +1,15 @@
+{
+  "targeted_tests": 10,
+  "failures": 0,
+  "xml": "targeted-tests.xml",
+  "stress_cases": {
+    "cut-102": "NOT_CERTIFIED_EARLY_STRESS_STOP",
+    "cut-105": "NOT_CERTIFIED_EARLY_STRESS_STOP",
+    "cut-103": "NOT_CERTIFIED_EARLY_STRESS_STOP"
+  },
+  "backend_full": "NOT_RUN_THIS_PHASE_EARLY_STRESS_STOP",
+  "canonical_9_of_9": "HISTORICAL_ONLY",
+  "browser_export_sections": "NOT_RUN_OUT_OF_SCOPE",
+  "production_bypass": false,
+  "product_final": false
+}

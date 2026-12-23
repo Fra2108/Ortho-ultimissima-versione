@@ -1,0 +1,17 @@
+{
+  "decision": "REJECT_GLOBAL_RECONCILER",
+  "actual_date": "2026-10-26",
+  "utc": "2026-10-26T21:00:04.046881+00:00",
+  "production_bypass": false,
+  "product_final": false,
+  "source_records_loaded": 286,
+  "support_groups": 129,
+  "stress_cases_failed": 3,
+  "counts": {
+    "Cut.Build": 0,
+    "PaveFiller.Perform": 0,
+    "BooleanBuilder.Perform": 0,
+    "HLR.Update": 0,
+    "EdgeEdge.Perform": 3
+  }
+}

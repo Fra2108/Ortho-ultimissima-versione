@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-02",
+  "runtime_check": true,
+  "browser": "Codex in-app browser",
+  "files": [
+    {
+      "file": "browser-export.svg",
+      "bytes": 13989,
+      "sha256": "5a43c9f68f35f40a9bfe3334b1702277d0679dd184d65d41052621cb2165eaf6",
+      "personalized_title_block": true
+    },
+    {
+      "file": "browser-export.pdf",
+      "bytes": 9979,
+      "sha256": "8c241b9535f063bf32a94d7fc27a2d25c56eddabd5c668d014a5df4093948d56",
+      "personalized_title_block": true
+    }
+  ],
+  "note": "Initial export exposed 25-character student truncation; UI input limit subsequently aligned.",
+  "final_check_date": "2026-10-03",
+  "student_maxlength": 25,
+  "export_panel_overlay_absent": true,
+  "pdf_winansi_download": {
+    "bytes": 9998,
+    "sha256": "f6616494e28ec9773298cc30030cc65261506db65d4355945a34df81935d0cad"
+  }
+}

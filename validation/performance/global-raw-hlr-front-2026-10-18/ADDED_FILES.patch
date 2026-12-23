@@ -1,0 +1,447 @@
+diff --git a/tools/global_raw_hlr_reconciler.py b/tools/global_raw_hlr_reconciler.py
+new file mode 100644
+--- /dev/null
++++ b/tools/global_raw_hlr_reconciler.py
+@@ -0,0 +1,201 @@
++"""Isolated support/event prototype; candidate has no filesystem/oracle input.
++
++No Cut, PaveFiller, normalized replay or intermediate native fragments. Native
++EdgeEdge reports are observations, never assumed equivalent to fuzzy Boolean
++splitting. An unresolved potentially relevant relation fails closed.
++"""
++from dataclasses import dataclass, replace
++from fractions import Fraction
++import time
++
++from orthocore_v5.curves import to_edge
++from OCP.Bnd import Bnd_Box
++from OCP.BRepBndLib import BRepBndLib
++from OCP.BRep import BRep_Tool
++from OCP.IntTools import IntTools_EdgeEdge
++from OCP.BRepAdaptor import BRepAdaptor_Curve
++from OCP.TopExp import TopExp
++
++
++@dataclass(frozen=True)
++class RawSegment:
++    curve: object
++    source: dict
++
++
++def line_parameter_map(target, source):
++    """Exact rational proof of source(s) == target(offset + scale*s)."""
++    if target.carrier!='line' or source.carrier!='line':return None
++    ax,ay,dx,dy=map(Fraction,target.geometry);bx,by,ex,ey=map(Fraction,source.geometry)
++    if dx*ey-dy*ex or (bx-ax)*dy-(by-ay)*dx:return None
++    if dx:scale=ex/dx;offset=(bx-ax)/dx
++    elif dy:scale=ey/dy;offset=(by-ay)/dy
++    else:return None
++    return offset,scale
++
++
++def definition(c):
++    if c.carrier in ('line','circle'):return c.carrier,tuple(c.geometry)
++    ad=c.evaluator;kind=ad.GetType().name
++    if kind=='GeomAbs_BSplineCurve':
++        s=ad.BSpline()
++        return (kind,s.Degree(),s.IsPeriodic(),
++            tuple((s.Knot(i),s.Multiplicity(i)) for i in range(1,s.NbKnots()+1)),
++            tuple((s.Pole(i).X(),s.Pole(i).Y(),s.Pole(i).Z(),s.Weight(i)) for i in range(1,s.NbPoles()+1)))
++    if kind=='GeomAbs_Ellipse':
++        e=ad.Ellipse();p=e.Position();xyz=lambda v:(v.X(),v.Y(),v.Z())
++        return kind,xyz(p.Location()),xyz(p.XDirection()),xyz(p.YDirection()),e.MajorRadius(),e.MinorRadius()
++    return None
++
++
++def conservative_bounds(c,fuzzy):
++    edge=to_edge(c);box=Bnd_Box();BRepBndLib.AddOptimal_s(edge,box)
++    if box.IsVoid() or box.IsWhole():return None
++    x,y,z,X,Y,Z=box.Get();margin=fuzzy+BRep_Tool.Tolerance_s(edge)
++    return x-margin,y-margin,X+margin,Y+margin
++
++
++def disjoint(a,b):
++    return a is not None and b is not None and (a[2]<b[0] or b[2]<a[0] or a[3]<b[1] or b[3]<a[1])
++
++
++def ordered(segments):
++    priorities={'SHARP':0,'OUTLINE':1,'SMOOTH_G1':2,'SEWN_CN':3,'ISO':4}
++    return sorted(segments,key=lambda s:(s.curve.visibility!='VISIBLE',priorities.get(s.curve.kind,5),
++        s.curve.carrier,s.curve.geometry,s.curve.start,s.curve.end,s.curve.sources))
++
++
++def probe_native(a,b,fuzzy):
++    start=time.perf_counter();kernel=IntTools_EdgeEdge()
++    ea,eb=to_edge(a),to_edge(b)
++    kernel.SetEdge1(ea);kernel.SetEdge2(eb);kernel.SetFuzzyValue(fuzzy)
++    kernel.Perform();parts=[]
++    if kernel.IsDone():
++        sequence=kernel.CommonParts()
++        for i in range(1,sequence.Length()+1):
++            part=sequence.Value(i);r1=part.Range1();r2=part.Ranges2()
++            parts.append(dict(type=str(part.Type()),left_range=list(r1) if isinstance(r1,tuple) else [r1.First(),r1.Last()],
++                right_ranges=[[r2.Value(j).First(),r2.Value(j).Last()] for j in range(1,r2.Length()+1)]))
++    def transport(c,edge):
++        ad=BRepAdaptor_Curve(edge);lo,hi=ad.FirstParameter(),ad.LastParameter()
++        if hi==lo:return dict(native_domain=[lo,hi],original_domain=[c.start,c.end],state='UNRESOLVED_DEGENERATE')
++        scale=(Fraction(c.end)-Fraction(c.start))/(Fraction(hi)-Fraction(lo))
++        offset=Fraction(c.start)-scale*Fraction(lo)
++        vertices=[v for v in (TopExp.FirstVertex_s(edge),TopExp.LastVertex_s(edge)) if not v.IsNull()]
++        return dict(native_domain=[lo,hi],original_domain=[c.start,c.end],
++            curve_parameter_offset=str(offset),curve_parameter_scale=str(scale),
++            geometric_certificate='Endpoint-affine transport only; native line rebuilding roundoff and fuzzy split/tolerance semantics remain NOT_CERTIFIED',
++            edge_tolerance=BRep_Tool.Tolerance_s(edge),vertex_tolerances=[BRep_Tool.Tolerance_s(v) for v in vertices])
++    ta,tb=transport(a,ea),transport(b,eb)
++    def mapped(interval,t):
++        if 'curve_parameter_scale' not in t:return None
++        return [float(Fraction(t['curve_parameter_offset'])+Fraction(t['curve_parameter_scale'])*Fraction(u)) for u in interval]
++    for part in parts:
++        part['left_curve_domain_band']=mapped(part['left_range'],ta)
++        part['right_curve_domain_bands']=[mapped(r,tb) for r in part['right_ranges']]
++    return dict(is_done=kernel.IsDone(),common_parts=parts,wall_s=time.perf_counter()-start,
++        left_parameter_transport=ta,right_parameter_transport=tb,
++        method='IntTools_EdgeEdge at unchanged normalization fuzzy',
++        certificate='NOT_CERTIFIED_FOR_BOOLEAN_SPLIT_SEMANTICS')
++
++
++def interaction(a,b,fuzzy):
++    left,right=a.curve,b.curve
++    event=dict(left_sources=list(left.sources),right_sources=list(right.sources),
++        left_domain=[left.start,left.end],right_domain=[right.start,right.end],
++        left_category=left.kind,right_category=right.kind,left_visibility=left.visibility,right_visibility=right.visibility,
++        left_carrier=left.carrier,right_carrier=right.carrier,fuzzy=fuzzy,
++        hlr_endpoint_tolerances=[a.source.get('tolerance_metadata',{}).get('endpoint_tolerances'),
++                                 b.source.get('tolerance_metadata',{}).get('endpoint_tolerances')])
++    d1,d2=definition(left),definition(right)
++    if d1 is not None and d1==d2:
++        return {**event,'state':'SAME_PARAMETERIZED_CARRIER','parameter_map':{'offset':'0','scale':'1'},
++            'certification':'FULL_FUNCTION_AND_PARAMETER_IDENTITY; does not certify native fuzzy suppression'}
++    mapping=line_parameter_map(left,right)
++    if mapping is not None:
++        return {**event,'state':'SAME_GEOMETRIC_SUPPORT_WITH_CERTIFIED_MAP',
++            'parameter_map':{'offset':str(mapping[0]),'scale':str(mapping[1])},
++            'certification':'Exact rational polynomial coefficient identity'}
++    if left.carrier=='line' and right.carrier=='line':
++        # Analytic-only normalizer ignores crossings of distinct line supports.
++        # Near-parallel fuzzy-equivalent lines still require a certificate.
++        ax,ay,dx,dy=left.geometry;bx,by,ex,ey=right.geometry
++        Ax,Ay,Dx,Dy,Bx,By,Ex,Ey=map(Fraction,(ax,ay,dx,dy,bx,by,ex,ey))
++        det=Dx*Ey-Dy*Ex
++        if det:
++            u=((Bx-Ax)*Ey-(By-Ay)*Ex)/det
++            v=((Bx-Ax)*Dy-(By-Ay)*Dx)/det
++            if Fraction(left.start)<=u<=Fraction(left.end) and Fraction(right.start)<=v<=Fraction(right.end):
++                if min(float(u)-left.start,left.end-float(u),float(v)-right.start,right.end-float(v))<=fuzzy:
++                    return {**event,'state':'UNRESOLVED_FUZZY_RELATION','reason':'Crossing in endpoint fuzzy neighborhood; no relaxed tolerance'}
++                return {**event,'state':'PROVEN_CROSSING','parameters':[str(u),str(v)],
++                    'certification':'Exact rational line equations; no split emitted for analytic-only baseline point crossing'}
++        near=abs(dx*ey-dy*ex)<=1e-10 and abs((bx-ax)*dy-(by-ay)*dx)<=fuzzy and dx*ex+dy*ey>0
++        if not near:
++            return {**event,'state':'ANALYTIC_DISTINCT_SUPPORTS','certification':'Baseline analytic precedence does not remove point crossings'}
++        return {**event,'state':'UNRESOLVED_FUZZY_RELATION','reason':'Near-equality under native rule is not exact affine support identity'}
++    native=probe_native(left,right,fuzzy)
++    return {**event,'state':'UNRESOLVED_FUZZY_RELATION','native_probe':native,
++        'reason':'Native common parts do not provide a certified continuous parameter map, tolerance propagation and global split/precedence equivalence to the current Boolean chain. No-parts is not accepted as a disjoint certificate.'}
++
++
++def subtract_exact(spans,covers):
++    for lo,hi in sorted(covers):
++        new=[]
++        for a,b in spans:
++            if hi<=a or lo>=b:new.append((a,b));continue
++            if lo>a:new.append((a,min(lo,b)))
++            if hi<b:new.append((max(hi,a),b))
++        spans=new
++    return spans
++
++
++def build_supports(segments):
++    sequence=ordered(segments);groups=[]
++    for segment in sequence:
++        c=segment.curve;signature=definition(c)
++        group=next((g for g in groups if signature is not None and g['definition']==signature),None)
++        if group is None:
++            group={'group_id':len(groups),'definition':signature,'members':[]};groups.append(group)
++        group['members'].append(dict(sources=list(c.sources),domain=[c.start,c.end],
++            ownership=segment.source.get('ownership_state','UNKNOWN'),
++            source_step_edge=segment.source.get('source_topological_edge_id'),
++            source_face=segment.source.get('source_face_id')))
++    return sequence,groups
++
++
++def reconcile(segments,fuzzy=1e-6):
++    begin=time.perf_counter();sequence,groups=build_supports(segments)
++    grouping=time.perf_counter()-begin;start=time.perf_counter()
++    boxes=[conservative_bounds(s.curve,fuzzy) for s in sequence];events=[];disjoint_count=0;native_calls=0
++    for i,a in enumerate(sequence):
++        for j,b in enumerate(sequence[i+1:],i+1):
++            if disjoint(boxes[i],boxes[j]):disjoint_count+=1;continue
++            event=interaction(a,b,fuzzy);events.append(event)
++            native_calls+=int('native_probe' in event)
++            if event['state']=='UNRESOLVED_FUZZY_RELATION':
++                return dict(status='GLOBAL_UNSUPPORTED_WITH_EVIDENCE',fragments=None,events=events,support_groups=groups,
++                    first_failure=event,input_records=len(sequence),disjoint_pairs=disjoint_count,
++                    native_event_calls=native_calls,phases={'support_grouping_s':grouping,'bounds_and_events_s':time.perf_counter()-start},
++                    wall_s=time.perf_counter()-begin)
++    if any(s.curve.carrier!='line' for s in sequence):
++        return dict(status='GLOBAL_UNSUPPORTED_WITH_EVIDENCE',fragments=None,events=events,support_groups=groups,
++            first_failure={'state':'UNRESOLVED_FUZZY_RELATION','reason':'Atomic curve partition/native endpoint tolerance semantics not certified for non-line carriers'},
++            input_records=len(sequence),disjoint_pairs=disjoint_count,native_event_calls=native_calls,
++            phases={'support_grouping_s':grouping,'bounds_and_events_s':time.perf_counter()-start},wall_s=time.perf_counter()-begin)
++    # Minimal analytic vertical slice: global support intervals with precedence.
++    # All future generalizations are forbidden after an unresolved event.
++    start_partition=time.perf_counter();result=[]
++    for i,segment in enumerate(sequence):
++        c=segment.curve;covers=[]
++        for previous in sequence[:i]:
++            mapping=line_parameter_map(c,previous.curve)
++            if mapping is not None:
++                offset,scale=mapping
++                covers.append(sorted((float(offset+scale*Fraction(previous.curve.start)),float(offset+scale*Fraction(previous.curve.end)))))
++        for lo,hi in subtract_exact([(c.start,c.end)],covers):result.append(replace(c,start=lo,end=hi))
++    return dict(status='ANALYTIC_SLICE_ONLY',fragments=tuple(result),events=events,support_groups=groups,
++        first_failure=None,input_records=len(sequence),disjoint_pairs=disjoint_count,native_event_calls=native_calls,
++        phases={'support_grouping_s':grouping,'bounds_and_events_s':start_partition-start,'partition_s':time.perf_counter()-start_partition},
++        wall_s=time.perf_counter()-begin,
++        limitation='Analytic slice uses exact interval algebra; general application-contract equivalence at fuzzy/short endpoints is not certified.')
+diff --git a/tools/run_global_raw_hlr_front.py b/tools/run_global_raw_hlr_front.py
+new file mode 100644
+--- /dev/null
++++ b/tools/run_global_raw_hlr_front.py
+@@ -0,0 +1,152 @@
++"""External input loader/stress validator. Oracle is never passed to candidate."""
++from contextlib import contextmanager
++import argparse
++from datetime import datetime,timezone
++import hashlib
++import io
++import json
++from pathlib import Path
++import sys
++import time
++
++ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
++from global_raw_hlr_reconciler import RawSegment,build_supports,reconcile,conservative_bounds,disjoint,ordered,definition
++from orthocore_v5.curves import Curve2D
++from OCP.BinTools import BinTools
++from OCP.TopoDS import TopoDS_Shape,TopoDS
++from OCP.TopExp import TopExp_Explorer
++from OCP.TopAbs import TopAbs_EDGE
++from OCP.BRepAdaptor import BRepAdaptor_Curve
++from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
++from OCP.BOPAlgo import BOPAlgo_PaveFiller,BOPAlgo_Builder
++from OCP.HLRBRep import HLRBRep_Algo
++from OCP.IntTools import IntTools_EdgeEdge
++from autopsy_expensive_cuts import peak_memory
++
++DEST=ROOT/'validation/performance/global-raw-hlr-front-2026-10-18'
++PREVIOUS=ROOT/'validation/performance/raw-hlr-adapter-decisive-2026-10-16'
++
++
++def write(name,data):
++    path=DEST/name
++    if path.exists():raise ValueError('Refuse overwrite '+name)
++    path.write_text(json.dumps(data,indent=2),encoding='utf-8')
++
++
++def load_inputs():
++    manifest=json.loads((DEST/'INPUT_ORACLE_MANIFEST.json').read_text(encoding='utf-8'))
++    for name,digest in manifest['input_sha256'].items():
++        assert hashlib.sha256((DEST/name).read_bytes()).hexdigest()==digest
++    rows=json.loads((DEST/'input-emitted.json').read_text())
++    mapping=json.loads((DEST/'input-source-mapping.json').read_text())
++    entities={s['source_entity_id']:s for s in mapping['entities']}
++    shape=TopoDS_Shape();BinTools.Read_s(shape,io.BytesIO((DEST/'input-emitted.brep').read_bytes()))
++    ex=TopExp_Explorer(shape,TopAbs_EDGE);segments=[]
++    for row in rows:
++        assert ex.More();edge=TopoDS.Edge_s(ex.Current());ex.Next()
++        c=Curve2D(row['carrier'],tuple(row['geometry']),row['start'],row['end'],row['kind'],row['visibility'],tuple(row['sources']),BRepAdaptor_Curve(edge) if row['carrier']=='other' else None)
++        metadata=entities[c.sources[0]]
++        # Only native source metadata; the allowed mapping has no oracle field.
++        assert 'normalized' not in metadata and metadata['source_entity_id']==c.sources[0]
++        segments.append(RawSegment(c,metadata))
++    assert not ex.More()
++    return tuple(segments),manifest
++
++
++@contextmanager
++def observe_kernel():
++    counts={'Cut.Build':0,'PaveFiller.Perform':0,'BooleanBuilder.Perform':0,'HLR.Update':0,'EdgeEdge.Perform':0}
++    patches=[]
++    for cls,method,key,allowed in [(BRepAlgoAPI_Cut,'Build','Cut.Build',False),
++        (BOPAlgo_PaveFiller,'Perform','PaveFiller.Perform',False),
++        (BOPAlgo_Builder,'Perform','BooleanBuilder.Perform',False),
++        (HLRBRep_Algo,'Update','HLR.Update',False),
++        (IntTools_EdgeEdge,'Perform','EdgeEdge.Perform',True)]:
++        original=getattr(cls,method)
++        def wrapped(*args,_key=key,_allowed=allowed,_original=original,**kw):
++            counts[_key]+=1
++            if not _allowed:raise AssertionError('Forbidden candidate native call '+_key)
++            return _original(*args,**kw)
++        setattr(cls,method,wrapped);patches.append((cls,method,original))
++    try:yield counts
++    finally:
++        for cls,method,original in reversed(patches):setattr(cls,method,original)
++
++
++def main():
++    global DEST
++    parser=argparse.ArgumentParser();parser.add_argument('--evidence-subdir');args=parser.parse_args()
++    base=DEST
++    if args.evidence_subdir:
++        if Path(args.evidence_subdir).name!=args.evidence_subdir:raise ValueError('Invalid subdir')
++        # Inputs remain frozen in the base directory. Only new reports move.
++    segments,manifest=load_inputs()
++    if args.evidence_subdir:
++        DEST=base/args.evidence_subdir;DEST.mkdir(exist_ok=False)
++    cpu=time.process_time();start=time.perf_counter()
++    with observe_kernel() as counts:
++        sequence,groups=build_supports(segments)
++        grouping_wall=time.perf_counter()-start
++        # External stress IDs are read only by this validator. NO fragment,
++        # final range, Cut tool list or solved event enters the candidate.
++        trace=json.loads((PREVIOUS/'CUT_EXECUTION_TRACE.json').read_text(encoding='utf-8'))
++        nodes={n['fragment_id']:n for n in trace['fragments']}
++        cases=[]
++        for case_id in ('cut-102','cut-105','cut-103'):
++            op=next(o for o in trace['operations'] if o['cut_id']==case_id)
++            source=nodes[op['argument']]['record']['sources'][0]
++            target=next(s for s in segments if source in s.curve.sources)
++            box=conservative_bounds(target.curve,1e-6)
++            # Selection is raw-only, geometry-based, not native Cut tool IDs.
++            related=[s for s in ordered(segments) if s is not target and
++                     not disjoint(box,conservative_bounds(s.curve,1e-6)) and
++                     definition(target.curve)!=definition(s.curve)]
++            assert related
++            chosen=related[0]
++            result=reconcile((target,chosen))
++            result.pop('fragments')
++            cases.append(dict(case=case_id,external_target_source=source,
++                source_selection='Only target identity used externally; counterpart chosen from all raw HLR records by conservative bounds and stable native semantic ordering',
++                counterpart_source=list(chosen.curve.sources),**result,
++                geometric_semantic_parity='NOT_CERTIFIED_EARLY_STRESS_STOP',
++                application_parity='NOT_RUN_NO_CANDIDATE_OUTPUT'))
++        candidate_cpu=time.process_time()-cpu
++        candidate_wall=time.perf_counter()-start
++        memory=peak_memory()
++    assert all(c['status']=='GLOBAL_UNSUPPORTED_WITH_EVIDENCE' for c in cases)
++    first=cases[0]['first_failure']
++    write('SUPPORT_GROUPS.json',dict(input_records=len(segments),groups=groups,grouping_wall_s=grouping_wall,
++        ownership_counts=dict(__import__('collections').Counter(s.source['ownership_state'] for s in segments))))
++    write('GLOBAL_EVENTS.json',dict(stress_cases=cases,counts=counts,
++        frontier='Only first potentially relevant raw pair per stress case; remaining pairs and complete FRONT not evaluated after essential unresolved events.',
++        oracle_firewall='Candidate has no filesystem/oracle/trace argument. Native trace is read by external validator solely to select the three source identities. No oracle tool/fragment/domain passed.'))
++    write('FIRST_FAILURE.json',dict(case=cases[0]['case'],event=first,
++        input_records=[dict(sources=list(s.curve.sources),carrier=s.curve.carrier,domain=[s.curve.start,s.curve.end],category=s.curve.kind,visibility=s.curve.visibility,source_metadata=s.source)
++                       for s in segments if set(s.curve.sources)&set(first['left_sources']+first['right_sources'])],
++        what_native_knows=first.get('native_probe'),
++        what_candidate_cannot_certify='Native common-part parameters alone do not establish continuous correspondence/tolerance propagation or compatibility with Boolean-created vertices and global precedence. No full final partition emitted.',
++        downstream_risk='Accepting these parameters as certified split/removal intervals could change geometry coverage, visible/hidden precedence, short fragments or provenance. Actual final mismatch not asserted because no output accepted.',
++        why_stop='Further proof would require a new cross-carrier fuzzy relation/parameter solver or reuse native Boolean answers, outside one minimal implementation. No claim that every event primitive is universally insufficient.',
++        reproducer='tools/run_global_raw_hlr_front.py with frozen input-emitted.json/.brep and input-source-mapping.json; candidate pair sources in this file.',
++        correction_budget_used=1 if args.evidence_subdir else 0))
++    write('FRONT_GLOBAL_PARITY.json',dict(geometric_semantic_equivalence='NOT_CERTIFIED_EARLY_STRESS_FAILURE',
++        application_contract_equivalence='NOT_RUN',full_front_result='NOT_RUN_GATE_5_2_FAILED',
++        wire_digest='NOT_RUN_NO_FINAL_CANDIDATE_RESPONSE',oracle_ranges_read_by_candidate=False,
++        ownership_unknown_preserved=True,production_enabled=False))
++    write('FRONT_GLOBAL_BENCHMARKS.json',dict(kind='FROZEN_INPUT_STRESS_SLICE_ONLY',
++        candidate_wall_including_external_selection_s=candidate_wall,candidate_cpu_including_external_selection_s=candidate_cpu,
++        candidate_grouping_s=grouping_wall,process_peak_bytes=memory,
++        stress_phase_wall_s=[c['phases'] for c in cases],native_event_calls=counts,
++        native_hlr_solves=counts['HLR.Update'],input_mode='Existing exact HLR fixture; zero new solves, not a live full-path benchmark',
++        controlled_AB='NOT_RUN_CORRECTNESS_GATE_FAILED',preflight='NOT_RUN_AB_NOT_AUTHORIZED_BY_CORRECTNESS_GATE',
++        paired_speedup=None,full_front_wall=None,actual_speedup_claim='NONE',
++        production_Cuts_eliminated=0,boolean_zero_scope='Observed stress slice and support grouping only; no equivalent FRONT computed',
++        memory_scope='Process high-water including frozen input loading, read before report serialization'))
++    write('RUN_STATUS.json',dict(decision='REJECT_GLOBAL_RECONCILER',actual_date='2026-10-26',
++        utc=datetime.now(timezone.utc).isoformat(),production_bypass=False,product_final=False,
++        source_records_loaded=len(segments),support_groups=len(groups),stress_cases_failed=len(cases),counts=counts))
++    print(json.dumps(dict(decision='REJECT_GLOBAL_RECONCILER',input_records=len(segments),groups=len(groups),counts=counts,
++        failures=[dict(case=c['case'],event=c['first_failure']) for c in cases])))
++
++
++if __name__=='__main__':main()
+diff --git a/tests_v5/test_global_raw_hlr_reconciler.py b/tests_v5/test_global_raw_hlr_reconciler.py
+new file mode 100644
+--- /dev/null
++++ b/tests_v5/test_global_raw_hlr_reconciler.py
+@@ -0,0 +1,79 @@
++import ast
++import builtins
++from fractions import Fraction
++from pathlib import Path
++import sys
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
++from global_raw_hlr_reconciler import RawSegment,line_parameter_map,interaction,reconcile,build_supports
++from orthocore_v5.curves import Curve2D,to_edge
++from run_global_raw_hlr_front import observe_kernel
++
++
++def line(a,b,source='a',visibility='VISIBLE',kind='SHARP',geometry=(0.,0.,1.,0.)):
++    return RawSegment(Curve2D('line',geometry,a,b,kind,visibility,(source,)),
++        {'ownership_state':'UNKNOWN','source_topological_edge_id':None,'source_face_id':None})
++
++
++def test_same_carrier_reversed_parameter_orientation_proved_algebraically():
++    a=line(0,5);b=line(0,5,geometry=(5.,0.,-1.,0.))
++    assert line_parameter_map(a.curve,b.curve)==(Fraction(5),Fraction(-1))
++
++
++def test_different_analytic_origin_and_parameter_scale():
++    a=line(0,10);b=line(0,4,geometry=(2.,0.,2.,0.))
++    assert line_parameter_map(a.curve,b.curve)==(Fraction(2),Fraction(2))
++
++
++def test_true_crossing_has_exact_parameters():
++    a=line(0,2,geometry=(-1.,0.,1.,0.));b=line(0,2,geometry=(0.,-1.,0.,1.))
++    event=interaction(a,b,1e-6)
++    assert event['state']=='PROVEN_CROSSING' and event['parameters']==['1','1']
++
++
++def test_fuzzy_near_parallel_not_merged_as_identical_support():
++    a=line(0,2);b=line(0,2,geometry=(0.,5e-7,1.,0.))
++    assert interaction(a,b,1e-6)['state']=='UNRESOLVED_FUZZY_RELATION'
++
++
++def test_endpoint_and_degenerate_crossings_remain_unresolved():
++    a=line(0,0);b=line(0,1,geometry=(0.,0.,0.,1.))
++    assert interaction(a,b,1e-6)['state']=='UNRESOLVED_FUZZY_RELATION'
++
++
++def test_visibility_and_technical_precedence_in_analytic_slice():
++    h=line(0,4,'h','HIDDEN','SHARP');v=line(1,3,'v','VISIBLE','OUTLINE')
++    result=reconcile([h,v])
++    assert [(c.start,c.end,c.kind,c.visibility,c.sources) for c in result['fragments']]==[
++        (1,3,'OUTLINE','VISIBLE',('v',)),(0,1,'SHARP','HIDDEN',('h',)),(3,4,'SHARP','HIDDEN',('h',))]
++
++
++def test_unknown_step_and_face_ownership_preserved():
++    _,groups=build_supports([line(0,1)])
++    member=groups[0]['members'][0]
++    assert member['ownership']=='UNKNOWN' and member['source_step_edge'] is None and member['source_face'] is None
++
++
++def test_stable_event_order_under_input_permutation():
++    a=line(0,4,'a');b=line(1,3,'b','HIDDEN')
++    x=reconcile([a,b]);y=reconcile([b,a])
++    assert x['events']==y['events'] and x['fragments']==y['fragments']
++
++
++def test_candidate_uses_no_oracle_io_or_forbidden_boolean_names():
++    path=Path(__file__).resolve().parents[1]/'tools/global_raw_hlr_reconciler.py'
++    tree=ast.parse(path.read_text(encoding='utf-8'))
++    forbidden={'open','read_text','read_bytes','normalize_overlaps','BRepAlgoAPI_Cut','BOPAlgo_PaveFiller'}
++    assert not {n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}&forbidden
++    assert not {n.attr for n in ast.walk(tree) if isinstance(n,ast.Attribute)}&forbidden
++    assert not any(isinstance(n,ast.Constant) and isinstance(n.value,str) and any(s in n.value for s in ('cut-102','cut-105','cut-103','SHARP:HIDDEN:138')) for n in ast.walk(tree))
++
++
++def test_no_filesystem_access_or_cut_or_new_hlr_during_candidate(monkeypatch):
++    a=line(0,3);b=line(1,2,'b','HIDDEN')
++    to_edge(a.curve);to_edge(b.curve)
++    def denied(*args,**kw):raise AssertionError('Candidate attempted IO')
++    monkeypatch.setattr(builtins,'open',denied)
++    with observe_kernel() as counts:
++        result=reconcile([a,b])
++    assert result['status']=='ANALYTIC_SLICE_ONLY'
++    assert counts['Cut.Build']==counts['PaveFiller.Perform']==counts['BooleanBuilder.Perform']==counts['HLR.Update']==0

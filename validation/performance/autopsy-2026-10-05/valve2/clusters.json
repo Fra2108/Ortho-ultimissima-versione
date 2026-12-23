@@ -1,0 +1,988 @@
+{
+  "model": "componente valvola 2",
+  "native_total_s": 22.008262202027254,
+  "partitions": {
+    "all": {
+      "count": 672,
+      "wall_s": 22.008262202027254,
+      "percent_all_cut_cost": 100.0,
+      "families": [
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / PARTIAL",
+          "count": 45,
+          "wall_s": 11.834386500180699,
+          "median_wall_s": 0.2796370000578463,
+          "percent_all_cut_cost": 53.772471408899314,
+          "candidate_count_min_median_max": [
+            1,
+            6,
+            22
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 15,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 10,
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 20
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 44,
+          "fuzzy_sensitive": 44,
+          "tangent_hints": 44,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 79,
+          "wall_s": 4.979530600016005,
+          "median_wall_s": 0.002506399992853403,
+          "percent_all_cut_cost": 22.62573280119011,
+          "candidate_count_min_median_max": [
+            1,
+            4,
+            9
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 11,
+            "GeomAbs_BSplineCurve": 20,
+            "GeomAbs_BSplineCurve+GeomAbs_Circle+GeomAbs_Line": 15,
+            "GeomAbs_Circle+GeomAbs_Line": 31,
+            "GeomAbs_Circle+GeomAbs_Ellipse+GeomAbs_Line": 1,
+            "GeomAbs_BSplineCurve+GeomAbs_Circle+GeomAbs_Ellipse+GeomAbs_Line": 1
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 30,
+          "fuzzy_sensitive": 28,
+          "tangent_hints": 27,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SINGLE_NO_LOSS",
+          "count": 95,
+          "wall_s": 3.212307700421661,
+          "median_wall_s": 0.033907099976204336,
+          "percent_all_cut_cost": 14.595917073933101,
+          "candidate_count_min_median_max": [
+            1,
+            2,
+            9
+          ],
+          "tool_composition": {
+            "GeomAbs_Line": 22,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 35,
+            "GeomAbs_BSplineCurve": 29,
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 9
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 29,
+          "fuzzy_sensitive": 6,
+          "tangent_hints": 27,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=4 nonrationalfew-knots(<9) nonperiodic / FULL",
+          "count": 8,
+          "wall_s": 0.366646800073795,
+          "median_wall_s": 0.04528164997464046,
+          "percent_all_cut_cost": 1.6659507084572174,
+          "candidate_count_min_median_max": [
+            9,
+            10.0,
+            10
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 8
+          },
+          "current_poles": [
+            8
+          ],
+          "current_knots": [
+            3
+          ],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 1,
+          "overlap_events": 1,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=4 nonrationalfew-knots(<9) nonperiodic / SINGLE_NO_LOSS",
+          "count": 8,
+          "wall_s": 0.35535659978631884,
+          "median_wall_s": 0.04411694995360449,
+          "percent_all_cut_cost": 1.6146508821291023,
+          "candidate_count_min_median_max": [
+            4,
+            4.0,
+            5
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 8
+          },
+          "current_poles": [
+            8
+          ],
+          "current_knots": [
+            3
+          ],
+          "fuzzy_probed": 2,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 2,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrationalfew-knots(<9) nonperiodic / FULL",
+          "count": 59,
+          "wall_s": 0.3178310004295781,
+          "median_wall_s": 0.0018495999975129962,
+          "percent_all_cut_cost": 1.4441440106084418,
+          "candidate_count_min_median_max": [
+            1,
+            4,
+            19
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 7,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 16,
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 16,
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 8,
+            "GeomAbs_Circle+GeomAbs_Line": 11,
+            "GeomAbs_Circle+GeomAbs_Ellipse+GeomAbs_Line": 1
+          },
+          "current_poles": [
+            4,
+            10
+          ],
+          "current_knots": [
+            2,
+            4
+          ],
+          "fuzzy_probed": 3,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 3,
+          "overlap_events": 3,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "Ellipse periodic / FULL",
+          "count": 24,
+          "wall_s": 0.1625725997146219,
+          "median_wall_s": 0.004996249917894602,
+          "percent_all_cut_cost": 0.7386889442804203,
+          "candidate_count_min_median_max": [
+            5,
+            11.0,
+            19
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 23,
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 1
+          },
+          "current_poles": [],
+          "current_knots": [],
+          "fuzzy_probed": 0,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 0,
+          "overlap_events": 0,
+          "possible_fast_path": "Not the first targeted family"
+        },
+        {
+          "family": "Line nonperiodic / SINGLE_NO_LOSS",
+          "count": 130,
+          "wall_s": 0.15243039978668094,
+          "median_wall_s": 0.0009336000075563788,
+          "percent_all_cut_cost": 0.6926053424274455,
+          "candidate_count_min_median_max": [
+            1,
+            2.0,
+            6
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 40,
+            "GeomAbs_BSplineCurve": 90
+          },
+          "current_poles": [],
+          "current_knots": [],
+          "fuzzy_probed": 7,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 6,
+          "overlap_events": 0,
+          "possible_fast_path": "Not the first targeted family"
+        },
+        {
+          "family": "Ellipse periodic / SINGLE_NO_LOSS",
+          "count": 40,
+          "wall_s": 0.146480500116013,
+          "median_wall_s": 0.0017994499648921192,
+          "percent_all_cut_cost": 0.6655704969859919,
+          "candidate_count_min_median_max": [
+            4,
+            4.0,
+            6
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 23,
+            "GeomAbs_BSplineCurve": 1,
+            "GeomAbs_BSplineCurve+GeomAbs_Circle": 16
+          },
+          "current_poles": [],
+          "current_knots": [],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 1,
+          "overlap_events": 0,
+          "possible_fast_path": "Not the first targeted family"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / FULL",
+          "count": 46,
+          "wall_s": 0.13711910007987171,
+          "median_wall_s": 0.002206500037573278,
+          "percent_all_cut_cost": 0.6230346531733033,
+          "candidate_count_min_median_max": [
+            1,
+            1.0,
+            10
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 40,
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 4,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 2
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 3,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 3,
+          "overlap_events": 2,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "Line nonperiodic / SPLIT_NO_LOSS",
+          "count": 34,
+          "wall_s": 0.10229840024840087,
+          "median_wall_s": 0.0030288000125437975,
+          "percent_all_cut_cost": 0.4648181637847709,
+          "candidate_count_min_median_max": [
+            3,
+            4.0,
+            14
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 30,
+            "GeomAbs_BSplineCurve": 4
+          },
+          "current_poles": [],
+          "current_knots": [],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 1,
+          "overlap_events": 0,
+          "possible_fast_path": "Not the first targeted family"
+        },
+        {
+          "family": "BSplineCurve degree=4 nonrationalfew-knots(<9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 16,
+          "wall_s": 0.08368489996064454,
+          "median_wall_s": 0.005984799994621426,
+          "percent_all_cut_cost": 0.3802431068498268,
+          "candidate_count_min_median_max": [
+            3,
+            7.5,
+            13
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Circle+GeomAbs_Ellipse+GeomAbs_Line": 12,
+            "GeomAbs_Line": 4
+          },
+          "current_poles": [
+            17,
+            23
+          ],
+          "current_knots": [
+            6,
+            8
+          ],
+          "fuzzy_probed": 0,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 0,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "Ellipse periodic / SPLIT_NO_LOSS",
+          "count": 16,
+          "wall_s": 0.05055560020264238,
+          "median_wall_s": 0.0032323500490747392,
+          "percent_all_cut_cost": 0.22971191336490682,
+          "candidate_count_min_median_max": [
+            4,
+            6.5,
+            8
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Circle+GeomAbs_Line": 9,
+            "GeomAbs_BSplineCurve+GeomAbs_Circle": 6,
+            "GeomAbs_Circle+GeomAbs_Line": 1
+          },
+          "current_poles": [],
+          "current_knots": [],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 1,
+          "tangent_hints": 1,
+          "overlap_events": 0,
+          "possible_fast_path": "Not the first targeted family"
+        },
+        {
+          "family": "BSplineCurve degree=4 nonrational many-knots(>=9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 4,
+          "wall_s": 0.0438022002344951,
+          "median_wall_s": 0.011001250066328794,
+          "percent_all_cut_cost": 0.19902616495754188,
+          "candidate_count_min_median_max": [
+            10,
+            11.5,
+            12
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Circle+GeomAbs_Ellipse+GeomAbs_Line": 4
+          },
+          "current_poles": [
+            27
+          ],
+          "current_knots": [
+            9
+          ],
+          "fuzzy_probed": 0,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 0,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrationalfew-knots(<9) nonperiodic / SINGLE_NO_LOSS",
+          "count": 32,
+          "wall_s": 0.02232150046620518,
+          "median_wall_s": 0.000624899985268712,
+          "percent_all_cut_cost": 0.10142327577390037,
+          "candidate_count_min_median_max": [
+            1,
+            1.0,
+            3
+          ],
+          "tool_composition": {
+            "GeomAbs_Line": 24,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 8
+          },
+          "current_poles": [
+            4,
+            10
+          ],
+          "current_knots": [
+            2,
+            4
+          ],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 1,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "Line nonperiodic / FULL",
+          "count": 16,
+          "wall_s": 0.020270400098524988,
+          "median_wall_s": 0.0012550500687211752,
+          "percent_all_cut_cost": 0.09210359233478149,
+          "candidate_count_min_median_max": [
+            1,
+            2.0,
+            3
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 8,
+            "GeomAbs_BSplineCurve": 8
+          },
+          "current_poles": [],
+          "current_knots": [],
+          "fuzzy_probed": 0,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 0,
+          "overlap_events": 0,
+          "possible_fast_path": "Not the first targeted family"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrationalfew-knots(<9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 16,
+          "wall_s": 0.010872100130654871,
+          "median_wall_s": 0.0006444500759243965,
+          "percent_all_cut_cost": 0.049400084526680196,
+          "candidate_count_min_median_max": [
+            2,
+            2.0,
+            2
+          ],
+          "tool_composition": {
+            "GeomAbs_Circle+GeomAbs_Line": 16
+          },
+          "current_poles": [
+            10
+          ],
+          "current_knots": [
+            4
+          ],
+          "fuzzy_probed": 0,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 0,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrationalfew-knots(<9) nonperiodic / PARTIAL",
+          "count": 4,
+          "wall_s": 0.009795300080440938,
+          "median_wall_s": 0.0023812000290490687,
+          "percent_all_cut_cost": 0.044507376323145866,
+          "candidate_count_min_median_max": [
+            3,
+            4.0,
+            5
+          ],
+          "tool_composition": {
+            "GeomAbs_Circle+GeomAbs_Line": 4
+          },
+          "current_poles": [
+            4
+          ],
+          "current_knots": [
+            2
+          ],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 1,
+          "overlap_events": 2,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        }
+      ],
+      "top_two_percent_all_cut_cost": 76.39820421008943
+    },
+    "top20": {
+      "count": 20,
+      "wall_s": 7.752873999997973,
+      "percent_all_cut_cost": 35.22710666035154,
+      "families": [
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / PARTIAL",
+          "count": 19,
+          "wall_s": 7.421409599948674,
+          "median_wall_s": 0.389220800017938,
+          "percent_all_cut_cost": 33.721015915854835,
+          "candidate_count_min_median_max": [
+            2,
+            6,
+            22
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 9,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 7,
+            "GeomAbs_BSplineCurve": 3
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35
+          ],
+          "fuzzy_probed": 19,
+          "fuzzy_sensitive": 19,
+          "tangent_hints": 19,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 1,
+          "wall_s": 0.331464400049299,
+          "median_wall_s": 0.331464400049299,
+          "percent_all_cut_cost": 1.5060907444967042,
+          "candidate_count_min_median_max": [
+            1,
+            1,
+            1
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 1
+          },
+          "current_poles": [
+            49
+          ],
+          "current_knots": [
+            29
+          ],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 1,
+          "tangent_hints": 1,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        }
+      ],
+      "top_two_percent_all_cut_cost": 35.22710666035154
+    },
+    "top50": {
+      "count": 50,
+      "wall_s": 14.261816400103271,
+      "percent_all_cut_cost": 64.8021014525607,
+      "families": [
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / PARTIAL",
+          "count": 31,
+          "wall_s": 10.555647499975748,
+          "median_wall_s": 0.3418593999231234,
+          "percent_all_cut_cost": 47.96220348103374,
+          "candidate_count_min_median_max": [
+            1,
+            10,
+            22
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 17,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 9,
+            "GeomAbs_BSplineCurve": 5
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 31,
+          "fuzzy_sensitive": 31,
+          "tangent_hints": 31,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 18,
+          "wall_s": 3.5608276000712067,
+          "median_wall_s": 0.19164625002304092,
+          "percent_all_cut_cost": 16.179503712670268,
+          "candidate_count_min_median_max": [
+            1,
+            2.0,
+            9
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 16,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 2
+          },
+          "current_poles": [
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 18,
+          "fuzzy_sensitive": 18,
+          "tangent_hints": 15,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SINGLE_NO_LOSS",
+          "count": 1,
+          "wall_s": 0.14534130005631596,
+          "median_wall_s": 0.14534130005631596,
+          "percent_all_cut_cost": 0.6603942588566947,
+          "candidate_count_min_median_max": [
+            6,
+            6,
+            6
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 1
+          },
+          "current_poles": [
+            41
+          ],
+          "current_knots": [
+            24
+          ],
+          "fuzzy_probed": 1,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 1,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        }
+      ],
+      "top_two_percent_all_cut_cost": 64.14170719370401
+    },
+    "top100": {
+      "count": 100,
+      "wall_s": 18.72184210026171,
+      "percent_all_cut_cost": 85.06733484180855,
+      "families": [
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / PARTIAL",
+          "count": 44,
+          "wall_s": 11.787844100152142,
+          "median_wall_s": 0.28409775003092363,
+          "percent_all_cut_cost": 53.560994466279695,
+          "candidate_count_min_median_max": [
+            1,
+            6.0,
+            22
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 20,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 10,
+            "GeomAbs_BSplineCurve": 14
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 44,
+          "fuzzy_sensitive": 44,
+          "tangent_hints": 44,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 30,
+          "wall_s": 4.83398790017236,
+          "median_wall_s": 0.14259955001762137,
+          "percent_all_cut_cost": 21.964423432428415,
+          "candidate_count_min_median_max": [
+            1,
+            2.5,
+            9
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 20,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 10
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 30,
+          "fuzzy_sensitive": 28,
+          "tangent_hints": 27,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SINGLE_NO_LOSS",
+          "count": 24,
+          "wall_s": 1.9743353999219835,
+          "median_wall_s": 0.07241645007161424,
+          "percent_all_cut_cost": 8.97088276120284,
+          "candidate_count_min_median_max": [
+            1,
+            2.0,
+            6
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 5,
+            "GeomAbs_BSplineCurve": 11,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 8
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35
+          ],
+          "fuzzy_probed": 24,
+          "fuzzy_sensitive": 5,
+          "tangent_hints": 22,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrationalfew-knots(<9) nonperiodic / FULL",
+          "count": 2,
+          "wall_s": 0.12567470001522452,
+          "median_wall_s": 0.06283735000761226,
+          "percent_all_cut_cost": 0.5710341818975976,
+          "candidate_count_min_median_max": [
+            4,
+            4.0,
+            4
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 2
+          },
+          "current_poles": [
+            10
+          ],
+          "current_knots": [
+            4
+          ],
+          "fuzzy_probed": 2,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 2,
+          "overlap_events": 2,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        }
+      ],
+      "top_two_percent_all_cut_cost": 75.52541789870811
+    },
+    "top10percent": {
+      "count": 68,
+      "wall_s": 16.366871500038542,
+      "percent_all_cut_cost": 74.3669416049166,
+      "families": [
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / PARTIAL",
+          "count": 38,
+          "wall_s": 11.372803200036287,
+          "median_wall_s": 0.3003581499797292,
+          "percent_all_cut_cost": 51.67515315674811,
+          "candidate_count_min_median_max": [
+            1,
+            10.0,
+            22
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse+GeomAbs_Line": 20,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 10,
+            "GeomAbs_BSplineCurve": 8
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 38,
+          "fuzzy_sensitive": 38,
+          "tangent_hints": 38,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SPLIT_NO_LOSS",
+          "count": 25,
+          "wall_s": 4.378318600007333,
+          "median_wall_s": 0.17872179998084903,
+          "percent_all_cut_cost": 19.893976906563896,
+          "candidate_count_min_median_max": [
+            1,
+            2,
+            9
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve": 18,
+            "GeomAbs_BSplineCurve+GeomAbs_Line": 7
+          },
+          "current_poles": [
+            38,
+            41,
+            42,
+            46,
+            49,
+            56,
+            57
+          ],
+          "current_knots": [
+            22,
+            24,
+            25,
+            27,
+            29,
+            35,
+            36
+          ],
+          "fuzzy_probed": 25,
+          "fuzzy_sensitive": 24,
+          "tangent_hints": 22,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        },
+        {
+          "family": "BSplineCurve degree=3 nonrational many-knots(>=9) nonperiodic / SINGLE_NO_LOSS",
+          "count": 5,
+          "wall_s": 0.6157496999949217,
+          "median_wall_s": 0.12047530000563711,
+          "percent_all_cut_cost": 2.7978115416046023,
+          "candidate_count_min_median_max": [
+            3,
+            6,
+            6
+          ],
+          "tool_composition": {
+            "GeomAbs_BSplineCurve+GeomAbs_Ellipse": 4,
+            "GeomAbs_BSplineCurve": 1
+          },
+          "current_poles": [
+            41
+          ],
+          "current_knots": [
+            24
+          ],
+          "fuzzy_probed": 5,
+          "fuzzy_sensitive": 0,
+          "tangent_hints": 5,
+          "overlap_events": 0,
+          "possible_fast_path": "Parameter-event prototype; fuzzy/near-tangent cases require unresolved-case fallback"
+        }
+      ],
+      "top_two_percent_all_cut_cost": 71.569130063312
+    }
+  },
+  "method": "Disjoint primary families: OCCT type/degree/rationality/periodicity/knot-count band plus observed semantic effect. Tool composition retained separately. Bands are descriptive only, never production guards."
+}

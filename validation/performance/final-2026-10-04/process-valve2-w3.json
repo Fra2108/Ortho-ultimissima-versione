@@ -1,0 +1,49 @@
+{
+  "model": "componente valvola 2",
+  "workers": 3,
+  "groups": [
+    [
+      "FRONT",
+      "REAR"
+    ],
+    [
+      "RIGHT",
+      "LEFT"
+    ],
+    [
+      "TOP",
+      "BOTTOM"
+    ]
+  ],
+  "native_parallel": false,
+  "method": "Independent worker-owned STEP imports; cold session per trial. Pool process startup included in first trial. No sharing of OCCT handles. Aggregate peak is sum of process lifetime high-water marks.",
+  "trials": [
+    {
+      "index": 0,
+      "wall_s": 24.995360999950208,
+      "worker_cpu_s": 43.421875,
+      "aggregate_peak_bytes": 732069888,
+      "signature": "0ec32398f85bded3eb3f238dc8480cc3eeae2f7589380df9e5a73df1241aa77e",
+      "equivalent": true,
+      "public_payload_bytes": 432268
+    },
+    {
+      "index": 1,
+      "wall_s": 20.430098499986343,
+      "worker_cpu_s": 42.109375,
+      "aggregate_peak_bytes": 736948224,
+      "signature": "0ec32398f85bded3eb3f238dc8480cc3eeae2f7589380df9e5a73df1241aa77e",
+      "equivalent": true,
+      "public_payload_bytes": 432268
+    },
+    {
+      "index": 2,
+      "wall_s": 22.08890709991101,
+      "worker_cpu_s": 46.15625,
+      "aggregate_peak_bytes": 741343232,
+      "signature": "0ec32398f85bded3eb3f238dc8480cc3eeae2f7589380df9e5a73df1241aa77e",
+      "equivalent": true,
+      "public_payload_bytes": 432268
+    }
+  ]
+}

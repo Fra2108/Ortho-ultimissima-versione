@@ -1,0 +1,2692 @@
+{
+  "totals": {
+    "none_same": {
+      "calls": 165,
+      "cut_s": 16.20031129871495
+    },
+    "mixed": {
+      "calls": 25,
+      "cut_s": 2.177388300304301
+    },
+    "all_same": {
+      "calls": 1,
+      "cut_s": 0.06422139995265752
+    }
+  },
+  "rows": [
+    {
+      "source": [
+        "SHARP:HIDDEN:43"
+      ],
+      "wall_s": 1.6499076000181958,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:36"
+      ],
+      "wall_s": 1.3454982999246567,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 57
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:37"
+      ],
+      "wall_s": 1.313808499951847,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:44"
+      ],
+      "wall_s": 1.0997521999524906,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:228"
+      ],
+      "wall_s": 1.0509455999126658,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 16
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:345"
+      ],
+      "wall_s": 0.9051149999722838,
+      "candidates": 14,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 54
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:224"
+      ],
+      "wall_s": 0.7628033000510186,
+      "candidates": 8,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 40
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:225"
+      ],
+      "wall_s": 0.6981105000013486,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 24
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:78"
+      ],
+      "wall_s": 0.5691613999661058,
+      "candidates": 11,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 58
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:231"
+      ],
+      "wall_s": 0.5478210999863222,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 47
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:75"
+      ],
+      "wall_s": 0.4693266999674961,
+      "candidates": 9,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:94"
+      ],
+      "wall_s": 0.4498215999919921,
+      "candidates": 8,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:59"
+      ],
+      "wall_s": 0.39684820000547916,
+      "candidates": 11,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 59
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:45"
+      ],
+      "wall_s": 0.38419549993705004,
+      "candidates": 6,
+      "same_carrier": 1,
+      "interval": [
+        0.0,
+        0.4408110638175012
+      ],
+      "degree": 3,
+      "poles": 57
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:73"
+      ],
+      "wall_s": 0.36509470001328737,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 16
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:35"
+      ],
+      "wall_s": 0.29863080009818077,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.4401575287455127,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:244"
+      ],
+      "wall_s": 0.2599980999948457,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.4220958498380015,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 64
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:145"
+      ],
+      "wall_s": 0.2545074999798089,
+      "candidates": 3,
+      "same_carrier": 2,
+      "interval": [
+        0.49999418040878296,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 193
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:343"
+      ],
+      "wall_s": 0.2365165000082925,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 10
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:213"
+      ],
+      "wall_s": 0.2335492999991402,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 15
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:47"
+      ],
+      "wall_s": 0.2068540999898687,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.0,
+        0.3832205240678343
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:67"
+      ],
+      "wall_s": 0.1974970999872312,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.37222719835791473,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:46"
+      ],
+      "wall_s": 0.18578749999869615,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.5032783342363408,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 57
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:226"
+      ],
+      "wall_s": 0.18472030002158135,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 30
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:74"
+      ],
+      "wall_s": 0.1781118999933824,
+      "candidates": 8,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 49
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:91"
+      ],
+      "wall_s": 0.17088899994269013,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:215"
+      ],
+      "wall_s": 0.1682643999811262,
+      "candidates": 10,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 12
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:211"
+      ],
+      "wall_s": 0.1570791999110952,
+      "candidates": 9,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 12
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:69"
+      ],
+      "wall_s": 0.1570415000896901,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.3209673305138817,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 49
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:96"
+      ],
+      "wall_s": 0.14268219994846731,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.00158743047791608,
+        0.00842020981515657
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:238"
+      ],
+      "wall_s": 0.1281440999591723,
+      "candidates": 5,
+      "same_carrier": 3,
+      "interval": [
+        0.31255514357529757,
+        0.49999383278995324
+      ],
+      "degree": 3,
+      "poles": 193
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:41"
+      ],
+      "wall_s": 0.1271106000058353,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.4307460090038028,
+        0.7428159895905843
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:236"
+      ],
+      "wall_s": 0.1251937000779435,
+      "candidates": 3,
+      "same_carrier": 2,
+      "interval": [
+        0.0,
+        0.20503682631829165
+      ],
+      "degree": 3,
+      "poles": 193
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:70"
+      ],
+      "wall_s": 0.12340559996664524,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:206"
+      ],
+      "wall_s": 0.12207899999339134,
+      "candidates": 12,
+      "same_carrier": 0,
+      "interval": [
+        0.0002030429071886906,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 12
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:223"
+      ],
+      "wall_s": 0.1203323999652639,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 15
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:30"
+      ],
+      "wall_s": 0.10357170004863292,
+      "candidates": 6,
+      "same_carrier": 1,
+      "interval": [
+        0.8749529067912943,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:29"
+      ],
+      "wall_s": 0.0999517000745982,
+      "candidates": 5,
+      "same_carrier": 2,
+      "interval": [
+        0.688567698395401,
+        0.8096904983277948
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:26"
+      ],
+      "wall_s": 0.09264940000139177,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.4408110638175012,
+        0.5032783342363408
+      ],
+      "degree": 3,
+      "poles": 57
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:20"
+      ],
+      "wall_s": 0.08772690000478178,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.6248427160857526,
+        0.688567698395401
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:25"
+      ],
+      "wall_s": 0.08501910010818392,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.31498455052085406,
+        0.4401575287455127
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:19"
+      ],
+      "wall_s": 0.08493040001485497,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.4998440781142278,
+        0.558916754847771
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:70"
+      ],
+      "wall_s": 0.08357560005970299,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.5278253984354515,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:89"
+      ],
+      "wall_s": 0.08091479993890971,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:84"
+      ],
+      "wall_s": 0.08059789997059852,
+      "candidates": 7,
+      "same_carrier": 1,
+      "interval": [
+        0.0024547445282358162,
+        0.3209673305138817
+      ],
+      "degree": 3,
+      "poles": 49
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:56"
+      ],
+      "wall_s": 0.07919640000909567,
+      "candidates": 6,
+      "same_carrier": 1,
+      "interval": [
+        0.5007638990816693,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 8
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:69"
+      ],
+      "wall_s": 0.07630389998666942,
+      "candidates": 4,
+      "same_carrier": 1,
+      "interval": [
+        0.002105462273628768,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:150"
+      ],
+      "wall_s": 0.07516559993382543,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.00044841314637412337,
+        0.1250092089186571
+      ],
+      "degree": 3,
+      "poles": 64
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:65"
+      ],
+      "wall_s": 0.07396159996278584,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.000493175915388245,
+        0.3674459620826391
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:61"
+      ],
+      "wall_s": 0.07357959996443242,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:16"
+      ],
+      "wall_s": 0.06885469995904714,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0011553000754011798,
+        0.24954709589514684
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:28"
+      ],
+      "wall_s": 0.06557370000518858,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.558916754847771,
+        0.6248427160857526
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:20"
+      ],
+      "wall_s": 0.06544450006913394,
+      "candidates": 5,
+      "same_carrier": 1,
+      "interval": [
+        0.0,
+        0.5007592260370428
+      ],
+      "degree": 3,
+      "poles": 8
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:237"
+      ],
+      "wall_s": 0.06422139995265752,
+      "candidates": 5,
+      "same_carrier": 5,
+      "interval": [
+        0.2824278715998826,
+        0.2956674676695973
+      ],
+      "degree": 3,
+      "poles": 193
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:67"
+      ],
+      "wall_s": 0.06413760001305491,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.7500189187405731,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:63"
+      ],
+      "wall_s": 0.06316769996192306,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.8884069739652121,
+        0.9963458501740554
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:27"
+      ],
+      "wall_s": 0.06213540001772344,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.3832205240678343,
+        0.49178720684734395
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:31"
+      ],
+      "wall_s": 0.05852600000798702,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.11432029770169186
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:87"
+      ],
+      "wall_s": 0.05831049999687821,
+      "candidates": 5,
+      "same_carrier": 1,
+      "interval": [
+        0.0,
+        0.5278253984354515
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:26"
+      ],
+      "wall_s": 0.056811299989931285,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.25320063428938067,
+        0.49648507299323774
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:203"
+      ],
+      "wall_s": 0.05206870008260012,
+      "candidates": 5,
+      "same_carrier": 1,
+      "interval": [
+        0.0,
+        0.4999308638785406
+      ],
+      "degree": 3,
+      "poles": 15
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:21"
+      ],
+      "wall_s": 0.05172550003044307,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.8096904983277948,
+        0.8749529067912943
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:62"
+      ],
+      "wall_s": 0.04728830000385642,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.7428159895905843,
+        0.7495617630223982
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:66"
+      ],
+      "wall_s": 0.04665449995081872,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.2508743278429674,
+        0.2575670250092096
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:61"
+      ],
+      "wall_s": 0.04563349997624755,
+      "candidates": 6,
+      "same_carrier": 2,
+      "interval": [
+        0.3821339470703673,
+        0.4307460090038028
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:50"
+      ],
+      "wall_s": 0.03977309993933886,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.5575519144509242,
+        0.624894739989008
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:51"
+      ],
+      "wall_s": 0.03954659996088594,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.6265814283998553,
+        0.6849044108984144
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:54"
+      ],
+      "wall_s": 0.03319530002772808,
+      "candidates": 6,
+      "same_carrier": 1,
+      "interval": [
+        0.894716157501766,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:240"
+      ],
+      "wall_s": 0.032145700068213046,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.8925983193929943,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 78
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:73"
+      ],
+      "wall_s": 0.03091039997525513,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 59
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:374"
+      ],
+      "wall_s": 0.03067200002260506,
+      "candidates": 12,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 54
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:33"
+      ],
+      "wall_s": 0.030214800033718348,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.877739168077037,
+        0.894716157501766
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:375"
+      ],
+      "wall_s": 0.027438399964012206,
+      "candidates": 13,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 54
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:59"
+      ],
+      "wall_s": 0.020184700028039515,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 16
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:53"
+      ],
+      "wall_s": 0.019090999965555966,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.8034399956087426,
+        0.877739168077037
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:40"
+      ],
+      "wall_s": 0.015788599965162575,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:76"
+      ],
+      "wall_s": 0.013134100008755922,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:2"
+      ],
+      "wall_s": 0.011454799911007285,
+      "candidates": 10,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 18
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:377"
+      ],
+      "wall_s": 0.011365599930286407,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 48
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:100"
+      ],
+      "wall_s": 0.010531999985687435,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.001587430477916145,
+        0.00842020981515644
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:60"
+      ],
+      "wall_s": 0.009834299911744893,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 49
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:98"
+      ],
+      "wall_s": 0.00955790001899004,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0015874304779161,
+        0.00842020981515653
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:3"
+      ],
+      "wall_s": 0.009235200006514788,
+      "candidates": 11,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 18
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:68"
+      ],
+      "wall_s": 0.007551599992439151,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:9"
+      ],
+      "wall_s": 0.007542999926954508,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 17
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:60"
+      ],
+      "wall_s": 0.0068907999666407704,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:239"
+      ],
+      "wall_s": 0.006882900022901595,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.8791982410960832
+      ],
+      "degree": 3,
+      "poles": 78
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:344"
+      ],
+      "wall_s": 0.0065255999797955155,
+      "candidates": 12,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 55
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:8"
+      ],
+      "wall_s": 0.006254800013266504,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 17
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:72"
+      ],
+      "wall_s": 0.006008099997416139,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:15"
+      ],
+      "wall_s": 0.0059643000131472945,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 5
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:92"
+      ],
+      "wall_s": 0.005944499978795648,
+      "candidates": 8,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 16
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:14"
+      ],
+      "wall_s": 0.005402200040407479,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 5
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:0"
+      ],
+      "wall_s": 0.0049773999489843845,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.9999998380896218
+      ],
+      "degree": 4,
+      "poles": 20
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:1"
+      ],
+      "wall_s": 0.0043876999989151955,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 20
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:97"
+      ],
+      "wall_s": 0.004120000055991113,
+      "candidates": 12,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:66"
+      ],
+      "wall_s": 0.003754700068384409,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.5364954554955444,
+        0.6340535121143774
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:46"
+      ],
+      "wall_s": 0.0037530999397858977,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.6340535121143774,
+        0.7500189187405731
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:79"
+      ],
+      "wall_s": 0.003743399982340634,
+      "candidates": 4,
+      "same_carrier": 2,
+      "interval": [
+        0.24958659002421987,
+        0.2508743278429674
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:85"
+      ],
+      "wall_s": 0.0031956000020727515,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:242"
+      ],
+      "wall_s": 0.0030513000674545765,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.1250092089186571,
+        0.19733483943267957
+      ],
+      "degree": 3,
+      "poles": 64
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:245"
+      ],
+      "wall_s": 0.0026445999974384904,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:80"
+      ],
+      "wall_s": 0.002625199966132641,
+      "candidates": 3,
+      "same_carrier": 1,
+      "interval": [
+        0.2575670250092096,
+        0.37222719835791473
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:141"
+      ],
+      "wall_s": 0.002619599923491478,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 21
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:25"
+      ],
+      "wall_s": 0.00253070006147027,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.24954709589514684,
+        0.2500351400504926
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:39"
+      ],
+      "wall_s": 0.0024083000607788563,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:52"
+      ],
+      "wall_s": 0.00234250002540648,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.6923779776122497,
+        0.7559872272019136
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:48"
+      ],
+      "wall_s": 0.002289599971845746,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.49178720684734395,
+        0.49298375974544656
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:151"
+      ],
+      "wall_s": 0.0022534000454470515,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.19733483943267957,
+        0.24997122739651992
+      ],
+      "degree": 3,
+      "poles": 64
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:152"
+      ],
+      "wall_s": 0.0022152999881654978,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.30797759980509626,
+        0.4220958498380015
+      ],
+      "degree": 3,
+      "poles": 64
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:88"
+      ],
+      "wall_s": 0.0021992999827489257,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:243"
+      ],
+      "wall_s": 0.0021433000219985843,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.24997122739651992,
+        0.30797759980509626
+      ],
+      "degree": 3,
+      "poles": 64
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:0"
+      ],
+      "wall_s": 0.002141500008292496,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 54
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:2"
+      ],
+      "wall_s": 0.0021410000044852495,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 54
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:24"
+      ],
+      "wall_s": 0.0021262000082060695,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.25010146421667884,
+        0.29988530397644475
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:41"
+      ],
+      "wall_s": 0.0021208999678492546,
+      "candidates": 9,
+      "same_carrier": 0,
+      "interval": [
+        4.336808689942015e-19,
+        0.006833976243073431
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:17"
+      ],
+      "wall_s": 0.0021120000164955854,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.2500351400504926,
+        0.25320063428938067
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:24"
+      ],
+      "wall_s": 0.0020788999972864985,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.0,
+        0.0011553000754011798
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:149"
+      ],
+      "wall_s": 0.0020578999537974596,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.8791982410960832,
+        0.8925983193929943
+      ],
+      "degree": 3,
+      "poles": 78
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:50"
+      ],
+      "wall_s": 0.002057399949990213,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 59
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:32"
+      ],
+      "wall_s": 0.0019987999694421887,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.12340636496154239,
+        0.24391849898163825
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:34"
+      ],
+      "wall_s": 0.001987299998290837,
+      "candidates": 2,
+      "same_carrier": 1,
+      "interval": [
+        0.29988530397644475,
+        0.31498455052085406
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:126"
+      ],
+      "wall_s": 0.0019742000149562955,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 12
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:23"
+      ],
+      "wall_s": 0.0018765999702736735,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.24391849898163825,
+        0.24920407632596897
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:53"
+      ],
+      "wall_s": 0.001871399930678308,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:45"
+      ],
+      "wall_s": 0.0018708000425249338,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.3674459620826391,
+        0.5364954554955444
+      ],
+      "degree": 3,
+      "poles": 52
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:22"
+      ],
+      "wall_s": 0.0018249999266117811,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.11432029770169186,
+        0.12340636496154239
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:42"
+      ],
+      "wall_s": 0.0018178999889642,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.7495617630223982,
+        0.8884069739652121
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:43"
+      ],
+      "wall_s": 0.0017989999614655972,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.9963458501740554,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:33"
+      ],
+      "wall_s": 0.0017886999994516373,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.24920407632596897,
+        0.25010146421667884
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:91"
+      ],
+      "wall_s": 0.0017856999766081572,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:99"
+      ],
+      "wall_s": 0.0017083999700844288,
+      "candidates": 4,
+      "same_carrier": 1,
+      "interval": [
+        0.8000000000006784,
+        0.9999751465776171
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:28"
+      ],
+      "wall_s": 0.0017060000682249665,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.49298375974544656,
+        0.5279012288182012
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:18"
+      ],
+      "wall_s": 0.0016443999484181404,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.49648507299323774,
+        0.49980146032112044
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:147"
+      ],
+      "wall_s": 0.0016141999512910843,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:29"
+      ],
+      "wall_s": 0.0016116000479087234,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.5403942012916062,
+        0.5575519144509242
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:92"
+      ],
+      "wall_s": 0.0015869999770075083,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:31"
+      ],
+      "wall_s": 0.0015396000817418098,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.6849044108984144,
+        0.6923779776122497
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:30"
+      ],
+      "wall_s": 0.0014983000000938773,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.624894739989008,
+        0.6265814283998553
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:77"
+      ],
+      "wall_s": 0.0014734999276697636,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:49"
+      ],
+      "wall_s": 0.0014676999999210238,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.5279012288182012,
+        0.5403942012916062
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:82"
+      ],
+      "wall_s": 0.0014548000181093812,
+      "candidates": 7,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:32"
+      ],
+      "wall_s": 0.0014034000923857093,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.7559872272019136,
+        0.8034399956087426
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:148"
+      ],
+      "wall_s": 0.0014002000680193305,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 50
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:86"
+      ],
+      "wall_s": 0.0013470000121742487,
+      "candidates": 5,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:71"
+      ],
+      "wall_s": 0.0012867999030277133,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:65"
+      ],
+      "wall_s": 0.0011828000424429774,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.24958659002421987
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:95"
+      ],
+      "wall_s": 0.001165500027127564,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:3"
+      ],
+      "wall_s": 0.001154000055976212,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 57
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:93"
+      ],
+      "wall_s": 0.001101900008507073,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.9999751465784977
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:90"
+      ],
+      "wall_s": 0.0010885000228881836,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.001587430477916105,
+        0.008420209815156511
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:7"
+      ],
+      "wall_s": 0.0010751000372692943,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 20
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:7"
+      ],
+      "wall_s": 0.0010674999793991446,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:88"
+      ],
+      "wall_s": 0.0010612999321892858,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:110"
+      ],
+      "wall_s": 0.0010501000797376037,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 50
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:84"
+      ],
+      "wall_s": 0.0010084999958053231,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 49
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:37"
+      ],
+      "wall_s": 0.0010034999577328563,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:8"
+      ],
+      "wall_s": 0.0009653999004513025,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        1.301042606982604e-18,
+        0.006833976243073431
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:289"
+      ],
+      "wall_s": 0.0009341000113636255,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 48
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:146"
+      ],
+      "wall_s": 0.0008310000412166119,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "OUTLINE:VISIBLE:10"
+      ],
+      "wall_s": 0.0007917999755591154,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 4,
+      "poles": 14
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:56"
+      ],
+      "wall_s": 0.0007648000027984381,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:135"
+      ],
+      "wall_s": 0.0007532000308856368,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 46
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:292"
+      ],
+      "wall_s": 0.0007036000024527311,
+      "candidates": 6,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 2,
+      "poles": 3
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:13"
+      ],
+      "wall_s": 0.0006887000054121017,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:79"
+      ],
+      "wall_s": 0.0006615000311285257,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:55"
+      ],
+      "wall_s": 0.0006398999830707908,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 6
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:63"
+      ],
+      "wall_s": 0.0006354999495670199,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:4"
+      ],
+      "wall_s": 0.0005963000003248453,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 43
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:15"
+      ],
+      "wall_s": 0.0005938000977039337,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.5007638990817469,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 8
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:74"
+      ],
+      "wall_s": 0.000586699927225709,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:6"
+      ],
+      "wall_s": 0.0005801999941468239,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:290"
+      ],
+      "wall_s": 0.0005788999842479825,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 10
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:87"
+      ],
+      "wall_s": 0.0005707999225705862,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:54"
+      ],
+      "wall_s": 0.0005682000191882253,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:294"
+      ],
+      "wall_s": 0.0005512000061571598,
+      "candidates": 4,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.47865874247448204
+      ],
+      "degree": 2,
+      "poles": 3
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:78"
+      ],
+      "wall_s": 0.0005197999998927116,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 11
+    },
+    {
+      "source": [
+        "SHARP:HIDDEN:212"
+      ],
+      "wall_s": 0.0005080000264570117,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.0153964976495317
+      ],
+      "degree": 3,
+      "poles": 5
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:51"
+      ],
+      "wall_s": 0.0005074999062344432,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:10"
+      ],
+      "wall_s": 0.0005053000058978796,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 63
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:38"
+      ],
+      "wall_s": 0.0004856999730691314,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:121"
+      ],
+      "wall_s": 0.00048400007653981447,
+      "candidates": 3,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 12
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:89"
+      ],
+      "wall_s": 0.00047229998745024204,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.8000000000006784
+      ],
+      "degree": 3,
+      "poles": 4
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:49"
+      ],
+      "wall_s": 0.00047109997831285,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 71
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:128"
+      ],
+      "wall_s": 0.0003809999907389283,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.49994423607673827,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 15
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:11"
+      ],
+      "wall_s": 0.00035269989166408777,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 41
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:109"
+      ],
+      "wall_s": 0.0003491999814286828,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 40
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:117"
+      ],
+      "wall_s": 0.0003033000975847244,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 12
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:119"
+      ],
+      "wall_s": 0.0002981999423354864,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 15
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:83"
+      ],
+      "wall_s": 0.00029369990807026625,
+      "candidates": 1,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "degree": 3,
+      "poles": 16
+    },
+    {
+      "source": [
+        "SHARP:VISIBLE:165"
+      ],
+      "wall_s": 0.0002606000052765012,
+      "candidates": 2,
+      "same_carrier": 0,
+      "interval": [
+        0.0,
+        0.912284183887839
+      ],
+      "degree": 2,
+      "poles": 3
+    }
+  ]
+}

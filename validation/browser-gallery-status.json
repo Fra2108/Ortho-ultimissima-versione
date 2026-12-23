@@ -1,0 +1,10 @@
+{
+  "status": "PARTIALLY_VERIFIED",
+  "desktop_tablet_gallery_models": [
+    "Cilindro+", "Cubo+", "Parallelepipedo+", "Pezzo a L+",
+    "pezzo con piano inclinato+", "Piastra con fori ciechi+", "Scala+"
+  ],
+  "full_section_workflow": ["Cilindro+"],
+  "valve_workflow": "ENV BLOCKED / NOT RUNTIME VERIFIED",
+  "evidence": ["validation/browser-smoke9", "validation/browser/Cilindro+"]
+}

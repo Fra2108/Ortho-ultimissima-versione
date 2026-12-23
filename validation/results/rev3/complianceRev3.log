@@ -1,0 +1,409 @@
+TAP version 13
+# Subtest: G01: four consecutive quarters form exact 2pi loop without fifth quarter or shrinking opposite arcs
+ok 1 - G01: four consecutive quarters form exact 2pi loop without fifth quarter or shrinking opposite arcs
+  ---
+  duration_ms: 3.11751
+  type: 'test'
+  ...
+# Subtest: G02: two disjoint arcs on same circular support both survive interval resolution and relevance
+ok 2 - G02: two disjoint arcs on same circular support both survive interval resolution and relevance
+  ---
+  duration_ms: 6.388285
+  type: 'test'
+  ...
+# Subtest: G03: partial overlap between VISIBLE and HIDDEN arcs splits uncovered hidden span strictly
+ok 3 - G03: partial overlap between VISIBLE and HIDDEN arcs splits uncovered hidden span strictly
+  ---
+  duration_ms: 0.990304
+  type: 'test'
+  ...
+# Subtest: G04: close distinct concentric circles (0.3mm delta) and close parallel axes (0.3mm) never falsely merge
+ok 4 - G04: close distinct concentric circles (0.3mm delta) and close parallel axes (0.3mm) never falsely merge
+  ---
+  duration_ms: 1.982783
+  type: 'test'
+  ...
+# Subtest: G05: topology graph detects closed loop gaps of 0.1, 1.5, 20mm while accepting valid T-junctions
+ok 5 - G05: topology graph detects closed loop gaps of 0.1, 1.5, 20mm while accepting valid T-junctions
+  ---
+  duration_ms: 3.469935
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 2                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_sphere_1796408361776_843922.step(32 ents)  Write  Done
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 2                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_torus_1796408361854_851932.step(78 ents)  Write  Done
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_fillet_box_1796408361953_536357.step(611 ents)  Write  Done
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_two_body_1796408364045_569344.step(726 ents)  Write  Done
+# Subtest: G06: sphere, torus, and filleted box silhouettes and analytic curves via real OCCT HLR
+ok 6 - G06: sphere, torus, and filleted box silhouettes and analytic curves via real OCCT HLR
+  ---
+  duration_ms: 2660.643949
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_through_blind_1796408364259_21597.step(524 ents)  Write  Done
+# Subtest: G07: two-body front occluder splits back plate lines into exact visible/hidden/visible intervals
+ok 7 - G07: two-body front occluder splits back plate lines into exact visible/hidden/visible intervals
+  ---
+  duration_ms: 137.372411
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_box_through_1796408364398_905179.step(434 ents)  Write  Done
+# Subtest: G08: through hole vs blind bore distinguished by independent oracle and OCCT ray occlusion
+ok 8 - G08: through hole vs blind bore distinguished by independent oracle and OCCT ray occlusion
+  ---
+  duration_ms: 182.338045
+  type: 'test'
+  ...
+# Subtest: G09: sub-0.35mm visible sliver (0.22mm) between two hidden intervals survives interval coverage and relevance
+ok 9 - G09: sub-0.35mm visible sliver (0.22mm) between two hidden intervals survives interval coverage and relevance
+  ---
+  duration_ms: 1.354238
+  type: 'test'
+  ...
+# Subtest: G10: tangent fillet boundaries vs seams remain semantically distinct and silhouette stays preserved
+ok 10 - G10: tangent fillet boundaries vs seams remain semantically distinct and silhouette stays preserved
+  ---
+  duration_ms: 0.928259
+  type: 'test'
+  ...
+# Subtest: G11: mixed hole diameters Ø6 and Ø12 on same PCD recognized with all memberships preserved
+ok 11 - G11: mixed hole diameters Ø6 and Ø12 on same PCD recognized with all memberships preserved
+  ---
+  duration_ms: 1.652473
+  type: 'test'
+  ...
+# Subtest: G12: rectangular flange at 0°, 30°, 90° and 3 arbitrary holes never produce spurious PCD
+ok 12 - G12: rectangular flange at 0°, 30°, 90° and 3 arbitrary holes never produce spurious PCD
+  ---
+  duration_ms: 20.688218
+  type: 'test'
+  ...
+# Subtest: G13: two concentric PCDs differing by 3.0mm (R=24 and R=27) are both preserved
+ok 13 - G13: two concentric PCDs differing by 3.0mm (R=24 and R=27) are both preserved
+  ---
+  duration_ms: 1.690818
+  type: 'test'
+  ...
+# Subtest: G14: coaxial bores on two separated walls share 1 axial group and 1 polar position without merging 3D features
+ok 14 - G14: coaxial bores on two separated walls share 1 axial group and 1 polar position without merging 3D features
+  ---
+  duration_ms: 0.781982
+  type: 'test'
+  ...
+# Subtest: G15: interrupted keyway bore preserves exact geometric center axis and never falsely closes open bore profile
+ok 15 - G15: interrupted keyway bore preserves exact geometric center axis and never falsely closes open bore profile
+  ---
+  duration_ms: 0.796618
+  type: 'test'
+  ...
+# Subtest: G16: PITCH_CIRCLE outside material contour is preserved without physical clipping
+ok 16 - G16: PITCH_CIRCLE outside material contour is preserved without physical clipping
+  ---
+  duration_ms: 0.347152
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_rotated_1796408365816_894640.step(434 ents)  Write  Done
+# Subtest: G17: mixed backend and explicit mesh fallback never report exact certified validation PASS
+ok 17 - G17: mixed backend and explicit mesh fallback never report exact certified validation PASS
+  ---
+  duration_ms: 1413.505028
+  type: 'test'
+  ...
+# Subtest: G18: rigid rotated/translated CAD model invariant dimensions across 1:2, 1:1, 2:1 sheet scales
+ok 18 - G18: rigid rotated/translated CAD model invariant dimensions across 1:2, 1:1, 2:1 sheet scales
+  ---
+  duration_ms: 1395.498506
+  type: 'test'
+  ...
+# Subtest: G19: first-angle sheet preserves view identity, viewing directions, and quadrant layout
+ok 19 - G19: first-angle sheet preserves view identity, viewing directions, and quadrant layout
+  ---
+  duration_ms: 89.575059
+  type: 'test'
+  ...
+# Subtest: G20: opposite views FRONT vs REAR compute HLR visibility independently (not mirrored outlines)
+ok 20 - G20: opposite views FRONT vs REAR compute HLR visibility independently (not mirrored outlines)
+  ---
+  duration_ms: 90.440813
+  type: 'test'
+  ...
+# Subtest: G21: section cut hatches strictly solid material and leaves through bore unhatched
+ok 21 - G21: section cut hatches strictly solid material and leaves through bore unhatched
+  ---
+  duration_ms: 91.509537
+  type: 'test'
+  ...
+# Subtest: G22: display toggles (hidden, dimensions, labels, render_profile) preserve underlying raw curves & drafting
+ok 22 - G22: display toggles (hidden, dimensions, labels, render_profile) preserve underlying raw curves & drafting
+  ---
+  duration_ms: 1.910456
+  type: 'test'
+  ...
+# Subtest: G23: PaperScene unifies strokes, millimeter dashes, SVG audit, and valid PDF-1.4 export
+ok 23 - G23: PaperScene unifies strokes, millimeter dashes, SVG audit, and valid PDF-1.4 export
+  ---
+  duration_ms: 11.280159
+  type: 'test'
+  ...
+# Subtest: G24: sequential vs parallel OCCT view execution returns deterministic identical curve counts
+ok 24 - G24: sequential vs parallel OCCT view execution returns deterministic identical curve counts
+  ---
+  duration_ms: 54.941401
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_pcd_flange_1796408367690_828482.step(538 ents)  Write  Done
+# Subtest: G25: changing orientation invalidates view projections without stale cache, while style switch avoids HLR
+ok 25 - G25: changing orientation invalidates view projections without stale cache, while style switch avoids HLR
+  ---
+  duration_ms: 114.871248
+  type: 'test'
+  ...
+# Subtest: G26: cancelling a job cleans up gracefully and leaves backend healthy for subsequent jobs
+ok 26 - G26: cancelling a job cleans up gracefully and leaves backend healthy for subsequent jobs
+  ---
+  duration_ms: 8.119575
+  type: 'test'
+  ...
+# Subtest: G27: synthetic parametric flange with random unseen filename executes real OCCT backend
+ok 27 - G27: synthetic parametric flange with random unseen filename executes real OCCT backend
+  ---
+  duration_ms: 177.495144
+  type: 'test'
+  ...
+# Subtest: G28: lease tracking and repeated import/project/release cycles keep unleased cache bounded
+ok 28 - G28: lease tracking and repeated import/project/release cycles keep unleased cache bounded
+  ---
+  duration_ms: 15.235882
+  type: 'test'
+  ...
+# Subtest: G29: Trilobato originale (Componente_2_proiezioni.pdf)
+ok 29 - G29: Trilobato originale (Componente_2_proiezioni.pdf) # SKIP NOT_RUN: Componente_2.step non presente in validation/dataset/
+  ---
+  duration_ms: 0.21111
+  type: 'test'
+  ...
+# Subtest: G30: Forcella originale (Componente_1_proiezioni.pdf)
+ok 30 - G30: Forcella originale (Componente_1_proiezioni.pdf) # SKIP NOT_RUN: Componente_1.step non presente in validation/dataset/
+  ---
+  duration_ms: 0.058722
+  type: 'test'
+  ...
+# Subtest: G31: Disco originale (Componente_3_proiezioni.pdf)
+ok 31 - G31: Disco originale (Componente_3_proiezioni.pdf) # SKIP NOT_RUN: Componente_3.step non presente in validation/dataset/
+  ---
+  duration_ms: 0.031426
+  type: 'test'
+  ...
+# Subtest: G32: Doppia flangia originale (componente valvola 2.STEP) via OCCT EXACT_FIRST
+ok 32 - G32: Doppia flangia originale (componente valvola 2.STEP) via OCCT EXACT_FIRST
+  ---
+  duration_ms: 5100.999427
+  type: 'test'
+  ...
+# Subtest: G33: Corpo valvola originale (Componente valvola 1.STEP) + Section A-A via OCCT EXACT_FIRST
+ok 33 - G33: Corpo valvola originale (Componente valvola 1.STEP) + Section A-A via OCCT EXACT_FIRST
+  ---
+  duration_ms: 14475.144941
+  type: 'test'
+  ...
+# Subtest: Q01: lockfile/scripts present and CAD backend health reports OCCT READY
+ok 34 - Q01: lockfile/scripts present and CAD backend health reports OCCT READY
+  ---
+  duration_ms: 2.200518
+  type: 'test'
+  ...
+# Subtest: Q02: stage trace A-F records coverage deltas and source refs on bore view & export
+ok 35 - Q02: stage trace A-F records coverage deltas and source refs on bore view & export
+  ---
+  duration_ms: 51.072559
+  type: 'test'
+  ...
+# Subtest: Q03: multi-body occluding scene preserves source IDs and mixed quality forbids PASS
+ok 36 - Q03: multi-body occluding scene preserves source IDs and mixed quality forbids PASS
+  ---
+  duration_ms: 48.668011
+  type: 'test'
+  ...
+# Subtest: Q04: unresolved / uncertain fallback pieces prevent validated certification PASS
+ok 37 - Q04: unresolved / uncertain fallback pieces prevent validated certification PASS
+  ---
+  duration_ms: 0.543936
+  type: 'test'
+  ...
+# Subtest: Q05: transitive chain A-B-C spaced at y=0, y=0.06, y=0.12 does not merge endpoints beyond tolerance
+ok 38 - Q05: transitive chain A-B-C spaced at y=0, y=0.06, y=0.12 does not merge endpoints beyond tolerance
+  ---
+  duration_ms: 0.306032
+  type: 'test'
+  ...
+# Subtest: Q06: circular domain handles wrap-around 0 rad, negative sweep, full circle, and degenerate sweep
+ok 39 - Q06: circular domain handles wrap-around 0 rad, negative sweep, full circle, and degenerate sweep
+  ---
+  duration_ms: 0.270156
+  type: 'test'
+  ...
+# Subtest: Q07: ELLIPTIC_ARC semi-axes, RATIONAL_CONIC weight, and NURBS BSPLINE Cox-de Boor evaluate accurately
+ok 40 - Q07: ELLIPTIC_ARC semi-axes, RATIONAL_CONIC weight, and NURBS BSPLINE Cox-de Boor evaluate accurately
+  ---
+  duration_ms: 0.617513
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_rotated_1796408387568_808289.step(434 ents)  Write  Done
+# Subtest: Q08: trimmed periodic cylinder faces do not falsely occlude rays passing through true opening
+ok 41 - Q08: trimmed periodic cylinder faces do not falsely occlude rays passing through true opening
+  ---
+  duration_ms: 25.123535
+  type: 'test'
+  ...
+# Subtest: Q09: rotated tilted part keeps right-handed projection frame and cross-view consistency
+ok 42 - Q09: rotated tilted part keeps right-handed projection frame and cross-view consistency
+  ---
+  duration_ms: 52.221017
+  type: 'test'
+  ...
+# Subtest: Q10: deterministic canonical piece IDs across repeated calls and multi-worker pool
+ok 43 - Q10: deterministic canonical piece IDs across repeated calls and multi-worker pool
+  ---
+  duration_ms: 105.613502
+  type: 'test'
+  ...
+# Subtest: Q11: incomplete 3-point pattern without hub or 120° cadence reports rejection and keeps local centers
+ok 44 - Q11: incomplete 3-point pattern without hub or 120° cadence reports rejection and keeps local centers
+  ---
+  duration_ms: 0.84471
+  type: 'test'
+  ...
+# Subtest: Q12: adaptive dash places segment phase across PCD hole centers and multi-hub intersection center
+ok 45 - Q12: adaptive dash places segment phase across PCD hole centers and multi-hub intersection center
+  ---
+  duration_ms: 0.229279
+  type: 'test'
+  ...
+# Subtest: Q13: independent oracle distinguishes interior through-hole void from blind pocket bottom
+ok 46 - Q13: independent oracle distinguishes interior through-hole void from blind pocket bottom
+  ---
+  duration_ms: 87.73983
+  type: 'test'
+  ...
+# Subtest: Q14: fault injection removing a bore/boundary piece causes independent oracle FAIL
+ok 47 - Q14: fault injection removing a bore/boundary piece causes independent oracle FAIL
+  ---
+  duration_ms: 21.149621
+  type: 'test'
+  ...
+# Subtest: Q15: style and scale export changes run with zero additional OCCT HLR calls
+ok 48 - Q15: style and scale export changes run with zero additional OCCT HLR calls
+  ---
+  duration_ms: 56.749347
+  type: 'test'
+  ...
+# Subtest: Q16: dual subscribers coalesce in-flight work; aborting subscriber 1 does not abort subscriber 2
+ok 49 - Q16: dual subscribers coalesce in-flight work; aborting subscriber 1 does not abort subscriber 2
+  ---
+  duration_ms: 42.146531
+  type: 'test'
+  ...
+# Subtest: Q17: session generation counter invalidates stale results when model orientation changes
+ok 50 - Q17: session generation counter invalidates stale results when model orientation changes
+  ---
+  duration_ms: 0.326374
+  type: 'test'
+  ...
+# Subtest: Q18: repeated release and clean shutdown lifecycle reject post-shutdown calls and allow fresh instance startup
+ok 51 - Q18: repeated release and clean shutdown lifecycle reject post-shutdown calls and allow fresh instance startup
+  ---
+  duration_ms: 1105.302795
+  type: 'test'
+  ...
+# Subtest: Q19: bounded worker queue rejects requests cleanly with 503 OVERLOADED beyond maxQueue
+ok 52 - Q19: bounded worker queue rejects requests cleanly with 503 OVERLOADED beyond maxQueue
+  ---
+  duration_ms: 530.308243
+  type: 'test'
+  ...
+# Subtest: Q20 & Q21: Express v2 API enforces session isolation (403), sample traversal protection, and pre-decode 400/413 checks
+ok 53 - Q20 & Q21: Express v2 API enforces session isolation (403), sample traversal protection, and pre-decode 400/413 checks
+  ---
+  duration_ms: 1827.868336
+  type: 'test'
+  ...
+# Subtest: Q22: job timings expose non-negative import/prepare/project/export telemetry
+ok 54 - Q22: job timings expose non-negative import/prepare/project/export telemetry
+  ---
+  duration_ms: 54.93153
+  type: 'test'
+  ...
+# Subtest: Q23: deterministic model_id SHA-256 and live health contract remain consistent for production deployment
+ok 55 - Q23: deterministic model_id SHA-256 and live health contract remain consistent for production deployment
+  ---
+  duration_ms: 38.947356
+  type: 'test'
+  ...
+# Subtest: Q24: section cut on stepped/through-hole model hatches solid only and keeps original views untouched
+ok 56 - Q24: section cut on stepped/through-hole model hatches solid only and keeps original views untouched
+  ---
+  duration_ms: 100.022078
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 30704.385063

@@ -1,0 +1,421 @@
+{
+  "schema_version": "ortholearn.validation.v1",
+  "models": [
+    {
+      "id": "Cilindro+",
+      "step": "dataset/Cilindro+.STEP",
+      "reference": "dataset/Cilindro.pdf",
+      "step_sha256": "6b73659cf3fecc3c789bb9a4a1ba7ee79baa3d72874c022fd29ddcfdd2e2adc5",
+      "reference_sha256": "c50df107d53219b37e5a9e93234cf01f7a6833c85075f1b596a58886f242f098",
+      "front_normal": [
+        0,
+        0,
+        1
+      ],
+      "up_reference": [
+        1,
+        0,
+        0
+      ],
+      "view_origin": [
+        0.0,
+        50.0,
+        0.0
+      ],
+      "views": [
+        "FRONT",
+        "RIGHT",
+        "LEFT"
+      ],
+      "scale": 1,
+      "scale_evidence": "PDF title block",
+      "sections": [
+        {
+          "view": "FRONT",
+          "offset_mm": 0,
+          "label": "A-A"
+        }
+      ],
+      "auxiliary_view": null,
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it."
+      ]
+    },
+    {
+      "id": "Cubo+",
+      "step": "dataset/Cubo+.STEP",
+      "reference": "dataset/Cubo.pdf",
+      "step_sha256": "81b1405711aa300b1bb74d1a72716f3d580513f567442bcd7d3e0f2cef052338",
+      "reference_sha256": "9de9c059a2239beb9bbd0ada8d8cda136bea80a989ee9cc5e9a6fee664daae4c",
+      "front_normal": [
+        0,
+        0,
+        1
+      ],
+      "up_reference": [
+        0,
+        1,
+        0
+      ],
+      "view_origin": [
+        50.0,
+        50.0,
+        50.0
+      ],
+      "views": [
+        "FRONT",
+        "RIGHT",
+        "TOP"
+      ],
+      "scale": 0.5,
+      "scale_evidence": "PDF title block",
+      "sections": [],
+      "auxiliary_view": null,
+      "drafting": [],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it."
+      ]
+    },
+    {
+      "id": "Parallelepipedo+",
+      "step": "dataset/Parallelepipedo+.STEP",
+      "reference": "dataset/Parallelepipedo.pdf",
+      "step_sha256": "e002f165588100d5a5e7652bfdce577b0ea8ae5b22ec86a6f8b9c14366477702",
+      "reference_sha256": "a0c4ea2ad1b6ecd38974ed650d079bb21afbe0682960cbe6514759a05d026b14",
+      "front_normal": [
+        0,
+        0,
+        -1
+      ],
+      "up_reference": [
+        0,
+        1,
+        0
+      ],
+      "view_origin": [
+        50.0,
+        25.000000000000004,
+        25.0
+      ],
+      "views": [
+        "FRONT",
+        "LEFT",
+        "TOP"
+      ],
+      "scale": 1,
+      "scale_evidence": "PDF title block",
+      "sections": [],
+      "auxiliary_view": null,
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it."
+      ]
+    },
+    {
+      "id": "Pezzo a L+",
+      "step": "dataset/Pezzo a L+.STEP",
+      "reference": "dataset/Pezzo a L.pdf",
+      "step_sha256": "17539ff4effa0ce31b94c9edf08b980de63bbe576f1a32917e3188d0d2fea8b7",
+      "reference_sha256": "f39340b98fa31fec016bbdbdc0619da95bfab71627b9bbf56b2d668db316b431",
+      "front_normal": [
+        1,
+        0,
+        0
+      ],
+      "up_reference": [
+        0,
+        1,
+        0
+      ],
+      "view_origin": [
+        25.0,
+        50.0,
+        25.0
+      ],
+      "views": [
+        "FRONT",
+        "LEFT",
+        "TOP"
+      ],
+      "scale": 1,
+      "scale_evidence": "PDF title block",
+      "sections": [],
+      "auxiliary_view": null,
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it."
+      ]
+    },
+    {
+      "id": "pezzo con piano inclinato+",
+      "step": "dataset/pezzo con piano inclinato+.STEP",
+      "reference": "dataset/pezzo con piano inclinato.pdf",
+      "step_sha256": "75846df73688f4e7dd5285e73923b2951204db66a234acc84b86138b1faf7d8b",
+      "reference_sha256": "151307ee0d87e0c360936505068435b80b8db8652cdabe7037ba3b6079e30ed5",
+      "front_normal": [
+        0,
+        0,
+        1
+      ],
+      "up_reference": [
+        0,
+        1,
+        0
+      ],
+      "view_origin": [
+        37.50000000000001,
+        24.150635094610948,
+        25.0
+      ],
+      "views": [
+        "FRONT",
+        "RIGHT",
+        "TOP"
+      ],
+      "scale": 1,
+      "scale_evidence": "PDF title block",
+      "sections": [],
+      "auxiliary_view": {
+        "label": "A",
+        "status": "explicit auxiliary view; separate from canonical views; deferred from first comparison"
+      },
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it.",
+        "Auxiliary A is explicitly excluded from canonical comparison."
+      ]
+    },
+    {
+      "id": "Piastra con fori ciechi+",
+      "step": "dataset/Piastra con fori ciechi+.STEP",
+      "reference": "dataset/Piastra con fori ciechi.pdf",
+      "step_sha256": "51271197b7008705787d3e086839e63801567f39dc857b92685e625e5919c019",
+      "reference_sha256": "83546b3045a138e3b83b7e09d277b31fb95cfc7d90a6cd223facd1a7e0b7095b",
+      "front_normal": [
+        0,
+        1,
+        0
+      ],
+      "up_reference": [
+        1,
+        0,
+        0
+      ],
+      "view_origin": [
+        50.000000000000014,
+        5.000000000000002,
+        50.000000000000014
+      ],
+      "views": [
+        "FRONT",
+        "BOTTOM"
+      ],
+      "scale": 1,
+      "scale_evidence": "PDF title block",
+      "sections": [
+        {
+          "view": "BOTTOM",
+          "offset_mm": 0,
+          "label": "A-A"
+        }
+      ],
+      "auxiliary_view": null,
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it."
+      ]
+    },
+    {
+      "id": "Scala+",
+      "step": "dataset/Scala+.STEP",
+      "reference": "dataset/Scala.pdf",
+      "step_sha256": "08681f9482872243c6c31d6b0f950d3dccba9c02788d9631e1bdbfac31ac7883",
+      "reference_sha256": "969864e79f28b1bc0b030f73bad34f71ec62a3a109361613743e7431b474c479",
+      "front_normal": [
+        0,
+        0,
+        1
+      ],
+      "up_reference": [
+        0,
+        1,
+        0
+      ],
+      "view_origin": [
+        50.000000745057996,
+        50.0,
+        50.0
+      ],
+      "views": [
+        "FRONT",
+        "RIGHT",
+        "LEFT",
+        "TOP"
+      ],
+      "scale": 0.5,
+      "scale_evidence": "PDF title block",
+      "sections": [],
+      "auxiliary_view": null,
+      "drafting": [],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it."
+      ]
+    },
+    {
+      "id": "Componente valvola 1",
+      "step": "dataset/Componente valvola 1.STEP",
+      "reference": "dataset/Proiezione componente valvola 1.jpg",
+      "step_sha256": "d7b050b41c1e1046a3be2a0923a760f3fa36a02c3c35cea55f071de1560cf6e4",
+      "reference_sha256": "93a6054134ab42b8cd0b394013e5642b32aa4ba32bc552374cb81f458a7005b7",
+      "front_normal": [
+        0,
+        0,
+        -1
+      ],
+      "up_reference": [
+        0,
+        1,
+        0
+      ],
+      "view_origin": [
+        0.0,
+        -58.88759999999999,
+        0.0
+      ],
+      "views": [
+        "FRONT",
+        "RIGHT",
+        "LEFT",
+        "TOP",
+        "BOTTOM"
+      ],
+      "scale": 0.5,
+      "scale_evidence": "Uncalibrated raster: comparison scale 0.5, generated A3 sheet uses explicit fit candidates 0.5/0.25.",
+      "sections": [
+        {
+          "view": "FRONT",
+          "offset_mm": 0,
+          "label": "A-A"
+        }
+      ],
+      "auxiliary_view": null,
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK",
+        "PITCH_CIRCLE"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "sheet_fit_candidates": [
+        0.5,
+        0.25
+      ],
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it.",
+        "Dense hidden geometry and additional CAD-derived axes remain relative to the simplified raster reference."
+      ]
+    },
+    {
+      "id": "componente valvola 2",
+      "step": "dataset/componente valvola 2.STEP",
+      "reference": "dataset/Proiezione componente valvola 2.png",
+      "step_sha256": "9ad45658fbcacb6ac8023e3fb632fcb6b518a519e21ffbbff9d871ac6d2868b9",
+      "reference_sha256": "1a57b6b7dbe35804aca5743f026b68806a2f156671b927bfad1d9b145be750a0",
+      "front_normal": [
+        0,
+        -1,
+        0
+      ],
+      "up_reference": [
+        1,
+        0,
+        0
+      ],
+      "view_origin": [
+        0.0,
+        0.0,
+        0.8246000000000038
+      ],
+      "views": [
+        "FRONT",
+        "RIGHT",
+        "LEFT",
+        "BOTTOM"
+      ],
+      "scale": 0.5,
+      "scale_evidence": "Uncalibrated raster: comparison scale 0.5, generated A3 sheet uses explicit fit candidates 0.5/0.25.",
+      "sections": [
+        {
+          "view": "FRONT",
+          "offset_mm": 0,
+          "label": "A-A",
+          "additional": true
+        }
+      ],
+      "auxiliary_view": null,
+      "drafting": [
+        "CENTERLINE",
+        "CENTERMARK",
+        "PITCH_CIRCLE"
+      ],
+      "tangent_edges_policy": "removed_candidate",
+      "alignment_status": "reviewed: canonical silhouettes and declared section orientation aligned; reference annotation differences recorded",
+      "reference_notes": "Compare listed views only; reference annotations and excluded auxiliary view are separate residuals.",
+      "sheet_fit_candidates": [
+        0.5,
+        0.25
+      ],
+      "residuals": [
+        "Reference annotations, cutting-plane arrows and title-block composition are not reproduced.",
+        "Valid non-coincident hidden geometry is retained; reference drawings selectively omit it.",
+        "Dense hidden geometry and additional CAD-derived axes remain relative to the simplified raster reference."
+      ]
+    }
+  ]
+}

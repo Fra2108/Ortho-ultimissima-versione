@@ -1,0 +1,6 @@
+{
+  "results": [],
+  "errors": [
+    "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8765/\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at C:\\Users\\sager\\Documents\\Codex\\2026-09-08\\files-mentioned-by-the-user-read\\work\\OrthoLearn\\tools\\browser_smoke9.mjs:16:13"
+  ]
+}

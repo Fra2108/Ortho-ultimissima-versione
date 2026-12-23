@@ -1,0 +1,264 @@
+{
+  "python": "C:\\Users\\sager\\Documents\\Codex\\2026-09-08\\files-mentioned-by-the-user-read\\work\\OrthoLearn\\deliverables\\OrthoLearn_Candidate_2026-10-01\\runtime\\python.exe",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "date": "2026-10-02",
+  "method": "One serial trial per model. Fresh session cold, retained session warm. OS file cache uncontrolled. No HTTP/browser/startup in timings.",
+  "rows": [
+    {
+      "model": "Cilindro+",
+      "step_sha256": "6b73659cf3fecc3c789bb9a4a1ba7ee79baa3d72874c022fd29ddcfdd2e2adc5",
+      "cold": {
+        "wall_s": 0.14361320005264133,
+        "cpu_s": 0.125
+      },
+      "warm": {
+        "wall_s": 0.0034899000311270356,
+        "cpu_s": 0.0
+      },
+      "signature": "30e013421cae7f77f2fe99903cfa05f3882a021ca48881ab5b645f06c1c70da4",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.005743900022935122,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.03742529998999089,
+        "cpu_s": 0.03125
+      },
+      "preview_cached": {
+        "wall_s": 0.0006307000294327736,
+        "cpu_s": 0.0
+      },
+      "incremental_section": {
+        "wall_s": 0.13737150002270937,
+        "cpu_s": 0.125
+      },
+      "section_preserves_six_views": true
+    },
+    {
+      "model": "Cubo+",
+      "step_sha256": "81b1405711aa300b1bb74d1a72716f3d580513f567442bcd7d3e0f2cef052338",
+      "cold": {
+        "wall_s": 0.059051499993074685,
+        "cpu_s": 0.03125
+      },
+      "warm": {
+        "wall_s": 0.002240500005427748,
+        "cpu_s": 0.0
+      },
+      "signature": "d64099eed834b1827769efe6737208cf03a3f8658f00dee0bd59d3059e2fa8c5",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.0013675999944098294,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.0050969000440090895,
+        "cpu_s": 0.0
+      },
+      "preview_cached": {
+        "wall_s": 0.00033030001213774085,
+        "cpu_s": 0.0
+      }
+    },
+    {
+      "model": "Parallelepipedo+",
+      "step_sha256": "e002f165588100d5a5e7652bfdce577b0ea8ae5b22ec86a6f8b9c14366477702",
+      "cold": {
+        "wall_s": 0.07040510000661016,
+        "cpu_s": 0.046875
+      },
+      "warm": {
+        "wall_s": 0.0012781999539583921,
+        "cpu_s": 0.0
+      },
+      "signature": "eac89cc55b8dab3a881f9f466ccfe5d5f30ca6b8a9565bb1506e2ccd11c3f8fb",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.0016621000249870121,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.010522599972318858,
+        "cpu_s": 0.015625
+      },
+      "preview_cached": {
+        "wall_s": 0.0003809000481851399,
+        "cpu_s": 0.0
+      }
+    },
+    {
+      "model": "Pezzo a L+",
+      "step_sha256": "17539ff4effa0ce31b94c9edf08b980de63bbe576f1a32917e3188d0d2fea8b7",
+      "cold": {
+        "wall_s": 0.11736269999528304,
+        "cpu_s": 0.078125
+      },
+      "warm": {
+        "wall_s": 0.001630100014153868,
+        "cpu_s": 0.0
+      },
+      "signature": "bbdd8d8eea42a839cc1b80aa78800296b1626d38c7a1445a441fc448b3265e54",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.002373900031670928,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.016834900015965104,
+        "cpu_s": 0.03125
+      },
+      "preview_cached": {
+        "wall_s": 0.0004430999979376793,
+        "cpu_s": 0.0
+      }
+    },
+    {
+      "model": "pezzo con piano inclinato+",
+      "step_sha256": "75846df73688f4e7dd5285e73923b2951204db66a234acc84b86138b1faf7d8b",
+      "cold": {
+        "wall_s": 0.19742280000355095,
+        "cpu_s": 0.1875
+      },
+      "warm": {
+        "wall_s": 0.0020678999717347324,
+        "cpu_s": 0.0
+      },
+      "signature": "4b4b67395f973f556a6da6f8c3aee6c24a02d0aa9421b0a721e3cfb64bc34263",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.009618000010959804,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.02332789998035878,
+        "cpu_s": 0.015625
+      },
+      "preview_cached": {
+        "wall_s": 0.0004752000095322728,
+        "cpu_s": 0.0
+      }
+    },
+    {
+      "model": "Piastra con fori ciechi+",
+      "step_sha256": "51271197b7008705787d3e086839e63801567f39dc857b92685e625e5919c019",
+      "cold": {
+        "wall_s": 0.19721299997763708,
+        "cpu_s": 0.0625
+      },
+      "warm": {
+        "wall_s": 0.005177799961529672,
+        "cpu_s": 0.015625
+      },
+      "signature": "80456c70a7fe01a269a1cd1da9915c573244621a29840999f08c70be3bf5580c",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.005487399990670383,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.048603500006720424,
+        "cpu_s": 0.03125
+      },
+      "preview_cached": {
+        "wall_s": 0.000734600005671382,
+        "cpu_s": 0.0
+      },
+      "incremental_section": {
+        "wall_s": 0.17469339998206124,
+        "cpu_s": 0.078125
+      },
+      "section_preserves_six_views": true
+    },
+    {
+      "model": "Scala+",
+      "step_sha256": "08681f9482872243c6c31d6b0f950d3dccba9c02788d9631e1bdbfac31ac7883",
+      "cold": {
+        "wall_s": 0.17338210000889376,
+        "cpu_s": 0.125
+      },
+      "warm": {
+        "wall_s": 0.0018896000110544264,
+        "cpu_s": 0.0
+      },
+      "signature": "4c35919d9c32129fafcc0c5db3ed52ed184e1bf2c9280a8c90b6855386df4d61",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.003416899999137968,
+        "cpu_s": 0.0
+      },
+      "preview_first": {
+        "wall_s": 0.01709599996684119,
+        "cpu_s": 0.015625
+      },
+      "preview_cached": {
+        "wall_s": 0.0006404999876394868,
+        "cpu_s": 0.0
+      }
+    },
+    {
+      "model": "Componente valvola 1",
+      "step_sha256": "d7b050b41c1e1046a3be2a0923a760f3fa36a02c3c35cea55f071de1560cf6e4",
+      "cold": {
+        "wall_s": 79.10712339996826,
+        "cpu_s": 73.34375
+      },
+      "warm": {
+        "wall_s": 0.07883650000439957,
+        "cpu_s": 0.078125
+      },
+      "signature": "d2c0d528b7bef1e507e60cd74f144ee69d049ced8901a726878ad712d34df9c0",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.2966139999916777,
+        "cpu_s": 0.296875
+      },
+      "preview_first": {
+        "wall_s": 0.5721370000392199,
+        "cpu_s": 0.578125
+      },
+      "preview_cached": {
+        "wall_s": 0.01578370004426688,
+        "cpu_s": 0.015625
+      },
+      "incremental_section": {
+        "wall_s": 4.166206099966075,
+        "cpu_s": 4.0
+      },
+      "section_preserves_six_views": true
+    },
+    {
+      "model": "componente valvola 2",
+      "step_sha256": "9ad45658fbcacb6ac8023e3fb632fcb6b518a519e21ffbbff9d871ac6d2868b9",
+      "cold": {
+        "wall_s": 32.83914689999074,
+        "cpu_s": 30.28125
+      },
+      "warm": {
+        "wall_s": 0.02690910000819713,
+        "cpu_s": 0.015625
+      },
+      "signature": "0ec32398f85bded3eb3f238dc8480cc3eeae2f7589380df9e5a73df1241aa77e",
+      "exact_regression_pass": true,
+      "sheet_svg_pdf": {
+        "wall_s": 0.15299440000671893,
+        "cpu_s": 0.15625
+      },
+      "preview_first": {
+        "wall_s": 0.291008599975612,
+        "cpu_s": 0.296875
+      },
+      "preview_cached": {
+        "wall_s": 0.004838799999561161,
+        "cpu_s": 0.0
+      },
+      "incremental_section": {
+        "wall_s": 1.5532144000171684,
+        "cpu_s": 1.421875
+      },
+      "section_preserves_six_views": true
+    }
+  ],
+  "all_exact_regressions_pass": true,
+  "valve_cold_target_pass": false
+}

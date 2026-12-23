@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect width="100%" height="100%" fill="white"/>
+<g id="layer-OUTLINE-HIDDEN" data-kind="OUTLINE" data-visibility="HIDDEN">
+<polyline data-kind="OUTLINE" data-visibility="HIDDEN" points="165.0000,85.0000 175.0000,85.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="4 2"/>
+<polyline data-kind="OUTLINE" data-visibility="HIDDEN" points="165.0000,65.0000 175.0000,65.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="4 2"/>
+<polyline data-kind="OUTLINE" data-visibility="HIDDEN" points="245.0000,85.0000 255.0000,85.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="4 2"/>
+<polyline data-kind="OUTLINE" data-visibility="HIDDEN" points="245.0000,65.0000 255.0000,65.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="4 2"/>
+</g>
+<g id="layer-SHARP-HIDDEN" data-kind="SHARP" data-visibility="HIDDEN">
+<polyline data-kind="SHARP" data-visibility="HIDDEN" points="200.0000,170.0000 200.0000,160.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="4 2"/>
+<polyline data-kind="SHARP" data-visibility="HIDDEN" points="220.0000,170.0000 220.0000,160.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="4 2"/>
+</g>
+<g id="layer-CENTERLINE-VISIBLE" data-kind="CENTERLINE" data-visibility="VISIBLE">
+<polyline data-kind="CENTERLINE" data-visibility="VISIBLE" points="162.0000,75.0000 178.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="8 2 1 2"/>
+<polyline data-kind="CENTERLINE" data-visibility="VISIBLE" points="242.0000,75.0000 258.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="8 2 1 2"/>
+<polyline data-kind="CENTERLINE" data-visibility="VISIBLE" points="210.0000,173.0000 210.0000,157.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="8 2 1 2"/>
+</g>
+<g id="layer-CENTERMARK-VISIBLE" data-kind="CENTERMARK" data-visibility="VISIBLE">
+<polyline data-kind="CENTERMARK" data-visibility="VISIBLE" points="210.0000,88.0000 210.0000,62.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="8 2 1 2"/>
+<polyline data-kind="CENTERMARK" data-visibility="VISIBLE" points="197.0000,75.0000 223.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.18" stroke-dasharray="8 2 1 2"/>
+</g>
+<g id="layer-OUTLINE-VISIBLE" data-kind="OUTLINE" data-visibility="VISIBLE">
+<polyline data-kind="OUTLINE" data-visibility="VISIBLE" points="165.0000,50.0000 175.0000,50.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="OUTLINE" data-visibility="VISIBLE" points="245.0000,50.0000 255.0000,50.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+</g>
+<g id="layer-SHARP-VISIBLE" data-kind="SHARP" data-visibility="VISIBLE">
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="220.0000,75.0000 219.9069,73.6383 219.6292,72.3020 219.1721,71.0160 218.5442,69.8042 217.7571,68.6891 216.8255,67.6916 215.7668,66.8303 214.6007,66.1211 213.3488,65.5774 212.0346,65.2092 210.6824,65.0233 209.3176,65.0233 207.9654,65.2092 206.6512,65.5774 205.3993,66.1211 204.2332,66.8303 203.1745,67.6916 202.2429,68.6891 201.4558,69.8042 200.8279,71.0160 200.3708,72.3020 200.0931,73.6383 200.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="200.0000,75.0000 200.0931,76.3617 200.3708,77.6980 200.8279,78.9840 201.4558,80.1958 202.2429,81.3109 203.1745,82.3084 204.2332,83.1697 205.3993,83.8789 206.6512,84.4226 207.9654,84.7908 209.3176,84.9767 210.6824,84.9767 212.0346,84.7908 213.3488,84.4226 214.6007,83.8789 215.7668,83.1697 216.8255,82.3084 217.7571,81.3109 218.5442,80.1958 219.1721,78.9840 219.6292,77.6980 219.9069,76.3617 220.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,75.0000 234.9049,72.8211 234.6202,70.6588 234.1481,68.5295 233.4923,66.4495 232.6577,64.4345 231.6506,62.5000 230.4788,60.6606 229.1511,58.9303 227.6777,57.3223 226.0697,55.8489 224.3394,54.5212 222.5000,53.3494 220.5655,52.3423 218.5505,51.5077 216.4705,50.8519 214.3412,50.3798 212.1789,50.0951 210.0000,50.0000 207.8211,50.0951 205.6588,50.3798 203.5295,50.8519 201.4495,51.5077 199.4345,52.3423 197.5000,53.3494 195.6606,54.5212 193.9303,55.8489 192.3223,57.3223 190.8489,58.9303 189.5212,60.6606 188.3494,62.5000 187.3423,64.4345 186.5077,66.4495 185.8519,68.5295 185.3798,70.6588 185.0951,72.8211 185.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,150.0000 185.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,140.0000 185.0000,137.0711" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,137.0711 185.0000,130.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,130.0000 185.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,150.0000 235.0000,150.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,140.0000 235.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,150.0000 235.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,140.0000 235.0000,137.0711" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,137.0711 235.0000,130.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,130.0000 235.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="155.0000,140.0000 156.3053,139.9144 157.5882,139.6593 158.8268,139.2388 160.0000,138.6603 161.0876,137.9335 162.0711,137.0711" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="162.0711,137.0711 162.9335,136.0876 163.6603,135.0000 164.2388,133.8268 164.6593,132.5882 164.9144,131.3053 165.0000,130.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="155.0000,150.0000 156.9603,149.9037 158.9018,149.6157 160.8057,149.1388 162.6537,148.4776 164.4279,147.6384 166.1114,146.6294 167.6879,145.4602 169.1421,144.1421 170.4602,142.6879 171.6294,141.1114 172.6384,139.4279 173.4776,137.6537 174.1388,135.8057 174.6157,133.9018 174.9037,131.9603 175.0000,130.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="125.0000,150.0000 125.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="125.0000,150.0000 155.0000,150.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="125.0000,140.0000 155.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="165.0000,130.0000 165.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="165.0000,75.0000 165.0000,50.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="175.0000,130.0000 175.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="175.0000,75.0000 175.0000,50.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="255.0000,130.0000 255.0856,131.3053 255.3407,132.5882 255.7612,133.8268 256.3397,135.0000 257.0665,136.0876 257.9289,137.0711" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="257.9289,137.0711 258.9124,137.9335 260.0000,138.6603 261.1732,139.2388 262.4118,139.6593 263.6947,139.9144 265.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="245.0000,130.0000 245.0963,131.9603 245.3843,133.9018 245.8612,135.8057 246.5224,137.6537 247.3616,139.4279 248.3706,141.1114 249.5398,142.6879 250.8579,144.1421 252.3121,145.4602 253.8886,146.6294 255.5721,147.6384 257.3463,148.4776 259.1943,149.1388 261.0982,149.6157 263.0397,149.9037 265.0000,150.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="245.0000,130.0000 245.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="245.0000,75.0000 245.0000,50.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="255.0000,130.0000 255.0000,75.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="255.0000,75.0000 255.0000,50.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="265.0000,150.0000 295.0000,150.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="265.0000,140.0000 295.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="295.0000,150.0000 295.0000,140.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,210.0000 185.0000,180.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,180.0000 185.0000,172.9289" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,172.9289 185.0000,170.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,170.0000 185.0000,160.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,210.0000 235.0000,210.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,170.0000 235.0000,170.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="185.0000,160.0000 235.0000,160.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,210.0000 235.0000,180.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,180.0000 235.0000,172.9289" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,172.9289 235.0000,170.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+<polyline data-kind="SHARP" data-visibility="VISIBLE" points="235.0000,170.0000 235.0000,160.0000" fill="none" stroke="#182636" stroke-width="0.35"/>
+</g>
+<g id="layer-TITLE_BLOCK-VISIBLE" data-kind="TITLE_BLOCK" data-visibility="VISIBLE">
+<polyline data-kind="TITLE_BLOCK" data-visibility="VISIBLE" points="10.0000,287.0000 410.0000,287.0000 410.0000,10.0000 10.0000,10.0000 10.0000,287.0000" fill="none" stroke="#182636" stroke-width="0.18"/>
+<polyline data-kind="TITLE_BLOCK" data-visibility="VISIBLE" points="230.0000,287.0000 230.0000,250.0000 410.0000,250.0000" fill="none" stroke="#182636" stroke-width="0.18"/>
+<polyline data-kind="TITLE_BLOCK" data-visibility="VISIBLE" points="230.0000,259.0000 410.0000,259.0000" fill="none" stroke="#182636" stroke-width="0.18"/>
+<polyline data-kind="TITLE_BLOCK" data-visibility="VISIBLE" points="230.0000,278.0000 410.0000,278.0000" fill="none" stroke="#182636" stroke-width="0.18"/>
+<polyline data-kind="TITLE_BLOCK" data-visibility="VISIBLE" points="230.0000,269.0000 410.0000,269.0000" fill="none" stroke="#182636" stroke-width="0.18"/>
+<polyline data-kind="TITLE_BLOCK" data-visibility="VISIBLE" points="340.0000,287.0000 340.0000,269.0000" fill="none" stroke="#182636" stroke-width="0.18"/>
+</g>
+<text x="210" y="46" font-size="3" font-family="sans-serif" text-anchor="middle">FRONT</text>
+<text x="150" y="46" font-size="3" font-family="sans-serif" text-anchor="middle">RIGHT</text>
+<text x="270" y="46" font-size="3" font-family="sans-serif" text-anchor="middle">LEFT</text>
+<text x="210" y="156" font-size="3" font-family="sans-serif" text-anchor="middle">TOP</text>
+<text data-kind="TITLE_BLOCK" x="233" y="265" font-size="3" font-family="sans-serif">PEZZO A L+</text>
+<text data-kind="TITLE_BLOCK" x="233" y="275" font-size="3" font-family="sans-serif">Disegno: Pezzo a L+.STEP</text>
+<text data-kind="TITLE_BLOCK" x="343" y="275" font-size="3" font-family="sans-serif">Scala 1:1 | A3</text>
+<text data-kind="TITLE_BLOCK" x="233" y="284" font-size="3" font-family="sans-serif">OrthoLearn STANDARD_V1 | Primo diedro</text>
+<text data-kind="TITLE_BLOCK" x="343" y="284" font-size="3" font-family="sans-serif">Foglio 1/1 | BOZZA</text>
+<text data-kind="TITLE_BLOCK" x="233" y="256" font-size="3" font-family="sans-serif">Collaudo offline 2 ottobr | Laboratorio di Disegno Tecnico Indu</text>
+<text data-kind="TITLE_BLOCK" x="375" y="256" font-size="3" font-family="sans-serif">2026-10-02</text>
+</svg>

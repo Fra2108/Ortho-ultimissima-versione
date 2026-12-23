@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-04",
+  "ocp": "7.9.3.1.1",
+  "python": "3.12.9 (tags/v3.12.9:fdb8142, Feb  4 2025, 15:27:58) [MSC v.1942 64 bit (AMD64)]",
+  "native_parallel": true,
+  "use_obb": false,
+  "baseline_overlap_only": false,
+  "setup_import_s": 4.366187399951741,
+  "method": "Serial trials, fresh ModelSession and Python curve caches per cold trial; OS cache uncontrolled. Small Cut.Build counter wrapper included; no fixture capture.",
+  "rows": [
+    {
+      "model": "componente valvola 2",
+      "step_sha256": "9ad45658fbcacb6ac8023e3fb632fcb6b518a519e21ffbbff9d871ac6d2868b9",
+      "trials": [
+        {
+          "index": 0,
+          "cold_s": 49.643405099981464,
+          "cpu_s": 47.390625,
+          "cuts": 672,
+          "cut_s": 35.489568598684855,
+          "peak_bytes": 251928576,
+          "signature": "0ec32398f85bded3eb3f238dc8480cc3eeae2f7589380df9e5a73df1241aa77e",
+          "equivalent": true,
+          "warm_s": 0.028703800053335726,
+          "sheet_s": 0.07530789996962994,
+          "preview_first_s": 0.34781479998491704,
+          "preview_cached_s": 0.008100699982605875,
+          "section_s": 1.730099199921824
+        }
+      ],
+      "median_cold_s": 49.643405099981464,
+      "min_cold_s": 49.643405099981464,
+      "max_cold_s": 49.643405099981464
+    }
+  ]
+}

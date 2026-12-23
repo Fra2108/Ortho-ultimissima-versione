@@ -1,0 +1,38 @@
+{
+  "kind": "FROZEN_INPUT_STRESS_SLICE_ONLY",
+  "candidate_wall_including_external_selection_s": 0.13176159997237846,
+  "candidate_cpu_including_external_selection_s": 0.125,
+  "candidate_grouping_s": 0.028235999983735383,
+  "process_peak_bytes": 245284864,
+  "stress_phase_wall_s": [
+    {
+      "support_grouping_s": 0.0003572999848984182,
+      "bounds_and_events_s": 0.0010513999732211232
+    },
+    {
+      "support_grouping_s": 0.00044139998499304056,
+      "bounds_and_events_s": 0.0008488000021316111
+    },
+    {
+      "support_grouping_s": 0.0008390000439248979,
+      "bounds_and_events_s": 0.0010345999617129564
+    }
+  ],
+  "native_event_calls": {
+    "Cut.Build": 0,
+    "PaveFiller.Perform": 0,
+    "BooleanBuilder.Perform": 0,
+    "HLR.Update": 0,
+    "EdgeEdge.Perform": 3
+  },
+  "native_hlr_solves": 0,
+  "input_mode": "Existing exact HLR fixture; zero new solves, not a live full-path benchmark",
+  "controlled_AB": "NOT_RUN_CORRECTNESS_GATE_FAILED",
+  "preflight": "NOT_RUN_AB_NOT_AUTHORIZED_BY_CORRECTNESS_GATE",
+  "paired_speedup": null,
+  "full_front_wall": null,
+  "actual_speedup_claim": "NONE",
+  "production_Cuts_eliminated": 0,
+  "boolean_zero_scope": "Observed stress slice and support grouping only; no equivalent FRONT computed",
+  "memory_scope": "Process high-water including frozen input loading, read before report serialization"
+}

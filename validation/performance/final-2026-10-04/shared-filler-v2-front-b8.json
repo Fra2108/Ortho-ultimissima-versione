@@ -1,0 +1,273 @@
+{
+  "fixture": "validation/performance/final-2026-10-01/valve2/FRONT-input.zip",
+  "batch_size": 8,
+  "cuts": 130,
+  "replay_wall_s": 6.732442500069737,
+  "replay_cpu_s": 6.34375,
+  "baseline_build_s": 5.993177299736999,
+  "rows": [
+    {
+      "first_cut": 0,
+      "size": 8,
+      "filler_s": 0.004989900044165552,
+      "build_s": 0.0008955999510362744,
+      "baseline_build_s": 0.008921299828216434,
+      "mismatches": []
+    },
+    {
+      "first_cut": 8,
+      "size": 8,
+      "filler_s": 0.14131079998333007,
+      "build_s": 0.002291899872943759,
+      "baseline_build_s": 0.13920019997749478,
+      "mismatches": []
+    },
+    {
+      "first_cut": 16,
+      "size": 8,
+      "filler_s": 0.23016460007056594,
+      "build_s": 0.002487200079485774,
+      "baseline_build_s": 0.16518639994319528,
+      "mismatches": [
+        {
+          "cut": 18,
+          "before_count": 1,
+          "after_count": 3
+        },
+        {
+          "cut": 19,
+          "before_count": 1,
+          "after_count": 2
+        }
+      ]
+    },
+    {
+      "first_cut": 24,
+      "size": 8,
+      "filler_s": 0.9646331999683753,
+      "build_s": 0.0017417999915778637,
+      "baseline_build_s": 0.8115572000388056,
+      "mismatches": []
+    },
+    {
+      "first_cut": 32,
+      "size": 8,
+      "filler_s": 0.4599544999655336,
+      "build_s": 0.0011372995795682073,
+      "baseline_build_s": 0.42781949997879565,
+      "mismatches": []
+    },
+    {
+      "first_cut": 40,
+      "size": 8,
+      "filler_s": 0.039670900092460215,
+      "build_s": 0.0014932999620214105,
+      "baseline_build_s": 0.03067850018851459,
+      "mismatches": []
+    },
+    {
+      "first_cut": 48,
+      "size": 8,
+      "filler_s": 0.1302616000175476,
+      "build_s": 0.001747499918565154,
+      "baseline_build_s": 0.12169590010307729,
+      "mismatches": [
+        {
+          "cut": 50,
+          "before_count": 7,
+          "after_count": 9
+        },
+        {
+          "cut": 51,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 52,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 53,
+          "before_count": 1,
+          "after_count": 2
+        },
+        {
+          "cut": 54,
+          "before_count": 1,
+          "after_count": 2
+        },
+        {
+          "cut": 55,
+          "before_count": 3,
+          "after_count": 3
+        }
+      ]
+    },
+    {
+      "first_cut": 56,
+      "size": 8,
+      "filler_s": 0.04764829995110631,
+      "build_s": 0.0013331997906789184,
+      "baseline_build_s": 0.023593199905008078,
+      "mismatches": [
+        {
+          "cut": 56,
+          "before_count": 3,
+          "after_count": 5
+        },
+        {
+          "cut": 57,
+          "before_count": 3,
+          "after_count": 5
+        },
+        {
+          "cut": 58,
+          "before_count": 3,
+          "after_count": 5
+        },
+        {
+          "cut": 59,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 60,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 61,
+          "before_count": 1,
+          "after_count": 4
+        },
+        {
+          "cut": 62,
+          "before_count": 1,
+          "after_count": 4
+        }
+      ]
+    },
+    {
+      "first_cut": 64,
+      "size": 8,
+      "filler_s": 0.004820200032554567,
+      "build_s": 0.001227299915626645,
+      "baseline_build_s": 0.00828329985961318,
+      "mismatches": []
+    },
+    {
+      "first_cut": 72,
+      "size": 8,
+      "filler_s": 0.05524610006250441,
+      "build_s": 0.0010575000196695328,
+      "baseline_build_s": 0.011031699948944151,
+      "mismatches": [
+        {
+          "cut": 75,
+          "before_count": 5,
+          "after_count": 6
+        },
+        {
+          "cut": 76,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 77,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 78,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 79,
+          "before_count": 1,
+          "after_count": 1
+        }
+      ]
+    },
+    {
+      "first_cut": 80,
+      "size": 8,
+      "filler_s": 0.004292700090445578,
+      "build_s": 0.0008055999642238021,
+      "baseline_build_s": 0.012112900032661855,
+      "mismatches": [
+        {
+          "cut": 81,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 83,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 85,
+          "before_count": 1,
+          "after_count": 1
+        },
+        {
+          "cut": 87,
+          "before_count": 1,
+          "after_count": 1
+        }
+      ]
+    },
+    {
+      "first_cut": 88,
+      "size": 8,
+      "filler_s": 0.11967889999505132,
+      "build_s": 0.0031570999417454004,
+      "baseline_build_s": 0.11786589992698282,
+      "mismatches": []
+    },
+    {
+      "first_cut": 96,
+      "size": 8,
+      "filler_s": 1.953720899997279,
+      "build_s": 0.005144799943082035,
+      "baseline_build_s": 1.9603861999930814,
+      "mismatches": []
+    },
+    {
+      "first_cut": 104,
+      "size": 8,
+      "filler_s": 1.0330496999667957,
+      "build_s": 0.0025767000624909997,
+      "baseline_build_s": 0.7304557999596,
+      "mismatches": []
+    },
+    {
+      "first_cut": 112,
+      "size": 8,
+      "filler_s": 0.8521741000004113,
+      "build_s": 0.0014356998726725578,
+      "baseline_build_s": 0.9856300001265481,
+      "mismatches": []
+    },
+    {
+      "first_cut": 120,
+      "size": 8,
+      "filler_s": 0.4703284999122843,
+      "build_s": 0.003045799909159541,
+      "baseline_build_s": 0.27110969985369593,
+      "mismatches": []
+    },
+    {
+      "first_cut": 128,
+      "size": 2,
+      "filler_s": 0.08516020001843572,
+      "build_s": 0.00029740005265921354,
+      "baseline_build_s": 0.16764960007276386,
+      "mismatches": []
+    }
+  ],
+  "decision": "REJECT",
+  "limitation": "Replay timing excludes oracle capture. Matching fingerprints alone do not certify fuzzy equivalence."
+}

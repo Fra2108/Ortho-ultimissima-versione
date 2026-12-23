@@ -1,0 +1,1116 @@
+{
+  "correct": 230,
+  "total": 230,
+  "rows": [
+    {
+      "id": "valve1/0034",
+      "correct": true
+    },
+    {
+      "id": "valve1/0063",
+      "correct": true
+    },
+    {
+      "id": "valve1/0064",
+      "correct": true
+    },
+    {
+      "id": "valve1/0066",
+      "correct": true
+    },
+    {
+      "id": "valve1/0068",
+      "correct": true
+    },
+    {
+      "id": "valve1/0069",
+      "correct": true
+    },
+    {
+      "id": "valve1/0074",
+      "correct": true
+    },
+    {
+      "id": "valve1/0076",
+      "correct": true
+    },
+    {
+      "id": "valve1/0173",
+      "correct": true
+    },
+    {
+      "id": "valve1/0174",
+      "correct": true
+    },
+    {
+      "id": "valve1/0175",
+      "correct": true
+    },
+    {
+      "id": "valve1/0184",
+      "correct": true
+    },
+    {
+      "id": "valve1/0185",
+      "correct": true
+    },
+    {
+      "id": "valve1/0186",
+      "correct": true
+    },
+    {
+      "id": "valve1/0187",
+      "correct": true
+    },
+    {
+      "id": "valve1/0188",
+      "correct": true
+    },
+    {
+      "id": "valve1/0189",
+      "correct": true
+    },
+    {
+      "id": "valve1/0195",
+      "correct": true
+    },
+    {
+      "id": "valve1/0196",
+      "correct": true
+    },
+    {
+      "id": "valve1/0197",
+      "correct": true
+    },
+    {
+      "id": "valve1/0198",
+      "correct": true
+    },
+    {
+      "id": "valve1/0204",
+      "correct": true
+    },
+    {
+      "id": "valve1/0205",
+      "correct": true
+    },
+    {
+      "id": "valve1/0206",
+      "correct": true
+    },
+    {
+      "id": "valve1/0212",
+      "correct": true
+    },
+    {
+      "id": "valve1/0213",
+      "correct": true
+    },
+    {
+      "id": "valve1/0215",
+      "correct": true
+    },
+    {
+      "id": "valve1/0220",
+      "correct": true
+    },
+    {
+      "id": "valve1/0222",
+      "correct": true
+    },
+    {
+      "id": "valve1/0243",
+      "correct": true
+    },
+    {
+      "id": "valve1/0245",
+      "correct": true
+    },
+    {
+      "id": "valve1/0246",
+      "correct": true
+    },
+    {
+      "id": "valve1/0249",
+      "correct": true
+    },
+    {
+      "id": "valve1/0255",
+      "correct": true
+    },
+    {
+      "id": "valve1/0261",
+      "correct": true
+    },
+    {
+      "id": "valve1/0339",
+      "correct": true
+    },
+    {
+      "id": "valve1/0341",
+      "correct": true
+    },
+    {
+      "id": "valve1/0343",
+      "correct": true
+    },
+    {
+      "id": "valve1/0344",
+      "correct": true
+    },
+    {
+      "id": "valve1/0349",
+      "correct": true
+    },
+    {
+      "id": "valve1/0350",
+      "correct": true
+    },
+    {
+      "id": "valve1/0360",
+      "correct": true
+    },
+    {
+      "id": "valve1/0364",
+      "correct": true
+    },
+    {
+      "id": "valve1/0457",
+      "correct": true
+    },
+    {
+      "id": "valve1/0458",
+      "correct": true
+    },
+    {
+      "id": "valve1/0463",
+      "correct": true
+    },
+    {
+      "id": "valve1/0466",
+      "correct": true
+    },
+    {
+      "id": "valve1/0467",
+      "correct": true
+    },
+    {
+      "id": "valve1/0471",
+      "correct": true
+    },
+    {
+      "id": "valve1/0472",
+      "correct": true
+    },
+    {
+      "id": "valve1/0473",
+      "correct": true
+    },
+    {
+      "id": "valve1/0474",
+      "correct": true
+    },
+    {
+      "id": "valve1/0475",
+      "correct": true
+    },
+    {
+      "id": "valve1/0482",
+      "correct": true
+    },
+    {
+      "id": "valve1/0484",
+      "correct": true
+    },
+    {
+      "id": "valve1/0487",
+      "correct": true
+    },
+    {
+      "id": "valve1/0489",
+      "correct": true
+    },
+    {
+      "id": "valve1/0490",
+      "correct": true
+    },
+    {
+      "id": "valve1/0492",
+      "correct": true
+    },
+    {
+      "id": "valve1/0499",
+      "correct": true
+    },
+    {
+      "id": "valve1/0505",
+      "correct": true
+    },
+    {
+      "id": "valve1/0506",
+      "correct": true
+    },
+    {
+      "id": "valve1/0522",
+      "correct": true
+    },
+    {
+      "id": "valve1/0526",
+      "correct": true
+    },
+    {
+      "id": "valve1/0534",
+      "correct": true
+    },
+    {
+      "id": "valve1/0539",
+      "correct": true
+    },
+    {
+      "id": "valve1/0543",
+      "correct": true
+    },
+    {
+      "id": "valve1/0572",
+      "correct": true
+    },
+    {
+      "id": "valve1/0580",
+      "correct": true
+    },
+    {
+      "id": "valve1/0613",
+      "correct": true
+    },
+    {
+      "id": "valve1/0615",
+      "correct": true
+    },
+    {
+      "id": "valve1/0618",
+      "correct": true
+    },
+    {
+      "id": "valve1/0706",
+      "correct": true
+    },
+    {
+      "id": "valve1/0725",
+      "correct": true
+    },
+    {
+      "id": "valve1/0729",
+      "correct": true
+    },
+    {
+      "id": "valve1/0733",
+      "correct": true
+    },
+    {
+      "id": "valve1/0734",
+      "correct": true
+    },
+    {
+      "id": "valve1/0735",
+      "correct": true
+    },
+    {
+      "id": "valve1/0737",
+      "correct": true
+    },
+    {
+      "id": "valve1/0738",
+      "correct": true
+    },
+    {
+      "id": "valve1/0739",
+      "correct": true
+    },
+    {
+      "id": "valve1/0741",
+      "correct": true
+    },
+    {
+      "id": "valve1/0742",
+      "correct": true
+    },
+    {
+      "id": "valve1/0748",
+      "correct": true
+    },
+    {
+      "id": "valve1/0754",
+      "correct": true
+    },
+    {
+      "id": "valve1/0755",
+      "correct": true
+    },
+    {
+      "id": "valve1/0763",
+      "correct": true
+    },
+    {
+      "id": "valve1/0767",
+      "correct": true
+    },
+    {
+      "id": "valve1/0769",
+      "correct": true
+    },
+    {
+      "id": "valve1/0775",
+      "correct": true
+    },
+    {
+      "id": "valve1/0780",
+      "correct": true
+    },
+    {
+      "id": "valve1/0789",
+      "correct": true
+    },
+    {
+      "id": "valve1/0819",
+      "correct": true
+    },
+    {
+      "id": "valve1/0858",
+      "correct": true
+    },
+    {
+      "id": "valve1/0863",
+      "correct": true
+    },
+    {
+      "id": "valve1/0864",
+      "correct": true
+    },
+    {
+      "id": "valve1/0866",
+      "correct": true
+    },
+    {
+      "id": "valve1/0868",
+      "correct": true
+    },
+    {
+      "id": "valve1/0869",
+      "correct": true
+    },
+    {
+      "id": "valve1/0880",
+      "correct": true
+    },
+    {
+      "id": "valve1/0955",
+      "correct": true
+    },
+    {
+      "id": "valve1/0956",
+      "correct": true
+    },
+    {
+      "id": "valve1/0959",
+      "correct": true
+    },
+    {
+      "id": "valve1/0981",
+      "correct": true
+    },
+    {
+      "id": "valve1/0982",
+      "correct": true
+    },
+    {
+      "id": "valve1/0985",
+      "correct": true
+    },
+    {
+      "id": "valve1/0986",
+      "correct": true
+    },
+    {
+      "id": "valve1/0988",
+      "correct": true
+    },
+    {
+      "id": "valve1/0989",
+      "correct": true
+    },
+    {
+      "id": "valve1/0991",
+      "correct": true
+    },
+    {
+      "id": "valve1/0997",
+      "correct": true
+    },
+    {
+      "id": "valve1/0998",
+      "correct": true
+    },
+    {
+      "id": "valve1/1000",
+      "correct": true
+    },
+    {
+      "id": "valve1/1011",
+      "correct": true
+    },
+    {
+      "id": "valve1/1020",
+      "correct": true
+    },
+    {
+      "id": "valve1/1027",
+      "correct": true
+    },
+    {
+      "id": "valve1/1029",
+      "correct": true
+    },
+    {
+      "id": "valve1/1036",
+      "correct": true
+    },
+    {
+      "id": "valve1/1037",
+      "correct": true
+    },
+    {
+      "id": "valve1/1122",
+      "correct": true
+    },
+    {
+      "id": "valve1/1176",
+      "correct": true
+    },
+    {
+      "id": "valve1/1179",
+      "correct": true
+    },
+    {
+      "id": "valve1/1368",
+      "correct": true
+    },
+    {
+      "id": "valve1/1369",
+      "correct": true
+    },
+    {
+      "id": "valve2/0015",
+      "correct": true
+    },
+    {
+      "id": "valve2/0021",
+      "correct": true
+    },
+    {
+      "id": "valve2/0026",
+      "correct": true
+    },
+    {
+      "id": "valve2/0028",
+      "correct": true
+    },
+    {
+      "id": "valve2/0029",
+      "correct": true
+    },
+    {
+      "id": "valve2/0032",
+      "correct": true
+    },
+    {
+      "id": "valve2/0034",
+      "correct": true
+    },
+    {
+      "id": "valve2/0037",
+      "correct": true
+    },
+    {
+      "id": "valve2/0038",
+      "correct": true
+    },
+    {
+      "id": "valve2/0095",
+      "correct": true
+    },
+    {
+      "id": "valve2/0096",
+      "correct": true
+    },
+    {
+      "id": "valve2/0097",
+      "correct": true
+    },
+    {
+      "id": "valve2/0100",
+      "correct": true
+    },
+    {
+      "id": "valve2/0101",
+      "correct": true
+    },
+    {
+      "id": "valve2/0102",
+      "correct": true
+    },
+    {
+      "id": "valve2/0103",
+      "correct": true
+    },
+    {
+      "id": "valve2/0104",
+      "correct": true
+    },
+    {
+      "id": "valve2/0105",
+      "correct": true
+    },
+    {
+      "id": "valve2/0110",
+      "correct": true
+    },
+    {
+      "id": "valve2/0113",
+      "correct": true
+    },
+    {
+      "id": "valve2/0114",
+      "correct": true
+    },
+    {
+      "id": "valve2/0115",
+      "correct": true
+    },
+    {
+      "id": "valve2/0116",
+      "correct": true
+    },
+    {
+      "id": "valve2/0117",
+      "correct": true
+    },
+    {
+      "id": "valve2/0123",
+      "correct": true
+    },
+    {
+      "id": "valve2/0140",
+      "correct": true
+    },
+    {
+      "id": "valve2/0144",
+      "correct": true
+    },
+    {
+      "id": "valve2/0146",
+      "correct": true
+    },
+    {
+      "id": "valve2/0156",
+      "correct": true
+    },
+    {
+      "id": "valve2/0159",
+      "correct": true
+    },
+    {
+      "id": "valve2/0162",
+      "correct": true
+    },
+    {
+      "id": "valve2/0163",
+      "correct": true
+    },
+    {
+      "id": "valve2/0164",
+      "correct": true
+    },
+    {
+      "id": "valve2/0165",
+      "correct": true
+    },
+    {
+      "id": "valve2/0169",
+      "correct": true
+    },
+    {
+      "id": "valve2/0228",
+      "correct": true
+    },
+    {
+      "id": "valve2/0229",
+      "correct": true
+    },
+    {
+      "id": "valve2/0230",
+      "correct": true
+    },
+    {
+      "id": "valve2/0231",
+      "correct": true
+    },
+    {
+      "id": "valve2/0232",
+      "correct": true
+    },
+    {
+      "id": "valve2/0233",
+      "correct": true
+    },
+    {
+      "id": "valve2/0236",
+      "correct": true
+    },
+    {
+      "id": "valve2/0237",
+      "correct": true
+    },
+    {
+      "id": "valve2/0240",
+      "correct": true
+    },
+    {
+      "id": "valve2/0242",
+      "correct": true
+    },
+    {
+      "id": "valve2/0245",
+      "correct": true
+    },
+    {
+      "id": "valve2/0246",
+      "correct": true
+    },
+    {
+      "id": "valve2/0247",
+      "correct": true
+    },
+    {
+      "id": "valve2/0248",
+      "correct": true
+    },
+    {
+      "id": "valve2/0249",
+      "correct": true
+    },
+    {
+      "id": "valve2/0253",
+      "correct": true
+    },
+    {
+      "id": "valve2/0254",
+      "correct": true
+    },
+    {
+      "id": "valve2/0255",
+      "correct": true
+    },
+    {
+      "id": "valve2/0410",
+      "correct": true
+    },
+    {
+      "id": "valve2/0415",
+      "correct": true
+    },
+    {
+      "id": "valve2/0417",
+      "correct": true
+    },
+    {
+      "id": "valve2/0418",
+      "correct": true
+    },
+    {
+      "id": "valve2/0419",
+      "correct": true
+    },
+    {
+      "id": "valve2/0420",
+      "correct": true
+    },
+    {
+      "id": "valve2/0422",
+      "correct": true
+    },
+    {
+      "id": "valve2/0423",
+      "correct": true
+    },
+    {
+      "id": "valve2/0426",
+      "correct": true
+    },
+    {
+      "id": "valve2/0427",
+      "correct": true
+    },
+    {
+      "id": "valve2/0430",
+      "correct": true
+    },
+    {
+      "id": "valve2/0431",
+      "correct": true
+    },
+    {
+      "id": "valve2/0494",
+      "correct": true
+    },
+    {
+      "id": "valve2/0495",
+      "correct": true
+    },
+    {
+      "id": "valve2/0497",
+      "correct": true
+    },
+    {
+      "id": "valve2/0498",
+      "correct": true
+    },
+    {
+      "id": "valve2/0499",
+      "correct": true
+    },
+    {
+      "id": "valve2/0500",
+      "correct": true
+    },
+    {
+      "id": "valve2/0502",
+      "correct": true
+    },
+    {
+      "id": "valve2/0503",
+      "correct": true
+    },
+    {
+      "id": "valve2/0508",
+      "correct": true
+    },
+    {
+      "id": "valve2/0511",
+      "correct": true
+    },
+    {
+      "id": "valve2/0514",
+      "correct": true
+    },
+    {
+      "id": "valve2/0515",
+      "correct": true
+    },
+    {
+      "id": "valve2/0516",
+      "correct": true
+    },
+    {
+      "id": "valve2/0521",
+      "correct": true
+    },
+    {
+      "id": "valve2/0522",
+      "correct": true
+    },
+    {
+      "id": "valve2/0542",
+      "correct": true
+    },
+    {
+      "id": "valve2/0554",
+      "correct": true
+    },
+    {
+      "id": "valve2/0557",
+      "correct": true
+    },
+    {
+      "id": "valve2/0558",
+      "correct": true
+    },
+    {
+      "id": "valve2/0563",
+      "correct": true
+    },
+    {
+      "id": "valve2/0564",
+      "correct": true
+    },
+    {
+      "id": "valve2/0569",
+      "correct": true
+    },
+    {
+      "id": "valve2/0631",
+      "correct": true
+    },
+    {
+      "id": "valve2/0632",
+      "correct": true
+    },
+    {
+      "id": "valve2/0633",
+      "correct": true
+    },
+    {
+      "id": "valve2/0634",
+      "correct": true
+    },
+    {
+      "id": "valve2/0636",
+      "correct": true
+    },
+    {
+      "id": "valve2/0637",
+      "correct": true
+    },
+    {
+      "id": "valve2/0638",
+      "correct": true
+    },
+    {
+      "id": "valve2/0639",
+      "correct": true
+    },
+    {
+      "id": "valve2/0641",
+      "correct": true
+    },
+    {
+      "id": "valve2/0642",
+      "correct": true
+    },
+    {
+      "id": "valve2/0649",
+      "correct": true
+    },
+    {
+      "id": "valve2/0650",
+      "correct": true
+    },
+    {
+      "id": "valve2/0651",
+      "correct": true
+    },
+    {
+      "id": "valve2/0652",
+      "correct": true
+    },
+    {
+      "id": "valve2/0653",
+      "correct": true
+    },
+    {
+      "id": "valve2/0655",
+      "correct": true
+    },
+    {
+      "id": "valve2/0656",
+      "correct": true
+    },
+    {
+      "id": "valve2/0662",
+      "correct": true
+    },
+    {
+      "id": "valve2/0663",
+      "correct": true
+    }
+  ],
+  "diagnostic_box_cache": true,
+  "executable_wall_s": 190.09436489990912,
+  "phases": {
+    "BOPAlgo_PaveFiller::CheckSelfInterference": {
+      "calls": 230,
+      "inclusive_wall_s": 0.007019299999999998,
+      "exclusive_wall_s": 0.007019299999999998
+    },
+    "BOPAlgo_PaveFiller::FillShrunkData": {
+      "calls": 5468,
+      "inclusive_wall_s": 0.5852527,
+      "exclusive_wall_s": 0.5852527
+    },
+    "BOPAlgo_PaveFiller::ForceInterfEE": {
+      "calls": 230,
+      "inclusive_wall_s": 102.06097880000002,
+      "exclusive_wall_s": 1.6590126000000005
+    },
+    "BOPAlgo_PaveFiller::ForceInterfEF": {
+      "calls": 460,
+      "inclusive_wall_s": 0.1985982,
+      "exclusive_wall_s": 0.02122739999999998
+    },
+    "BOPAlgo_PaveFiller::Init": {
+      "calls": 230,
+      "inclusive_wall_s": 0.06962440000000002,
+      "exclusive_wall_s": 0.06962440000000002
+    },
+    "BOPAlgo_PaveFiller::MakeBlocks": {
+      "calls": 230,
+      "inclusive_wall_s": 0.00010649999999999966,
+      "exclusive_wall_s": 0.00010649999999999966
+    },
+    "BOPAlgo_PaveFiller::MakePCurves": {
+      "calls": 230,
+      "inclusive_wall_s": 0.006837599999999998,
+      "exclusive_wall_s": 0.006837599999999998
+    },
+    "BOPAlgo_PaveFiller::MakeSplitEdges": {
+      "calls": 230,
+      "inclusive_wall_s": 0.2275977,
+      "exclusive_wall_s": 0.22730340000000013
+    },
+    "BOPAlgo_PaveFiller::PerformEE": {
+      "calls": 230,
+      "inclusive_wall_s": 83.53078009999999,
+      "exclusive_wall_s": 1.716746600000002
+    },
+    "BOPAlgo_PaveFiller::PerformEF": {
+      "calls": 230,
+      "inclusive_wall_s": 0.00027819999999999993,
+      "exclusive_wall_s": 0.00021389999999999934
+    },
+    "BOPAlgo_PaveFiller::PerformFF": {
+      "calls": 230,
+      "inclusive_wall_s": 0.0005857999999999998,
+      "exclusive_wall_s": 0.0005857999999999998
+    },
+    "BOPAlgo_PaveFiller::PerformInternal": {
+      "calls": 230,
+      "inclusive_wall_s": 186.40758510000003,
+      "exclusive_wall_s": 0.007735599999999322
+    },
+    "BOPAlgo_PaveFiller::PerformNewVertices": {
+      "calls": 230,
+      "inclusive_wall_s": 0.23322290000000012,
+      "exclusive_wall_s": 0.0974732000000002
+    },
+    "BOPAlgo_PaveFiller::PerformVE": {
+      "calls": 361,
+      "inclusive_wall_s": 0.3680897000000003,
+      "exclusive_wall_s": 0.08144500000000002
+    },
+    "BOPAlgo_PaveFiller::PerformVF": {
+      "calls": 361,
+      "inclusive_wall_s": 0.0012354000000000002,
+      "exclusive_wall_s": 0.0012354000000000002
+    },
+    "BOPAlgo_PaveFiller::PerformVV": {
+      "calls": 361,
+      "inclusive_wall_s": 0.018914499999999997,
+      "exclusive_wall_s": 0.018914499999999997
+    },
+    "BOPAlgo_PaveFiller::Prepare": {
+      "calls": 230,
+      "inclusive_wall_s": 6.17e-05,
+      "exclusive_wall_s": 6.17e-05
+    },
+    "BOPAlgo_PaveFiller::ProcessDE": {
+      "calls": 230,
+      "inclusive_wall_s": 0.00016479999999999978,
+      "exclusive_wall_s": 0.00016479999999999978
+    },
+    "BOPAlgo_PaveFiller::RemoveMicroEdges": {
+      "calls": 230,
+      "inclusive_wall_s": 0.0011885000000000008,
+      "exclusive_wall_s": 0.0011768000000000008
+    },
+    "BOPAlgo_PaveFiller::RepeatIntersection": {
+      "calls": 230,
+      "inclusive_wall_s": 0.048600299999999985,
+      "exclusive_wall_s": 0.004238699999999998
+    },
+    "BOPAlgo_PaveFiller::UpdateBlocksWithSharedVertices": {
+      "calls": 230,
+      "inclusive_wall_s": 3.270000000000002e-05,
+      "exclusive_wall_s": 3.270000000000002e-05
+    },
+    "BOPAlgo_PaveFiller::UpdateInterfsWithSDVertices": {
+      "calls": 591,
+      "inclusive_wall_s": 0.0005014000000000004,
+      "exclusive_wall_s": 0.0005014000000000004
+    },
+    "BOPAlgo_PaveFiller::UpdatePaveBlocksWithSDVertices": {
+      "calls": 1773,
+      "inclusive_wall_s": 0.0016482999999999984,
+      "exclusive_wall_s": 0.0016482999999999984
+    },
+    "BOPAlgo_PaveFiller::UpdateVerticesOfCB": {
+      "calls": 230,
+      "inclusive_wall_s": 0.0002212999999999996,
+      "exclusive_wall_s": 0.0002212999999999996
+    },
+    "EdgeEdgeHelper::BndBuildBox": {
+      "calls": 1499654,
+      "inclusive_wall_s": 18.377585200000212,
+      "exclusive_wall_s": 18.377585200000212
+    },
+    "EdgeEdgeHelper::DistPC": {
+      "calls": 10538725,
+      "inclusive_wall_s": 268.98129679999437,
+      "exclusive_wall_s": 151.20662509998022
+    },
+    "EdgeEdgeHelper::FindDistPC": {
+      "calls": 271158,
+      "inclusive_wall_s": 121.85873779999999,
+      "exclusive_wall_s": 1.6961456999999978
+    },
+    "EdgeEdgeHelper::ResolutionCoeff": {
+      "calls": 5266,
+      "inclusive_wall_s": 0.001062000000000001,
+      "exclusive_wall_s": 0.001062000000000001
+    },
+    "IntTools_EdgeEdge::FindSolutions": {
+      "calls": 324226,
+      "inclusive_wall_s": 796.6177707999997,
+      "exclusive_wall_s": 9.917924399999995
+    },
+    "IntTools_EdgeEdge::IsCoincident": {
+      "calls": 1438,
+      "inclusive_wall_s": 0.5460577999999999,
+      "exclusive_wall_s": 0.5460577999999999
+    },
+    "IntTools_EdgeEdge::MergeSolutions": {
+      "calls": 2261,
+      "inclusive_wall_s": 50.300916800000046,
+      "exclusive_wall_s": 0.07992599999999973
+    },
+    "IntTools_EdgeEdge::Perform": {
+      "calls": 2633,
+      "inclusive_wall_s": 181.89272929999996,
+      "exclusive_wall_s": 0.015953900000000333
+    },
+    "IntTools_EdgeEdge::Prepare": {
+      "calls": 2633,
+      "inclusive_wall_s": 0.052511200000000015,
+      "exclusive_wall_s": 0.05144920000000002
+    },
+    "BOPAlgo_PaveFiller::TreatNewVertices": {
+      "calls": 187,
+      "inclusive_wall_s": 0.006076199999999998,
+      "exclusive_wall_s": 0.006076199999999998
+    }
+  },
+  "environment_before": {
+    "snapshot": "{\"Name\":\"Intel(R) Core(TM) i7-6650U CPU @ 2.20GHz\",\"NumberOfCores\":2,\"NumberOfLogicalProcessors\":4,\"CurrentClockSpeed\":2208,\"MaxClockSpeed\":2208}\n{\"BatteryStatus\":2,\"EstimatedChargeRemaining\":77}\nGUID combinazione risparmio energia: 381b4222-f694-41f0-9685-ff5bb260df2e  (Bilanciato)[{\"Name\":\"MoUsoCoreWorker.exe\",\"ProcessId\":7124},{\"Name\":\"python.exe\",\"ProcessId\":6252},{\"Name\":\"python.exe\",\"ProcessId\":6064}]\n",
+    "errors": "",
+    "temperature": "unavailable",
+    "thermal_throttling": "not measured",
+    "clock_note": "WMI clock snapshot is not a continuous effective-frequency measurement"
+  },
+  "environment_after": {
+    "snapshot": "{\"Name\":\"Intel(R) Core(TM) i7-6650U CPU @ 2.20GHz\",\"NumberOfCores\":2,\"NumberOfLogicalProcessors\":4,\"CurrentClockSpeed\":2208,\"MaxClockSpeed\":2208}\n{\"BatteryStatus\":2,\"EstimatedChargeRemaining\":78}\nGUID combinazione risparmio energia: 381b4222-f694-41f0-9685-ff5bb260df2e  (Bilanciato)[{\"Name\":\"MoUsoCoreWorker.exe\",\"ProcessId\":7124},{\"Name\":\"python.exe\",\"ProcessId\":6252},{\"Name\":\"python.exe\",\"ProcessId\":6064}]\n",
+    "errors": "",
+    "temperature": "unavailable",
+    "thermal_throttling": "not measured",
+    "clock_note": "WMI clock snapshot is not a continuous effective-frequency measurement"
+  },
+  "method": "Separate OCCT 7.9.3 Release build, MSVC v145, native serial, TBB off; production OCP remains untouched. Recursive scopes aggregate wall times in memory and flush once per outer operation. Instrumentation adds overhead; do not compare total directly with production speed.",
+  "phase_cpu_note": "CPU is recorded per native operation in stdout.tsv; recursive phase scopes collect wall only to limit instrumentation overhead."
+}

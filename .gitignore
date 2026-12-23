@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.venv-profile/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+node_modules/
+npm-cache/
+.frontend-tooling/
+tmp/
+ortholearn-*/

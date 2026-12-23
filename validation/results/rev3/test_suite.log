@@ -1,0 +1,648 @@
+
+> ortholearn@5.0.0 test
+> tsx --test --test-concurrency=1 server/cad/*.test.ts
+
+TAP version 13
+# Subtest: G01: four consecutive quarters form exact 2pi loop without fifth quarter or shrinking opposite arcs
+ok 1 - G01: four consecutive quarters form exact 2pi loop without fifth quarter or shrinking opposite arcs
+  ---
+  duration_ms: 1.892715
+  type: 'test'
+  ...
+# Subtest: G02: two disjoint arcs on same circular support both survive interval resolution and relevance
+ok 2 - G02: two disjoint arcs on same circular support both survive interval resolution and relevance
+  ---
+  duration_ms: 4.241649
+  type: 'test'
+  ...
+# Subtest: G03: partial overlap between VISIBLE and HIDDEN arcs splits uncovered hidden span strictly
+ok 3 - G03: partial overlap between VISIBLE and HIDDEN arcs splits uncovered hidden span strictly
+  ---
+  duration_ms: 0.571706
+  type: 'test'
+  ...
+# Subtest: G04: close distinct concentric circles (0.3mm delta) and close parallel axes (0.3mm) never falsely merge
+ok 4 - G04: close distinct concentric circles (0.3mm delta) and close parallel axes (0.3mm) never falsely merge
+  ---
+  duration_ms: 1.046135
+  type: 'test'
+  ...
+# Subtest: G05: topology graph detects closed loop gaps of 0.1, 1.5, 20mm while accepting valid T-junctions
+ok 5 - G05: topology graph detects closed loop gaps of 0.1, 1.5, 20mm while accepting valid T-junctions
+  ---
+  duration_ms: 2.000295
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 2                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_sphere_1796407578063_87653.step(32 ents)  Write  Done
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 2                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_torus_1796407578141_869123.step(78 ents)  Write  Done
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_fillet_box_1796407578271_638549.step(611 ents)  Write  Done
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_two_body_1796407580632_682624.step(726 ents)  Write  Done
+# Subtest: G06: sphere, torus, and filleted box silhouettes and analytic curves via real OCCT HLR
+ok 6 - G06: sphere, torus, and filleted box silhouettes and analytic curves via real OCCT HLR
+  ---
+  duration_ms: 2964.934592
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_through_blind_1796407580841_955741.step(524 ents)  Write  Done
+# Subtest: G07: two-body front occluder splits back plate lines into exact visible/hidden/visible intervals
+ok 7 - G07: two-body front occluder splits back plate lines into exact visible/hidden/visible intervals
+  ---
+  duration_ms: 115.663071
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_box_through_1796407580996_638244.step(434 ents)  Write  Done
+# Subtest: G08: through hole vs blind bore distinguished by independent oracle and OCCT ray occlusion
+ok 8 - G08: through hole vs blind bore distinguished by independent oracle and OCCT ray occlusion
+  ---
+  duration_ms: 208.976795
+  type: 'test'
+  ...
+# Subtest: G09: sub-0.35mm visible sliver (0.22mm) between two hidden intervals survives interval coverage and relevance
+ok 9 - G09: sub-0.35mm visible sliver (0.22mm) between two hidden intervals survives interval coverage and relevance
+  ---
+  duration_ms: 1.487243
+  type: 'test'
+  ...
+# Subtest: G10: tangent fillet boundaries vs seams remain semantically distinct and silhouette stays preserved
+ok 10 - G10: tangent fillet boundaries vs seams remain semantically distinct and silhouette stays preserved
+  ---
+  duration_ms: 1.14512
+  type: 'test'
+  ...
+# Subtest: G11: mixed hole diameters Ø6 and Ø12 on same PCD recognized with all memberships preserved
+ok 11 - G11: mixed hole diameters Ø6 and Ø12 on same PCD recognized with all memberships preserved
+  ---
+  duration_ms: 2.069587
+  type: 'test'
+  ...
+# Subtest: G12: rectangular flange at 0°, 30°, 90° and 3 arbitrary holes never produce spurious PCD
+ok 12 - G12: rectangular flange at 0°, 30°, 90° and 3 arbitrary holes never produce spurious PCD
+  ---
+  duration_ms: 1.687064
+  type: 'test'
+  ...
+# Subtest: G13: two concentric PCDs differing by 3.0mm (R=24 and R=27) are both preserved
+ok 13 - G13: two concentric PCDs differing by 3.0mm (R=24 and R=27) are both preserved
+  ---
+  duration_ms: 1.539052
+  type: 'test'
+  ...
+# Subtest: G14: coaxial bores on two separated walls share 1 axial group and 1 polar position without merging 3D features
+ok 14 - G14: coaxial bores on two separated walls share 1 axial group and 1 polar position without merging 3D features
+  ---
+  duration_ms: 1.687255
+  type: 'test'
+  ...
+# Subtest: G15: interrupted keyway bore preserves exact geometric center axis and never falsely closes open bore profile
+ok 15 - G15: interrupted keyway bore preserves exact geometric center axis and never falsely closes open bore profile
+  ---
+  duration_ms: 0.433473
+  type: 'test'
+  ...
+# Subtest: G16: PITCH_CIRCLE outside material contour is preserved without physical clipping
+ok 16 - G16: PITCH_CIRCLE outside material contour is preserved without physical clipping
+  ---
+  duration_ms: 0.718799
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_rotated_1796407582263_830147.step(434 ents)  Write  Done
+# Subtest: G17: mixed backend and explicit mesh fallback never report exact certified validation PASS
+ok 17 - G17: mixed backend and explicit mesh fallback never report exact certified validation PASS
+  ---
+  duration_ms: 1266.828072
+  type: 'test'
+  ...
+# Subtest: G18: rigid rotated/translated CAD model invariant dimensions across 1:2, 1:1, 2:1 sheet scales
+ok 18 - G18: rigid rotated/translated CAD model invariant dimensions across 1:2, 1:1, 2:1 sheet scales
+  ---
+  duration_ms: 1540.75247
+  type: 'test'
+  ...
+# Subtest: G19: first-angle sheet preserves view identity, viewing directions, and quadrant layout
+ok 19 - G19: first-angle sheet preserves view identity, viewing directions, and quadrant layout
+  ---
+  duration_ms: 68.568474
+  type: 'test'
+  ...
+# Subtest: G20: opposite views FRONT vs REAR compute HLR visibility independently (not mirrored outlines)
+ok 20 - G20: opposite views FRONT vs REAR compute HLR visibility independently (not mirrored outlines)
+  ---
+  duration_ms: 122.796618
+  type: 'test'
+  ...
+# Subtest: G21: section cut hatches strictly solid material and leaves through bore unhatched
+ok 21 - G21: section cut hatches strictly solid material and leaves through bore unhatched
+  ---
+  duration_ms: 110.801832
+  type: 'test'
+  ...
+# Subtest: G22: display toggles (hidden, dimensions, labels, render_profile) preserve underlying raw curves & drafting
+ok 22 - G22: display toggles (hidden, dimensions, labels, render_profile) preserve underlying raw curves & drafting
+  ---
+  duration_ms: 2.294451
+  type: 'test'
+  ...
+# Subtest: G23: PaperScene unifies strokes, millimeter dashes, SVG audit, and valid PDF-1.4 export
+ok 23 - G23: PaperScene unifies strokes, millimeter dashes, SVG audit, and valid PDF-1.4 export
+  ---
+  duration_ms: 13.017723
+  type: 'test'
+  ...
+# Subtest: G24: sequential vs parallel OCCT view execution returns deterministic identical curve counts
+ok 24 - G24: sequential vs parallel OCCT view execution returns deterministic identical curve counts
+  ---
+  duration_ms: 63.813842
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_pcd_flange_1796407584346_802721.step(538 ents)  Write  Done
+# Subtest: G25: changing orientation invalidates view projections without stale cache, while style switch avoids HLR
+ok 25 - G25: changing orientation invalidates view projections without stale cache, while style switch avoids HLR
+  ---
+  duration_ms: 114.643281
+  type: 'test'
+  ...
+# Subtest: G26: cancelling a job cleans up gracefully and leaves backend healthy for subsequent jobs
+ok 26 - G26: cancelling a job cleans up gracefully and leaves backend healthy for subsequent jobs
+  ---
+  duration_ms: 13.392759
+  type: 'test'
+  ...
+# Subtest: G27: synthetic parametric flange with random unseen filename executes real OCCT backend
+ok 27 - G27: synthetic parametric flange with random unseen filename executes real OCCT backend
+  ---
+  duration_ms: 206.75349
+  type: 'test'
+  ...
+# Subtest: G28: lease tracking and repeated import/project/release cycles keep unleased cache bounded
+ok 28 - G28: lease tracking and repeated import/project/release cycles keep unleased cache bounded
+  ---
+  duration_ms: 16.906088
+  type: 'test'
+  ...
+# Subtest: G29: Trilobato originale (Componente_2_proiezioni.pdf)
+ok 29 - G29: Trilobato originale (Componente_2_proiezioni.pdf) # SKIP NOT_RUN: Componente_2.step non presente in validation/dataset/
+  ---
+  duration_ms: 0.17865
+  type: 'test'
+  ...
+# Subtest: G30: Forcella originale (Componente_1_proiezioni.pdf)
+ok 30 - G30: Forcella originale (Componente_1_proiezioni.pdf) # SKIP NOT_RUN: Componente_1.step non presente in validation/dataset/
+  ---
+  duration_ms: 0.076968
+  type: 'test'
+  ...
+# Subtest: G31: Disco originale (Componente_3_proiezioni.pdf)
+ok 31 - G31: Disco originale (Componente_3_proiezioni.pdf) # SKIP NOT_RUN: Componente_3.step non presente in validation/dataset/
+  ---
+  duration_ms: 0.047748
+  type: 'test'
+  ...
+# Subtest: G32: Doppia flangia originale (componente valvola 2.STEP) via OCCT EXACT_FIRST
+ok 32 - G32: Doppia flangia originale (componente valvola 2.STEP) via OCCT EXACT_FIRST
+  ---
+  duration_ms: 4972.266396
+  type: 'test'
+  ...
+# Subtest: G33: Corpo valvola originale (Componente valvola 1.STEP) + Section A-A via OCCT EXACT_FIRST
+ok 33 - G33: Corpo valvola originale (Componente valvola 1.STEP) + Section A-A via OCCT EXACT_FIRST
+  ---
+  duration_ms: 13347.119822
+  type: 'test'
+  ...
+# Subtest: Q01: lockfile/scripts present and CAD backend health reports OCCT READY
+ok 34 - Q01: lockfile/scripts present and CAD backend health reports OCCT READY
+  ---
+  duration_ms: 4.108641
+  type: 'test'
+  ...
+# Subtest: Q02: stage trace A-F records coverage deltas and source refs on bore view & export
+ok 35 - Q02: stage trace A-F records coverage deltas and source refs on bore view & export
+  ---
+  duration_ms: 60.044822
+  type: 'test'
+  ...
+# Subtest: Q03: multi-body occluding scene preserves source IDs and mixed quality forbids PASS
+ok 36 - Q03: multi-body occluding scene preserves source IDs and mixed quality forbids PASS
+  ---
+  duration_ms: 70.107888
+  type: 'test'
+  ...
+# Subtest: Q04: unresolved / uncertain fallback pieces prevent validated certification PASS
+ok 37 - Q04: unresolved / uncertain fallback pieces prevent validated certification PASS
+  ---
+  duration_ms: 0.277426
+  type: 'test'
+  ...
+# Subtest: Q05: transitive chain A-B-C spaced at y=0, y=0.06, y=0.12 does not merge endpoints beyond tolerance
+ok 38 - Q05: transitive chain A-B-C spaced at y=0, y=0.06, y=0.12 does not merge endpoints beyond tolerance
+  ---
+  duration_ms: 0.167051
+  type: 'test'
+  ...
+# Subtest: Q06: circular domain handles wrap-around 0 rad, negative sweep, full circle, and degenerate sweep
+ok 39 - Q06: circular domain handles wrap-around 0 rad, negative sweep, full circle, and degenerate sweep
+  ---
+  duration_ms: 0.138092
+  type: 'test'
+  ...
+# Subtest: Q07: ELLIPTIC_ARC semi-axes, RATIONAL_CONIC weight, and NURBS BSPLINE Cox-de Boor evaluate accurately
+ok 40 - Q07: ELLIPTIC_ARC semi-axes, RATIONAL_CONIC weight, and NURBS BSPLINE Cox-de Boor evaluate accurately
+  ---
+  duration_ms: 0.322885
+  type: 'test'
+  ...
+# *******************************************************************
+# ******        Statistics on Transfer (Write)                 ******
+# *******************************************************************
+# ******        Transfer Mode = 0  I.E.  As Is       ******
+# ******        Transferring Shape, ShapeType = 0                      ******
+# ** WorkSession : Sending all data
+#  Step File Name : /tmp_rotated_1796407603020_445722.step(434 ents)  Write  Done
+# Subtest: Q08: trimmed periodic cylinder faces do not falsely occlude rays passing through true opening
+ok 41 - Q08: trimmed periodic cylinder faces do not falsely occlude rays passing through true opening
+  ---
+  duration_ms: 28.439722
+  type: 'test'
+  ...
+# Subtest: Q09: rotated tilted part keeps right-handed projection frame and cross-view consistency
+ok 42 - Q09: rotated tilted part keeps right-handed projection frame and cross-view consistency
+  ---
+  duration_ms: 63.024862
+  type: 'test'
+  ...
+# Subtest: Q10: deterministic canonical piece IDs across repeated calls and multi-worker pool
+ok 43 - Q10: deterministic canonical piece IDs across repeated calls and multi-worker pool
+  ---
+  duration_ms: 103.423505
+  type: 'test'
+  ...
+# Subtest: Q11: incomplete 3-point pattern without hub or 120° cadence reports rejection and keeps local centers
+ok 44 - Q11: incomplete 3-point pattern without hub or 120° cadence reports rejection and keeps local centers
+  ---
+  duration_ms: 0.857319
+  type: 'test'
+  ...
+# Subtest: Q12: adaptive dash places segment phase across PCD hole centers and multi-hub intersection center
+ok 45 - Q12: adaptive dash places segment phase across PCD hole centers and multi-hub intersection center
+  ---
+  duration_ms: 0.225916
+  type: 'test'
+  ...
+# Subtest: Q13: independent oracle distinguishes interior through-hole void from blind pocket bottom
+ok 46 - Q13: independent oracle distinguishes interior through-hole void from blind pocket bottom
+  ---
+  duration_ms: 84.731997
+  type: 'test'
+  ...
+# Subtest: Q14: fault injection removing a bore/boundary piece causes independent oracle FAIL
+ok 47 - Q14: fault injection removing a bore/boundary piece causes independent oracle FAIL
+  ---
+  duration_ms: 20.60252
+  type: 'test'
+  ...
+# Subtest: Q15: style and scale export changes run with zero additional OCCT HLR calls
+ok 48 - Q15: style and scale export changes run with zero additional OCCT HLR calls
+  ---
+  duration_ms: 61.031219
+  type: 'test'
+  ...
+# Subtest: Q16: dual subscribers coalesce in-flight work; aborting subscriber 1 does not abort subscriber 2
+ok 49 - Q16: dual subscribers coalesce in-flight work; aborting subscriber 1 does not abort subscriber 2
+  ---
+  duration_ms: 40.932202
+  type: 'test'
+  ...
+# Subtest: Q17: session generation counter invalidates stale results when model orientation changes
+ok 50 - Q17: session generation counter invalidates stale results when model orientation changes
+  ---
+  duration_ms: 0.210662
+  type: 'test'
+  ...
+# Subtest: Q18: repeated release and clean shutdown lifecycle reject post-shutdown calls and allow fresh instance startup
+ok 51 - Q18: repeated release and clean shutdown lifecycle reject post-shutdown calls and allow fresh instance startup
+  ---
+  duration_ms: 1233.401342
+  type: 'test'
+  ...
+# Subtest: Q19: bounded worker queue rejects requests cleanly with 503 OVERLOADED beyond maxQueue
+ok 52 - Q19: bounded worker queue rejects requests cleanly with 503 OVERLOADED beyond maxQueue
+  ---
+  duration_ms: 597.462787
+  type: 'test'
+  ...
+# Subtest: Q20 & Q21: Express v2 API enforces session isolation (403), sample traversal protection, and pre-decode 400/413 checks
+ok 53 - Q20 & Q21: Express v2 API enforces session isolation (403), sample traversal protection, and pre-decode 400/413 checks
+  ---
+  duration_ms: 1924.699703
+  type: 'test'
+  ...
+# Subtest: Q22: job timings expose non-negative import/prepare/project/export telemetry
+ok 54 - Q22: job timings expose non-negative import/prepare/project/export telemetry
+  ---
+  duration_ms: 64.174542
+  type: 'test'
+  ...
+# Subtest: Q23: deterministic model_id SHA-256 and live health contract remain consistent for production deployment
+ok 55 - Q23: deterministic model_id SHA-256 and live health contract remain consistent for production deployment
+  ---
+  duration_ms: 50.161964
+  type: 'test'
+  ...
+# Subtest: Q24: section cut on stepped/through-hole model hatches solid only and keeps original views untouched
+ok 56 - Q24: section cut on stepped/through-hole model hatches solid only and keeps original views untouched
+  ---
+  duration_ms: 101.556648
+  type: 'test'
+  ...
+# Subtest: clipEdgeAnalytical splits diagonal edge at exact intersection point without step discretization
+ok 57 - clipEdgeAnalytical splits diagonal edge at exact intersection point without step discretization
+  ---
+  duration_ms: 1.531804
+  type: 'test'
+  ...
+# Subtest: clipEdgeAnalytical handles sloped piercing depth intersection and excludes incident triangles
+ok 58 - clipEdgeAnalytical handles sloped piercing depth intersection and excludes incident triangles
+  ---
+  duration_ms: 0.267266
+  type: 'test'
+  ...
+# Subtest: resolveCurves enforces CUT > SHARP > OUTLINE > HIDDEN dominance and merges across bucket boundaries
+ok 59 - resolveCurves enforces CUT > SHARP > OUTLINE > HIDDEN dominance and merges across bucket boundaries
+  ---
+  duration_ms: 3.206115
+  type: 'test'
+  ...
+# Subtest: resolveCurves chains 36-segment circle into 1 closed polyline while keeping 90-deg box corners sharp
+ok 60 - resolveCurves chains 36-segment circle into 1 closed polyline while keeping 90-deg box corners sharp
+  ---
+  duration_ms: 3.316054
+  type: 'test'
+  ...
+# Subtest: makeSheet aligns asymmetric/off-center views with exact First-Angle orthographic rays and gap
+ok 61 - makeSheet aligns asymmetric/off-center views with exact First-Angle orthographic rays and gap
+  ---
+  duration_ms: 6.806631
+  type: 'test'
+  ...
+# Subtest: Pezzo a L+, Cilindro+, and Piastra con fori ciechi+ produce CAD centerlines, centermarks, and clean sections
+ok 62 - Pezzo a L+, Cilindro+, and Piastra con fori ciechi+ produce CAD centerlines, centermarks, and clean sections
+  ---
+  duration_ms: 785.659634
+  type: 'test'
+  ...
+# BENCHMARK_RESULTS: {"rows":[{"id":"Cilindro+","coldMs":3733.5,"warmMs":7.8,"tris":620,"cylinders":4,"frontCurves":21,"svgBytes":64584},{"id":"Cubo+","coldMs":65,"warmMs":3.3,"tris":68,"cylinders":1,"frontCurves":6,"svgBytes":21345},{"id":"Parallelepipedo+","coldMs":86.9,"warmMs":5.2,"tris":164,"cylinders":1,"frontCurves":6,"svgBytes":24550},{"id":"Pezzo a L+","coldMs":156.4,"warmMs":6,"tris":368,"cylinders":4,"frontCurves":16,"svgBytes":40985},{"id":"pezzo con piano inclinato+","coldMs":143.3,"warmMs":4.4,"tris":380,"cylinders":3,"frontCurves":17,"svgBytes":40249},{"id":"Piastra con fori ciechi+","coldMs":127.8,"warmMs":5.7,"tris":300,"cylinders":2,"frontCurves":6,"svgBytes":37064},{"id":"Scala+","coldMs":170.1,"warmMs":6.1,"tris":180,"cylinders":4,"frontCurves":22,"svgBytes":48666},{"id":"Componente valvola 1","coldMs":13068,"warmMs":78.7,"tris":15944,"cylinders":60,"frontCurves":193,"svgBytes":546902},{"id":"componente valvola 2","coldMs":5752,"warmMs":50.5,"tris":9284,"cylinders":43,"frontCurves":118,"svgBytes":296681}],"rotatedValve1Ms":11341.5}
+# Subtest: Full 9-model manifest benchmark + rotated valve HLR (no precomputed oracle)
+ok 63 - Full 9-model manifest benchmark + rotated valve HLR (no precomputed oracle)
+  ---
+  duration_ms: 34827.19841
+  type: 'test'
+  ...
+# Subtest: Cilindro+ LEFT suppresses axial cylinder diagonals & co-radial slivers; Pezzo a L+ & pezzo inclinato fit circles/arcs/ellipses cleanly
+ok 64 - Cilindro+ LEFT suppresses axial cylinder diagonals & co-radial slivers; Pezzo a L+ & pezzo inclinato fit circles/arcs/ellipses cleanly
+  ---
+  duration_ms: 417.746461
+  type: 'test'
+  ...
+# Subtest: Smooth sphere mesh generates clean vertex-normal isophote OUTLINE circle without face triangulation noise
+ok 65 - Smooth sphere mesh generates clean vertex-normal isophote OUTLINE circle without face triangulation noise
+  ---
+  duration_ms: 19.499612
+  type: 'test'
+  ...
+# Subtest: Multi-body section hatching alternates +45 deg and -45 deg cleanly per bodyId
+ok 66 - Multi-body section hatching alternates +45 deg and -45 deg cleanly per bodyId
+  ---
+  duration_ms: 3.988091
+  type: 'test'
+  ...
+# Subtest: SVG and PDF export emit true circles/arcs, adaptive short-line dashes, and UNI EN ISO First-Angle symbol
+ok 67 - SVG and PDF export emit true circles/arcs, adaptive short-line dashes, and UNI EN ISO First-Angle symbol
+  ---
+  duration_ms: 1.685304
+  type: 'test'
+  ...
+# Subtest: resolveCurves deduplicates co-radial partial/wrapped arcs & rotated ellipses across ISO tiers and preserves 4-pt arcs vs 45° chamfers
+ok 68 - resolveCurves deduplicates co-radial partial/wrapped arcs & rotated ellipses across ISO tiers and preserves 4-pt arcs vs 45° chamfers
+  ---
+  duration_ms: 1.640941
+  type: 'test'
+  ...
+# Subtest: Sheet Cartiglio ISO divider, centered centermarks, row label alignment, section cutting suppression, and arrow label separation
+ok 69 - Sheet Cartiglio ISO divider, centered centermarks, row label alignment, section cutting suppression, and arrow label separation
+  ---
+  duration_ms: 316.204805
+  type: 'test'
+  ...
+# Subtest: Zero collinear or co-radial primitive overlaps across all 9 dataset models (LIVE HLR & JOB views)
+ok 70 - Zero collinear or co-radial primitive overlaps across all 9 dataset models (LIVE HLR & JOB views)
+  ---
+  duration_ms: 15873.506381
+  type: 'test'
+  ...
+# Subtest: 30-plate drafting standard: ISO 128-40 section hidden suppression, Quote di ingombro, cutting end bars, LEGENDA, and SVG/PDF hierarchy
+ok 71 - 30-plate drafting standard: ISO 128-40 section hidden suppression, Quote di ingombro, cutting end bars, LEGENDA, and SVG/PDF hierarchy
+  ---
+  duration_ms: 12167.085546
+  type: 'test'
+  ...
+# Subtest: Componente valvola 1 5-view 1:2 cross with section A-A replacing FRONT matches reference layout and cleanliness rules
+ok 72 - Componente valvola 1 5-view 1:2 cross with section A-A replacing FRONT matches reference layout and cleanliness rules
+  ---
+  duration_ms: 12444.873669
+  type: 'test'
+  ...
+# Subtest: adviseOrientations proposes ranked canonical and non-canonical views for all key STEP geometries
+ok 73 - adviseOrientations proposes ranked canonical and non-canonical views for all key STEP geometries
+  ---
+  duration_ms: 5252.719831
+  type: 'test'
+  ...
+# Subtest: healMicroGaps stitches occlusion micro-gaps cleanly while leaving exact touching joints untouched
+ok 74 - healMicroGaps stitches occlusion micro-gaps cleanly while leaving exact touching joints untouched
+  ---
+  duration_ms: 1.900972
+  type: 'test'
+  ...
+# Subtest: interpretViewCurves omits analytical chamfer rings, coincident eps_c duplicates, and micro-fragments while preserving 0.3mm geometric steps and CUTs
+ok 75 - interpretViewCurves omits analytical chamfer rings, coincident eps_c duplicates, and micro-fragments while preserving 0.3mm geometric steps and CUTs
+  ---
+  duration_ms: 8.887117
+  type: 'test'
+  ...
+# Subtest: filterDraftingByRetainedCurves suppresses orphaned rear marks and duplicate concentric pitch circles
+ok 76 - filterDraftingByRetainedCurves suppresses orphaned rear marks and duplicate concentric pitch circles
+  ---
+  duration_ms: 1.9679
+  type: 'test'
+  ...
+# Subtest: Dataset valves gain major clutter reduction and single pitch circle while simple models remain lossless
+ok 77 - Dataset valves gain major clutter reduction and single pitch circle while simple models remain lossless
+  ---
+  duration_ms: 35136.933889
+  type: 'test'
+  ...
+# Subtest: T01 (R001, R040): coaxial counterbore+through-bore & air-gapped bore yield single 2D centermark preserving feature & physicalCount
+ok 78 - T01 (R001, R040): coaxial counterbore+through-bore & air-gapped bore yield single 2D centermark preserving feature & physicalCount
+  ---
+  duration_ms: 13.758382
+  type: 'test'
+  ...
+# Subtest: T02 (R002, R005, R039): recognizes N=4, N=6, N=8 circular bolt patterns with counterbores
+ok 79 - T02 (R002, R005, R039): recognizes N=4, N=6, N=8 circular bolt patterns with counterbores
+  ---
+  duration_ms: 31.926325
+  type: 'test'
+  ...
+# Subtest: T03 (R019, R038, R039): square flange rejects pitch circle; 3 non-120deg arbitrary holes rejected; 120deg trilobed circular flange accepted
+ok 80 - T03 (R019, R038, R039): square flange rejects pitch circle; 3 non-120deg arbitrary holes rejected; 120deg trilobed circular flange accepted
+  ---
+  duration_ms: 10.217348
+  type: 'test'
+  ...
+# Subtest: T04 (R020, R021, R022): diagonal 4-hole flange emits 2 diametral axes, no redundant corner crosses, and scoped center cross
+ok 81 - T04 (R020, R021, R022): diagonal 4-hole flange emits 2 diametral axes, no redundant corner crosses, and scoped center cross
+  ---
+  duration_ms: 2.116946
+  type: 'test'
+  ...
+# Subtest: T05-T06 (R036, R037): interrupted 270deg keyway cylinder retains single axis; coaxial cylinders across 30mm air gap fuse axis
+ok 82 - T05-T06 (R036, R037): interrupted 270deg keyway cylinder retains single axis; coaxial cylinders across 30mm air gap fuse axis
+  ---
+  duration_ms: 0.553914
+  type: 'test'
+  ...
+# Subtest: T07-T09 (R010, R032, R034, R041, R047): synthetic silhouette+tangent retains smooth outer horizon and stitches HLR micro-gaps cleanly
+ok 83 - T07-T09 (R010, R032, R034, R041, R047): synthetic silhouette+tangent retains smooth outer horizon and stitches HLR micro-gaps cleanly
+  ---
+  duration_ms: 14.253705
+  type: 'test'
+  ...
+# Subtest: T10 (R035): TANGENT_FILLET curves kept on clean/outer contours, decluttered in dense interior, and drawn thin (0.16mm)
+ok 84 - T10 (R035): TANGENT_FILLET curves kept on clean/outer contours, decluttered in dense interior, and drawn thin (0.16mm)
+  ---
+  duration_ms: 7.286335
+  type: 'test'
+  ...
+# Subtest: T11-T14 (R030, R031, R042, R048): tolerance separation keeps paper vs model distinct and cross-view check validates Valve 1
+ok 85 - T11-T14 (R030, R031, R042, R048): tolerance separation keeps paper vs model distinct and cross-view check validates Valve 1
+  ---
+  duration_ms: 14938.27727
+  type: 'test'
+  ...
+# Subtest: T15 (R024, R045): distinct 0.3mm concentric/parallel step preserved; strict eps_c twin suppressed
+ok 86 - T15 (R024, R045): distinct 0.3mm concentric/parallel step preserved; strict eps_c twin suppressed
+  ---
+  duration_ms: 3.951566
+  type: 'test'
+  ...
+# Subtest: T16 (R007, R043): cylinder longitudinal axis extends beyond projection by exact bounded delta
+ok 87 - T16 (R007, R043): cylinder longitudinal axis extends beyond projection by exact bounded delta
+  ---
+  duration_ms: 0.962941
+  type: 'test'
+  ...
+# Subtest: T17 (R016): longitudinal rib cut in-plane omits interior 45deg hatch lines while keeping baseplate hatched
+ok 88 - T17 (R016): longitudinal rib cut in-plane omits interior 45deg hatch lines while keeping baseplate hatched
+  ---
+  duration_ms: 18.647929
+  type: 'test'
+  ...
+# Subtest: T18 (R017, R018): render_profile=technical uses monochrome ink without diagnostic reds/teals in SVG and PDF
+ok 89 - T18 (R017, R018): render_profile=technical uses monochrome ink without diagnostic reds/teals in SVG and PDF
+  ---
+  duration_ms: 4.1602
+  type: 'test'
+  ...
+# Subtest: T19 (R004, R009, R028): PITCH_CIRCLE emits phase-aligned stroke-dashoffset and diagonal axes avoid solid center crossing
+ok 90 - T19 (R004, R009, R028): PITCH_CIRCLE emits phase-aligned stroke-dashoffset and diagonal axes avoid solid center crossing
+  ---
+  duration_ms: 4.284899
+  type: 'test'
+  ...
+# Subtest: T20 (R008, R011, R050): PITCH_CIRCLE remains closed circle while collinear CENTERLINE trims gaps around cutting plane & visible edges
+ok 91 - T20 (R008, R011, R050): PITCH_CIRCLE remains closed circle while collinear CENTERLINE trims gaps around cutting plane & visible edges
+  ---
+  duration_ms: 3.981705
+  type: 'test'
+  ...
+# Subtest: reconstructClosedLoops2D separates outer plate and multiple inner holes, and triangulates exact solid area
+ok 92 - reconstructClosedLoops2D separates outer plate and multiple inner holes, and triangulates exact solid area
+  ---
+  duration_ms: 13.111174
+  type: 'test'
+  ...
+# Subtest: reconstructClosedLoops2D handles nested island inside cavity (concentric pin in bore) and disjoint islands
+ok 93 - reconstructClosedLoops2D handles nested island inside cavity (concentric pin in bore) and disjoint islands
+  ---
+  duration_ms: 2.057071
+  type: 'test'
+  ...
+# Subtest: clipShapeToSectionMesh emits outward-facing cap triangles across FRONT, TOP, RIGHT cuts on real STEP models
+ok 94 - clipShapeToSectionMesh emits outward-facing cap triangles across FRONT, TOP, RIGHT cuts on real STEP models
+  ---
+  duration_ms: 6134.98949
+  type: 'test'
+  ...
+# Subtest: Adaptive sheet layout keeps all views clear of Cartiglio and sheet border when placing 6 views + section A-A
+ok 95 - Adaptive sheet layout keeps all views clear of Cartiglio and sheet border when placing 6 views + section A-A
+  ---
+  duration_ms: 6.679686
+  type: 'test'
+  ...
+1..95
+# tests 95
+# suites 0
+# pass 92
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 171147.578862
