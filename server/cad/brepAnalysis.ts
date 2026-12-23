@@ -33,6 +33,7 @@ export interface PlanarFaceSummary {
   minZ: number;
   maxZ: number;
   vertices: Vec3[];
+  boundaryLoop?: Vec3[];
 }
 
 export interface BrepAnalysisResult {
@@ -83,6 +84,16 @@ export function extractPlanarFaces(raw: RawMesh): PlanarFaceSummary[] {
     let minX = Infinity, minY = Infinity, minZ = Infinity;
     let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
     const vertMap = new Map<number, Vec3>();
+    const edgeCounts = new Map<string, { a: number; b: number; count: number }>();
+    const addEdge = (u: number, v: number) => {
+      if (u === v) return;
+      const a = u < v ? u : v;
+      const b = u < v ? v : u;
+      const key = `${a}:${b}`;
+      const existing = edgeCounts.get(key);
+      if (existing) existing.count++;
+      else edgeCounts.set(key, { a, b, count: 1 });
+    };
 
     for (let t = f.first; t <= f.last; t++) {
       const vi0 = idx[t * 3];
@@ -91,6 +102,9 @@ export function extractPlanarFaces(raw: RawMesh): PlanarFaceSummary[] {
       const a: Vec3 = [pos[vi0 * 3], pos[vi0 * 3 + 1], pos[vi0 * 3 + 2]];
       const b: Vec3 = [pos[vi1 * 3], pos[vi1 * 3 + 1], pos[vi1 * 3 + 2]];
       const c: Vec3 = [pos[vi2 * 3], pos[vi2 * 3 + 1], pos[vi2 * 3 + 2]];
+      addEdge(vi0, vi1);
+      addEdge(vi1, vi2);
+      addEdge(vi2, vi0);
 
       const cr = cross3(sub3(b, a), sub3(c, a));
       const area2 = norm3(cr);
@@ -120,7 +134,45 @@ export function extractPlanarFaces(raw: RawMesh): PlanarFaceSummary[] {
     }
 
     if (!isPlanar || !refNormal || sumArea < 1.0 || vertMap.size < 3) continue;
+    // Extract ordered closed boundary loops from undirected edges appearing in exactly 1 triangle
+    const adj = new Map<number, number[]>();
+    for (const e of edgeCounts.values()) {
+      if (e.count !== 1) continue;
+      if (!adj.has(e.a)) adj.set(e.a, []);
+      if (!adj.has(e.b)) adj.set(e.b, []);
+      adj.get(e.a)!.push(e.b);
+      adj.get(e.b)!.push(e.a);
+    }
+    const visited = new Set<number>();
+    const boundaryLoops: Vec3[][] = [];
+    for (const startV of adj.keys()) {
+      if (visited.has(startV)) continue;
+      const loop: Vec3[] = [];
+      let curr = startV;
+      let prev = -1;
+      let closed = false;
+      const guard = adj.size + 4;
+      for (let step = 0; step < guard; step++) {
+        visited.add(curr);
+        const pt = vertMap.get(curr);
+        if (pt) loop.push(pt);
+        const nbrs = adj.get(curr) ?? [];
+        const next = nbrs.find((n) => n !== prev && !visited.has(n));
+        if (next === undefined) {
+          closed = nbrs.includes(startV) && loop.length >= 3;
+          break;
+        }
+        prev = curr;
+        curr = next;
+      }
+      if (closed && loop.length >= 3) {
+        boundaryLoops.push(loop);
+      }
+    }
+
     const centroid: Vec3 = [cx / sumArea, cy / sumArea, cz / sumArea];
+    // Only attach ordered simple closed loop (never an unsorted vertex bag) for rib exclusion
+    const orderedOuter = boundaryLoops.length === 1 ? boundaryLoops[0] : undefined;
     out.push({
       faceId: fid,
       bodyId: raw.faceBodyIds?.[fid] ?? 0,
@@ -135,6 +187,7 @@ export function extractPlanarFaces(raw: RawMesh): PlanarFaceSummary[] {
       minZ,
       maxZ,
       vertices: Array.from(vertMap.values()),
+      ...(orderedOuter ? { boundaryLoop: orderedOuter } : {}),
     });
   }
   return out;
@@ -239,6 +292,9 @@ export function detectRibFeatures(
       }
       const center = mul3(add3(fA.centroid, bestMatch.centroid), 0.5);
       const thickness = Math.abs(dot3(sub3(fA.centroid, bestMatch.centroid), fA.normal));
+      const poly3D = fA.boundaryLoop;
+      if (!poly3D || poly3D.length < 3) continue;
+      // Reject faces whose ordered boundary is missing or degenerate (e.g. pierced flange/boss faces)
       ribs.push({
         id: `rib:${ribs.length}`,
         bodyId: fA.bodyId,
@@ -252,7 +308,7 @@ export function detectRibFeatures(
         uMax,
         vMin,
         vMax,
-        poly3D: fA.vertices,
+        poly3D,
       });
     }
   }

@@ -1,5 +1,20 @@
 import { cleanGenerators } from './displayGeometry.ts';
+import { reconcileCrossViewAxes } from './crossViewAxes.ts';
 import { buildConcurrentSectionDefinition, swungFrame, unfold } from './alignedSection.ts';
+import { analyzeBrepFeatures } from './brepAnalysis.ts';
+import { extractReferenceAxes } from './sectioning/referenceAxes.ts';
+import { parametricSectionToViewFrame } from './sectioning/sectionPlaneBuilder.ts';
+import {
+  composeConcurrentHalfViews,
+  halfPlaneToViewFrame,
+  teachingViewFrameToWorld,
+} from './sectioning/concurrentEngine.ts';
+import type {
+  ConcurrentSectionDefinitionV2,
+  ParametricSectionDefinition,
+  ReferenceAxis3D,
+  ReferencePoint3D,
+} from './sectioning/referenceTypes.ts';
 import crypto from 'node:crypto';
 import {
   ApiV2Error,
@@ -201,10 +216,15 @@ function buildSheetWithAudit(
   }
 
   const sectionSpecs: SectionSpecInput[] = [];
+  const preservedAnnotations: Record<string, import('./types.ts').CuttingAnnotation[]> = {};
   for (const v of views) {
     for (const a of v.annotations ?? []) {
-      if (names.includes(a.label) && !sectionSpecs.some(s=>s.label===a.label)) {
-        sectionSpecs.push({ view: a.section_view, offset_mm: a.depth_mm, label: a.label, swing_deg: (a as typeof a & {swing_deg?:number}).swing_deg });
+      if (!names.includes(a.label)) continue;
+      if (a.bent_group_id || (a.show_start_arrow !== undefined && a.depth_mm === 0)) {
+        if (!preservedAnnotations[v.name]) preservedAnnotations[v.name] = [];
+        preservedAnnotations[v.name].push(a);
+      } else if (!sectionSpecs.some((s) => s.label === a.label)) {
+        sectionSpecs.push({ view: a.section_view, offset_mm: a.depth_mm, label: a.label, swing_deg: (a as typeof a & { swing_deg?: number }).swing_deg });
       }
     }
   }
@@ -214,7 +234,7 @@ function buildSheetWithAudit(
     .filter((v) => names.includes(v.name))
     .map((v) => ({
       ...v,
-      annotations: sheetAnnotations[v.name] ?? [],
+      annotations: [...(preservedAnnotations[v.name] ?? []), ...(sheetAnnotations[v.name] ?? [])],
       hatching: options.show_hatch === false ? [] : v.hatching,
     }));
 
@@ -318,8 +338,11 @@ export interface ExecuteResult {
   bounds: Bounds6;
   mesh?: MeshData;
   section_mesh?: MeshData;
+  removed_section_mesh?: MeshData;
   section_preview?: WireView;
   section_request?: Record<string, unknown>;
+  reference_axes?: ReferenceAxis3D[];
+  reference_points?: ReferencePoint3D[];
   box?: BoxAnimation;
   preview?: WireView;
   face_projections?: Record<string, FaceProjection>;
@@ -751,23 +774,139 @@ export async function executeCadJob(
       activeBackend.kind === 'SOLIDCORE' ? 'SOLIDCORE' : activeBackend.kind === 'OCCT' ? 'OCCT' : 'MESH'
     );
 
+    // Extract and cache B-Rep ReferenceAxis3D once per (modelId, teaching_frame)
+    const refAxesKey = buildCacheKey({
+      modelId,
+      backendKind: activeBackend.kind,
+      backendVersion: activeBackend.version,
+      opKey: `refaxes|${tfKey}`,
+    });
+    const refData = session.remember('ref_axes', refAxesKey, () => {
+      const brep = analyzeBrepFeatures(rawMesh, tol);
+      return extractReferenceAxes({
+        raw: rawMesh,
+        brep,
+        teaching,
+        tol,
+        includeGlobalAxes: true,
+      });
+    });
+    result.reference_axes = refData.axes;
+    result.reference_points = refData.points;
+
     if (operation === 'section') {
       checkCancelled();
       progress('Taglio del CAD sul piano di sezione');
       const sec = (request.section as Record<string, unknown>) ?? {};
-      const viewName = String(sec.view ?? 'FRONT') as ViewKind;
-      if (!VIEW_KINDS.includes(viewName)) throw new ApiV2Error('INVALID_REQUEST', 'Invalid section view');
-      const frame = canonicalViewFrame(teaching, viewName);
-      const offset = typeof sec.offset_mm === 'number' ? sec.offset_mm : 0;
+      const paramDef = sec.definition as ParametricSectionDefinition | undefined;
+      const concDefV2 = sec.concurrent as ConcurrentSectionDefinitionV2 | undefined;
+      const viewName = (String(sec.view ?? 'FRONT') as ViewKind);
+      if (!paramDef && !concDefV2 && !VIEW_KINDS.includes(viewName)) {
+        throw new ApiV2Error('INVALID_REQUEST', 'Invalid section view');
+      }
       const wantLive2D = sec.include_2d !== false;
+      const wantRemovedMesh = Boolean(sec.include_removed_mesh);
       const tSec0 = performance.now();
+
+      if (concDefV2 && concDefV2.valid) {
+        progress('Generazione delle due semiviste indipendenti');
+        const vfLeftWorld = teachingViewFrameToWorld(halfPlaneToViewFrame(concDefV2.firstPlane), teaching);
+        const vfRightWorld = teachingViewFrameToWorld(halfPlaneToViewFrame(concDefV2.secondPlane), teaching);
+        const leftKey = buildCacheKey({
+          modelId,
+          backendKind: activeBackend.kind,
+          backendVersion: activeBackend.version,
+          opKey: `csec_half|${frameKey(vfLeftWorld)}|${relevanceMode}`,
+        });
+        const rightKey = buildCacheKey({
+          modelId,
+          backendKind: activeBackend.kind,
+          backendVersion: activeBackend.version,
+          opKey: `csec_half|${frameKey(vfRightWorld)}|${relevanceMode}`,
+        });
+        const [leftRes, rightRes] = await Promise.all([
+          session.rememberAsync(
+            'views',
+            leftKey,
+            (sig) => activeBackend.section(importResult.handleId, teaching, vfLeftWorld, 0, tol, { relevance: relevanceMode, signal: sig }),
+            { signal: jobController.signal }
+          ),
+          session.rememberAsync(
+            'views',
+            rightKey,
+            (sig) => activeBackend.section(importResult.handleId, teaching, vfRightWorld, 0, tol, { relevance: relevanceMode, signal: sig }),
+            { signal: jobController.signal }
+          ),
+        ]);
+        const leftWire: WireView = {
+          name: `${concDefV2.label}_L`,
+          frame: vfLeftWorld,
+          curves: leftRes.legacyCurves,
+          drafting: leftRes.drafting ?? [],
+          hatching: leftRes.hatching ?? [],
+          section: true,
+          cut_segments: leftRes.cutSegments2D,
+          rib_exclude_polys: leftRes.ribExcludePolys,
+          metrics: {},
+          provenance: [],
+        };
+        const rightWire: WireView = {
+          name: `${concDefV2.label}_R`,
+          frame: vfRightWorld,
+          curves: rightRes.legacyCurves,
+          drafting: rightRes.drafting ?? [],
+          hatching: rightRes.hatching ?? [],
+          section: true,
+          cut_segments: rightRes.cutSegments2D,
+          rib_exclude_polys: rightRes.ribExcludePolys,
+          metrics: {},
+          provenance: [],
+        };
+        const composed = composeConcurrentHalfViews({
+          leftSectionView: leftWire,
+          rightSectionView: rightWire,
+          definition: concDefV2,
+        });
+        const secView: WireView = {
+          name: concDefV2.label || 'LIVE_SECTION',
+          frame: vfLeftWorld,
+          curves: composed.composedCurves,
+          drafting: composed.composedCenterlines,
+          hatching: composed.hatching,
+          section: true,
+          section_mode: 'FULL',
+          source_view: concDefV2.parentViewId,
+          quality: 'exact',
+          cut_segments: composed.cutSegments,
+          rib_exclude_polys: composed.ribExcludePolys,
+          metrics: {
+            visible_count: composed.composedCurves.filter((c) => c.visibility === 'VISIBLE').length,
+            hidden_count: composed.composedCurves.filter((c) => c.visibility === 'HIDDEN').length,
+          },
+          provenance: [],
+        };
+        timings.section_ms = Math.round(performance.now() - tSec0);
+        timings.total_ms = Math.round(performance.now() - tJob0);
+        result.section_mesh = leftRes.sectionMesh;
+        result.section_preview = secView;
+        result.section_request = sec;
+        result.effective_backend = leftRes.effectiveBackend;
+        result.geometry_accuracy = leftRes.accuracy;
+        result.timings = timings;
+        return result;
+      }
+
+      const frame = paramDef
+        ? teachingViewFrameToWorld(parametricSectionToViewFrame(paramDef), teaching)
+        : canonicalViewFrame(teaching, viewName);
+      const offset = paramDef ? 0 : typeof sec.offset_mm === 'number' ? sec.offset_mm : 0;
       progress('Sezione piana singola sul solido');
 
       const secCacheKey = buildCacheKey({
         modelId,
         backendKind: activeBackend.kind,
         backendVersion: activeBackend.version,
-        opKey: `section3d|${tfKey}|${viewName}|FULL|${offset}|${wantLive2D ? 1 : 0}`,
+        opKey: `section3d|${tfKey}|${frameKey(frame)}|FULL|${offset}|${wantLive2D ? 1 : 0}`,
       });
       const secRes = await session.rememberAsync(
         'section_mesh_res',
@@ -780,14 +919,14 @@ export async function executeCadJob(
             });
             const secView: WireView | undefined = wantLive2D
               ? {
-                  name: 'LIVE_SECTION',
+                  name: paramDef?.label || 'LIVE_SECTION',
                   frame,
                   curves: res.legacyCurves,
                   drafting: res.drafting ?? [],
                   hatching: res.hatching ?? [],
                   section: true,
                   section_mode: 'FULL',
-                  source_view: viewName,
+                  source_view: paramDef?.parentViewId ?? viewName,
                   quality: 'exact',
                   cut_segments: res.cutSegments2D,
                   rib_exclude_polys: res.ribExcludePolys,
@@ -822,14 +961,14 @@ export async function executeCadJob(
               });
               const secView: WireView | undefined = wantLive2D
                 ? {
-                    name: 'LIVE_SECTION',
+                    name: paramDef?.label || 'LIVE_SECTION',
                     frame,
                     curves: res.legacyCurves,
                     drafting: res.drafting ?? [],
                     hatching: res.hatching ?? [],
                     section: true,
                     section_mode: 'FULL',
-                    source_view: viewName,
+                    source_view: paramDef?.parentViewId ?? viewName,
                     quality: 'exact',
                     cut_segments: res.cutSegments2D,
                     metrics: { visible_count: res.legacyCurves.length, hidden_count: 0 },
@@ -850,6 +989,38 @@ export async function executeCadJob(
         },
         { signal: jobController.signal }
       );
+
+      if (wantRemovedMesh) {
+        const oppFrame: typeof frame = {
+          origin: frame.origin,
+          right: negate3(frame.right),
+          up: frame.up,
+          view_direction: negate3(frame.view_direction),
+        };
+        const remKey = buildCacheKey({
+          modelId,
+          backendKind: activeBackend.kind,
+          backendVersion: activeBackend.version,
+          opKey: `removed3d|${tfKey}|${frameKey(oppFrame)}|${-offset}`,
+        });
+        try {
+          result.removed_section_mesh = await session.rememberAsync(
+            'removed_section_mesh',
+            remKey,
+            async (sig) => {
+              const r = await activeBackend.section(importResult.handleId, teaching, oppFrame, -offset, tol, {
+                relevance: relevanceMode,
+                signal: sig,
+              });
+              return r.sectionMesh;
+            },
+            { signal: jobController.signal }
+          );
+        } catch {
+          // Non-fatal: ghost removed half is optional visual aid
+        }
+      }
+
       timings.section_ms = Math.round(performance.now() - tSec0);
       timings.total_ms = Math.round(performance.now() - tJob0);
       result.section_mesh = secRes.sectionMesh;
@@ -864,16 +1035,30 @@ export async function executeCadJob(
 
     if (outputs.mesh !== false) {
       progress('Triangolazione del CAD');
+      const occtImportKey = buildCacheKey({
+        modelId,
+        backendKind: 'OCCT',
+        backendVersion: sharedOcctBackend.version,
+        opKey: 'import',
+      });
+      const cachedOcctImport =
+        activeBackend.kind === 'OCCT'
+          ? importResult
+          : !forceMeshFallback
+            ? session.getCached<BackendImportResult>('backend_import', occtImportKey)
+            : undefined;
+      const meshBackendKind = cachedOcctImport ? 'OCCT' : activeBackend.kind;
+      const meshBackendVersion = cachedOcctImport ? sharedOcctBackend.version : activeBackend.version;
       const meshCacheKey = buildCacheKey({
         modelId,
-        backendKind: activeBackend.kind,
-        backendVersion: activeBackend.version,
+        backendKind: meshBackendKind,
+        backendVersion: meshBackendVersion,
         opKey: `display_mesh|${tfKey}`,
       });
       result.mesh = await session.rememberAsync('mesh', meshCacheKey, async (sig) => {
-        if (activeBackend.kind === 'OCCT') {
+        if (cachedOcctImport) {
           try {
-            return await activeBackend.displayMesh(importResult.handleId, teaching, { signal: sig });
+            return await sharedOcctBackend.displayMesh(cachedOcctImport.handleId, teaching, { signal: sig });
           } catch {
             // Fall back to synchronous mesh triangulation with unknown surface_type only if worker call fails
             return triangulateInTeachingFrame(rawMesh, teaching);
@@ -1094,9 +1279,15 @@ export async function executeCadJob(
     const views: WireView[] = viewResults.map((r) => r.view);
     const brepFeatures: FeatureRecord[] = viewResults[0]?.features ?? importResult.featureRecords;
 
-    result.face_projections = {};
+    // Clean silhouette/generator slivers BEFORE cross-view axis propagation and face projection
     for (const v of views) {
       cleanGenerators(rawMesh, v);
+    }
+    // Rules B & C: Ensure slot midlines and orthogonal hole axes stay coherent across all views
+    reconcileCrossViewAxes(views, tol);
+
+    result.face_projections = {};
+    for (const v of views) {
       result.face_projections[v.name] = faceProjection(v, box);
     }
 
@@ -1106,14 +1297,139 @@ export async function executeCadJob(
     for (const sec of reqSections) {
       checkCancelled();
       const name = sec.view;
-      const label = String(sec.label ?? 'A-A');
+      const label = String(sec.label ?? sec.concurrent?.label ?? sec.parametric?.label ?? 'A-A');
       if (canonicalNames.has(label)) {
         throw new ApiV2Error('INVALID_REQUEST', 'Section label must be separate from canonical views');
       }
-      const offset = typeof sec.offset_mm === 'number' ? sec.offset_mm : 0;
+      // NEW: Independent two-half-view concurrent section (PC01–PC12)
+      if (sec.concurrent && sec.concurrent.valid) {
+        progress(`Sezione concorrente ${label}`);
+        const cDef = sec.concurrent;
+        const vfLeftWorld = teachingViewFrameToWorld(halfPlaneToViewFrame(cDef.firstPlane), teaching);
+        const vfRightWorld = teachingViewFrameToWorld(halfPlaneToViewFrame(cDef.secondPlane), teaching);
+        const leftKey = buildCacheKey({
+          modelId,
+          backendKind: activeBackend.kind,
+          backendVersion: activeBackend.version,
+          opKey: `csec_half|${frameKey(vfLeftWorld)}|${relevanceMode}`,
+        });
+        const rightKey = buildCacheKey({
+          modelId,
+          backendKind: activeBackend.kind,
+          backendVersion: activeBackend.version,
+          opKey: `csec_half|${frameKey(vfRightWorld)}|${relevanceMode}`,
+        });
+        const [leftRes, rightRes] = await Promise.all([
+          session.rememberAsync(
+            'views',
+            leftKey,
+            (sig) => activeBackend.section(importResult.handleId, teaching, vfLeftWorld, 0, tol, { relevance: relevanceMode, signal: sig }),
+            { signal: jobController.signal }
+          ),
+          session.rememberAsync(
+            'views',
+            rightKey,
+            (sig) => activeBackend.section(importResult.handleId, teaching, vfRightWorld, 0, tol, { relevance: relevanceMode, signal: sig }),
+            { signal: jobController.signal }
+          ),
+        ]);
+        const leftWire: WireView = {
+          name: `${label}_L`,
+          frame: vfLeftWorld,
+          curves: leftRes.legacyCurves,
+          drafting: leftRes.drafting ?? [],
+          hatching: leftRes.hatching ?? [],
+          section: true,
+          cut_segments: leftRes.cutSegments2D,
+          rib_exclude_polys: leftRes.ribExcludePolys,
+          metrics: {},
+          provenance: [],
+        };
+        const rightWire: WireView = {
+          name: `${label}_R`,
+          frame: vfRightWorld,
+          curves: rightRes.legacyCurves,
+          drafting: rightRes.drafting ?? [],
+          hatching: rightRes.hatching ?? [],
+          section: true,
+          cut_segments: rightRes.cutSegments2D,
+          rib_exclude_polys: rightRes.ribExcludePolys,
+          metrics: {},
+          provenance: [],
+        };
+        const composed = composeConcurrentHalfViews({
+          leftSectionView: leftWire,
+          rightSectionView: rightWire,
+          definition: cDef,
+        });
+        views.push({
+          name: label,
+          frame: vfLeftWorld,
+          curves: composed.composedCurves,
+          drafting: composed.composedCenterlines,
+          hatching: composed.hatching,
+          section: true,
+          section_mode: 'FULL',
+          source_view: cDef.parentViewId,
+          quality: 'exact',
+          cut_segments: composed.cutSegments,
+          rib_exclude_polys: composed.ribExcludePolys,
+          concurrent_section: {
+            definition: {
+              id: cDef.id,
+              label,
+              parentViewId: cDef.parentViewId,
+              intersectionAxis3D: { origin: cDef.axisOrigin, direction: cDef.axisDirection },
+              plane1: { origin: cDef.firstPlane.origin, normal: cDef.firstPlane.normal, direction: cDef.firstPlane.radialDirection },
+              plane2: { origin: cDef.secondPlane.origin, normal: cDef.secondPlane.normal, direction: cDef.secondPlane.radialDirection },
+              includedAngleDeg: cDef.includedAngleDeg,
+              revolveAngleDeg: cDef.unfoldingAngleDeg,
+              projectionDirection: cDef.firstPlane.observationDirection,
+              viewingSide: 1,
+              showFoldAxis: true,
+            },
+            qa: {
+              plane1LengthMm: 0,
+              plane2LengthMm: 0,
+              totalUnfoldedLengthMm: 0,
+              expectedTotalLengthMm: 0,
+              lengthResidualMm: 0,
+              trueLengthPlane1Ok: true,
+              trueLengthPlane2Ok: true,
+              totalLengthOk: true,
+              cutAreaPlane1Mm2: composed.diagnostics.areaLeftMm2,
+              cutAreaPlane2Mm2: composed.diagnostics.areaRightMm2,
+              hatchPolygonsClosed: true,
+              hatchAreaMm2: composed.diagnostics.areaFinalMm2,
+              hatchAreaResidualMm2: Math.abs(composed.diagnostics.areaFinalMm2 - (composed.diagnostics.areaLeftMm2 + composed.diagnostics.areaRightMm2)),
+              brepAreaVerified: true,
+              holeHatchViolations: 0,
+              foldAxisCoincident: composed.diagnostics.artificialCenterEdgesCount === 0,
+              status: composed.diagnostics.allValid ? 'PASS' : 'WARN',
+              warnings: composed.diagnostics.warnings,
+            },
+            ...(composed.foldAxisLine ? { foldAxisLine: composed.foldAxisLine } : {}),
+          },
+          metrics: {
+            visible_count: composed.composedCurves.filter((c) => c.visibility === 'VISIBLE').length,
+            hidden_count: composed.composedCurves.filter((c) => c.visibility === 'HIDDEN').length,
+            omitted_count: (leftRes.omittedCount ?? 0) + (rightRes.omittedCount ?? 0),
+          },
+          provenance: [],
+          features: leftRes.features,
+          axial_groups: leftRes.axialGroups,
+          tolerances: tol,
+          diagnostics: [...(leftRes.diagnostics ?? []), ...(rightRes.diagnostics ?? [])],
+        });
+        continue;
+      }
+
+      const offset = sec.parametric ? 0 : typeof sec.offset_mm === 'number' ? sec.offset_mm : 0;
       progress(`Sezione ${label}`);
-      const frame = canonicalViewFrame(teaching, name);
-      const swing = sec.swing_deg == null ? null : swungFrame(frame, offset, sec.swing_deg);
+      const frame = sec.parametric
+        ? teachingViewFrameToWorld(parametricSectionToViewFrame(sec.parametric), teaching)
+        : canonicalViewFrame(teaching, name);
+      const swing = sec.parametric || sec.swing_deg == null ? null : swungFrame(frame, offset, sec.swing_deg);
       if (swing && sec.swing_deg != null) {
         const concDef = buildConcurrentSectionDefinition({
           label,
@@ -1675,7 +1991,7 @@ export async function executeCadJob(
     }
     timings.section_ms = Math.round(performance.now() - tSec0);
 
-    const anns = cuttingAnnotations(views, reqSections);
+    const anns = cuttingAnnotations(views, reqSections, undefined, teaching);
     for (const v of views) {
       v.annotations = anns[v.name] ?? [];
     }

@@ -1,0 +1,1089 @@
+1. Obiettivo dell'intervento
+Riprogettare integralmente il sistema di definizione e generazione delle sezioni presente nella funzione «Sezione CAD» dell'applicazione OrthoLearn, introducendo una modalità interattiva di costruzione del piano secante mediante la selezione diretta degli assi geometrici di riferimento presenti sul modello tridimensionale.
+
+L'utilizzatore deve poter individuare il piano di sezione attraverso la selezione di elementi geometrici significativi del componente meccanico, quali gli assi dei fori, dei cilindri, dei mozzi, dei perni e delle superfici di rivoluzione.
+
+L'obiettivo è riprodurre il procedimento geometrico e concettuale utilizzato nel disegno tecnico meccanico per la definizione delle sezioni, rendendolo immediatamente comprensibile attraverso l'interazione con il modello tridimensionale.
+
+La nuova funzionalità deve consentire di:
+- Individuare gli assi geometrici caratteristici del componente.
+- Selezionare direttamente gli assi nello spazio tridimensionale.
+- Costruire automaticamente il piano secante contenente gli assi selezionati.
+- Visualizzare dinamicamente il piano durante la sua definizione.
+- Modificare l'orientamento del piano quando geometricamente consentito.
+- Definire il verso di osservazione.
+- Visualizzare il modello tridimensionale sezionato.
+- Generare la corrispondente rappresentazione bidimensionale.
+- Riportare la traccia del piano secante sulla vista di riferimento.
+- Modificare o eliminare successivamente la sezione.
+La funzionalità deve essere completamente parametrica, reversibile e indipendente dall'orientamento momentaneo della telecamera.
+2. Analisi preliminare dell'architettura esistente
+Prima di procedere con l'implementazione, analizzare approfonditamente i sistemi già presenti nella repository, con particolare riferimento ai seguenti file:
+client/src/App.tsx
+client/src/components/CadViewport.tsx
+client/src/components/SectionExplorerDock.tsx
+client/src/components/SheetPreview.tsx
+client/src/types.ts
+
+server/cad/facade.ts
+server/cad/frames.ts
+server/cad/section.ts
+server/cad/sectionCap.ts
+server/cad/alignedSection.ts
+server/cad/brepAnalysis.ts
+server/cad/drafting.ts
+server/cad/types.ts
+
+server/cad/backend/occtBackend.ts
+server/cad/backend/occtWorker.ts
+server/cad/backend/solidcraftTsBackend.ts
+
+Verificare in particolare:
+- Come vengono identificate le superfici cilindriche e coniche.
+- Come vengono riconosciuti e memorizzati gli assi geometrici.
+- Come vengono individuate le feature coassiali.
+- Come vengono gestiti i sistemi di riferimento locali e globali.
+- Come viene definito attualmente il piano di sezione.
+- Come viene eseguito il taglio B-Rep.
+- Come vengono generate le superfici di chiusura del modello sezionato.
+- Come vengono generate le sezioni bidimensionali.
+- Come vengono memorizzate le trasformazioni applicate al modello.
+- Come vengono gestite le sezioni per piani concorrenti.
+Riutilizzare prioritariamente le strutture geometriche già implementate e ampliare le funzionalità esistenti dove necessario.
+
+Evitare di introdurre un secondo motore geometrico indipendente o di duplicare le informazioni topologiche già disponibili.
+PARTE I — RICONOSCIMENTO DEGLI ASSI GEOMETRICI
+3. Estrazione degli assi dal modello B-Rep
+Durante l'importazione di un modello STEP, oppure alla prima attivazione della funzione «Sezione CAD», eseguire un'analisi della geometria tridimensionale finalizzata all'individuazione di tutti gli assi geometrici effettivamente utilizzabili per la costruzione dei piani di sezione.
+
+Il riconoscimento deve avvenire attraverso la geometria B-Rep originale del modello, utilizzando le funzionalità OpenCASCADE già disponibili nel progetto.
+3.1 Entità geometriche da riconoscere
+Entità geometrica	Riferimento da estrarre
+Foro passante	Asse del foro
+Foro cieco	Asse del foro
+Foro lamato	Asse comune dei diametri
+Foro svasato	Asse comune delle superfici cilindriche e coniche
+Foro a diametri multipli	Asse comune delle superfici coassiali
+Perno cilindrico	Asse longitudinale
+Albero	Asse di rivoluzione
+Mozzo	Asse di rivoluzione
+Flangia	Asse principale di rivoluzione
+Superficie cilindrica	Asse del cilindro
+Superficie conica	Asse del cono
+Superficie toroidale	Asse di rivoluzione, quando significativo
+Superficie generica di rivoluzione	Asse di rivoluzione
+Asola rettilinea	Asse longitudinale di simmetria e assi dei raccordi terminali pertinenti
+Ripetizione circolare di fori	Asse della disposizione circolare e assi dei singoli fori
+Sistema di riferimento	Assi X, Y e Z
+Per le superfici sferiche, riconoscere il centro geometrico come eventuale riferimento puntuale, evitando la generazione di un asse arbitrario in assenza di ulteriori riferimenti geometrici.
+3.2 Esclusione degli assi geometricamente irrilevanti
+Prestare particolare attenzione alle superfici cilindriche generate dai raccordi.
+
+Un componente meccanico può contenere decine o centinaia di superfici cilindriche corrispondenti a piccoli raccordi, arrotondamenti e superfici di transizione.
+
+La visualizzazione indiscriminata dei relativi assi renderebbe il modello difficilmente leggibile.
+
+Implementare pertanto una classificazione degli assi in tre livelli.
+Livello	Tipologia	Visualizzazione iniziale
+Principale	Assi di rivoluzione principali, alberi, mozzi e flange	Attiva
+Funzionale	Assi di fori, perni, sedi, asole e altre feature significative	Attiva
+Ausiliario	Assi di raccordi, superfici secondarie e geometrie di costruzione	Disattivata
+Prevedere un'opzione che consenta all'utilizzatore di visualizzare anche gli assi ausiliari.
+
+La classificazione deve considerare la natura della superficie, le adiacenze topologiche, l'estensione angolare, le superfici di tangenza e la funzione geometrica della feature.
+
+Evitare classificazioni basate esclusivamente sul valore del raggio.
+4. Riconoscimento e unificazione degli assi coassiali
+Tutte le superfici appartenenti alla medesima retta geometrica di rivoluzione devono condividere un unico asse selezionabile.
+Esempio
+Un foro costituito da:
+- Una lamatura di diametro 30 mm.
+- Un foro passante di diametro 20 mm.
+- Una svasatura conica.
+- Uno smusso circolare.
+Deve generare un unico asse geometrico selezionabile, associato a tutte le superfici coassiali interessate.
+
+Date due rette tridimensionali:
+\[
+r_1(t)=\mathbf P_1+t\mathbf d_1
+\]
+\[
+r_2(s)=\mathbf P_2+s\mathbf d_2
+\]
+con vettori direttori normalizzati, verificare inizialmente il parallelismo mediante:
+\[
+\|\mathbf d_1\times\mathbf d_2\|
+\leq\varepsilon_{\theta}
+\]
+Successivamente verificare la distanza tra le due rette parallele:
+\[
+\|(\mathbf P_2-\mathbf P_1)\times\mathbf d_1\|
+\leq\varepsilon_L
+\]
+Se entrambe le condizioni risultano soddisfatte, considerare gli assi geometricamente coincidenti entro le tolleranze del modello.
+
+Il riconoscimento deve funzionare anche quando i vettori direttori sono orientati in verso opposto.
+
+Le tolleranze devono essere coerenti con:
+- Precisione del modello STEP.
+- Tolleranze topologiche OCCT.
+- Dimensioni caratteristiche del componente.
+- Unità di misura utilizzate.
+Preservare comunque gli identificativi delle singole feature associate all'asse comune.
+5. Struttura dati degli assi selezionabili
+Introdurre una struttura dati tipizzata dedicata agli assi geometrici tridimensionali.
+
+La seguente interfaccia costituisce un riferimento progettuale adattabile all'architettura esistente.
+export type ReferenceAxisKind =
+  | 'GLOBAL'
+  | 'LOCAL'
+  | 'CYLINDER'
+  | 'CONE'
+  | 'REVOLUTION'
+  | 'HOLE'
+  | 'SHAFT'
+  | 'BOSS'
+  | 'SLOT'
+  | 'CIRCULAR_PATTERN'
+  | 'FILLET'
+  | 'AUXILIARY';
+
+export type ReferenceAxisPriority =
+  | 'PRIMARY'
+  | 'FUNCTIONAL'
+  | 'AUXILIARY';
+
+export interface ReferenceAxis3D {
+  id: string;
+
+  kind: ReferenceAxisKind;
+  priority: ReferenceAxisPriority;
+
+  origin: [number, number, number];
+  direction: [number, number, number];
+
+  displayStart: [number, number, number];
+  displayEnd: [number, number, number];
+
+  sourceFaceIds: string[];
+  sourceFeatureIds: string[];
+  sourceSolidIds: string[];
+
+  radius?: number;
+  radii?: number[];
+
+  label: string;
+
+  selectable: boolean;
+  visibleByDefault: boolean;
+}
+
+Separare rigorosamente:
+- La retta geometrica tridimensionale, matematicamente illimitata.
+- Il segmento grafico utilizzato per rappresentarla nel viewport.
+La costruzione del piano deve utilizzare la retta geometrica effettiva.
+
+Gli estremi del segmento grafico devono essere utilizzati esclusivamente per la visualizzazione e la selezione interattiva.
+PARTE II — INTERAZIONE CON IL MODELLO TRIDIMENSIONALE
+6. Attivazione della funzione «Sezione CAD»
+Quando l'utilizzatore attiva la funzione «Sezione CAD», il sistema deve entrare in una modalità operativa dedicata alla costruzione della sezione.
+
+All'attivazione:
+1. Mantenere visibile il modello tridimensionale.
+2. Visualizzare gli assi geometrici principali e funzionali.
+3. Attivare la possibilità di selezionare gli assi.
+4. Disattivare temporaneamente le modalità di selezione incompatibili.
+5. Mostrare il pannello di controllo della sezione.
+6. Visualizzare un messaggio di istruzione guidata.
+Il primo messaggio deve essere:
+Seleziona un asse del modello per definire il piano di sezione.
+
+In questa fase non deve essere generata automaticamente una sezione arbitraria.
+
+Il modello deve rimanere liberamente ruotabile, traslabile e ingrandibile durante l'intera procedura.
+7. Rappresentazione grafica degli assi
+Gli assi devono essere rappresentati mediante linee miste sottili a tratto lungo e punto, con una sporgenza sufficiente oltre la geometria di riferimento.
+
+Gli assi devono risultare chiaramente distinguibili dagli spigoli del componente e dagli altri elementi della scena.
+7.1 Stati grafici
+Stato	Colore indicativo	Spessore
+Asse disponibile	Grigio scuro #64748B	1,0 px
+Asse sotto il cursore	Azzurro #0EA5E9	2,0 px
+Primo asse selezionato	Blu #2563EB	2,5 px
+Secondo asse selezionato	Verde #16A34A	2,5 px
+Asse incompatibile	Rosso #DC2626	2,0 px
+Asse ausiliario	Grigio chiaro #94A3B8	0,8 px
+Piano secante	Azzurro semitrasparente	—
+Traccia di intersezione	Arancione #F97316	2,0 px
+Utilizzare spessori espressi in pixel e verificare la relativa compatibilità con il sistema di rendering Three.js/WebGL.
+7.2 Visibilità degli assi interni
+Gli assi appartenenti a fori interni e cavità devono essere selezionabili anche quando risultano parzialmente o completamente coperti dal materiale del componente.
+
+Durante la modalità di selezione prevedere una rappresentazione differenziata:
+- Porzione esterna al materiale con intensità grafica ordinaria.
+- Porzione interna al materiale con intensità grafica attenuata.
+- Asse selezionato chiaramente evidenziato lungo tutta la propria estensione.
+La visualizzazione attraverso il materiale deve essere limitata agli elementi di riferimento della modalità di costruzione della sezione.
+
+Non alterare la normale gestione della profondità degli spigoli del modello.
+8. Selezione interattiva degli assi
+Implementare un sistema di selezione mediante puntatore direttamente nel viewport tridimensionale.
+
+Durante il passaggio del cursore sopra un asse:
+- Evidenziare dinamicamente l'asse.
+- Evidenziare, in maniera discreta, le superfici geometriche associate.
+- Visualizzare un tooltip contenente le principali informazioni geometriche disponibili.
+Esempio:
+Asse foro passante
+Diametro 12 mm
+Direzione parallela a Z
+Clicca per selezionare
+
+Per un foro a diametri multipli mostrare i diametri pertinenti.
+8.1 Tolleranza di selezione
+La selezione deve utilizzare una tolleranza espressa in coordinate dello schermo, indicativamente compresa tra 6 e 10 pixel.
+
+Tale tolleranza deve rimanere sostanzialmente costante durante lo zoom.
+
+Quando più assi risultano sovrapposti nella vista corrente:
+- Individuare i candidati più vicini al puntatore.
+- Evidenziare il candidato corrente.
+- Consentire il passaggio tra i diversi candidati mediante un piccolo menu contestuale o un comando dedicato.
+- Permettere la selezione anche attraverso l'elenco degli assi nel pannello laterale.
+Distinguere chiaramente il clic di selezione dall'operazione di trascinamento utilizzata per ruotare il modello.
+PARTE III — COSTRUZIONE GEOMETRICA DEL PIANO SECANTE
+9. Modalità di definizione del piano
+La modalità principale di generazione della sezione deve essere denominata:
+
+«Piano passante per assi»
+
+Il sistema deve consentire la definizione del piano mediante:
+- Un asse e un angolo di rotazione.
+- Due assi paralleli distinti.
+- Due assi incidenti.
+- Un asse geometrico e un riferimento cartesiano compatibile.
+Il piano deve soddisfare rigorosamente le condizioni geometriche imposte dagli elementi selezionati.
+Schema logico della procedura
+#chatgpt-mermaid-_r_2jn_{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;fill:rgb(26, 28, 31);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_2jn_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_2jn_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_2jn_ .error-icon{fill:rgba(255, 255, 255, 0.9607843137254902);}#chatgpt-mermaid-_r_2jn_ .error-text{fill:rgb(26, 28, 31);stroke:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_2jn_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_2jn_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_2jn_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_2jn_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_2jn_ .marker{fill:rgba(26, 28, 30, 0.49411764705882355);stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2jn_ .marker.cross{stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2jn_ svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;}#chatgpt-mermaid-_r_2jn_ p{margin:0;}#chatgpt-mermaid-_r_2jn_ .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ .cluster-label text{fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ .cluster-label span{color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_2jn_ .label text,#chatgpt-mermaid-_r_2jn_ span{fill:rgb(26, 28, 31);color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ .node rect,#chatgpt-mermaid-_r_2jn_ .node circle,#chatgpt-mermaid-_r_2jn_ .node ellipse,#chatgpt-mermaid-_r_2jn_ .node polygon,#chatgpt-mermaid-_r_2jn_ .node path{fill:rgb(224, 237, 254);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .rough-node .label text,#chatgpt-mermaid-_r_2jn_ .node .label text,#chatgpt-mermaid-_r_2jn_ .image-shape .label,#chatgpt-mermaid-_r_2jn_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_2jn_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .rough-node .label,#chatgpt-mermaid-_r_2jn_ .node .label,#chatgpt-mermaid-_r_2jn_ .image-shape .label,#chatgpt-mermaid-_r_2jn_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_2jn_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_2jn_ .root .anchor path{fill:rgba(26, 28, 30, 0.49411764705882355)!important;stroke-width:0;stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2jn_ .arrowheadPath{fill:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2jn_ .edgePath .path{stroke:rgba(26, 28, 30, 0.49411764705882355);stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .flowchart-link{stroke:rgba(26, 28, 30, 0.49411764705882355);fill:none;}#chatgpt-mermaid-_r_2jn_ .edgeLabel{background-color:rgba(255, 255, 255, 1);text-align:center;}#chatgpt-mermaid-_r_2jn_ .edgeLabel p{background-color:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2jn_ .edgeLabel rect{opacity:0.5;background-color:rgba(255, 255, 255, 1);fill:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2jn_ .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#chatgpt-mermaid-_r_2jn_ .cluster rect{fill:rgba(255, 255, 255, 0.9607843137254902);stroke:rgba(26, 28, 31, 0.08);stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .cluster text{fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ .cluster span{color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;background:rgba(255, 255, 255, 0.9607843137254902);border:1px solid rgba(26, 28, 31, 0.08);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_2jn_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2jn_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_2jn_ .icon-shape,#chatgpt-mermaid-_r_2jn_ .image-shape{background-color:rgba(255, 255, 255, 1);text-align:center;}#chatgpt-mermaid-_r_2jn_ .icon-shape p,#chatgpt-mermaid-_r_2jn_ .image-shape p{background-color:rgba(255, 255, 255, 1);padding:2px;}#chatgpt-mermaid-_r_2jn_ .icon-shape .label rect,#chatgpt-mermaid-_r_2jn_ .image-shape .label rect{opacity:0.5;background-color:rgba(255, 255, 255, 1);fill:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2jn_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_2jn_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_2jn_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_2jn_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_2jn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_2jn_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_2jn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_2jn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2jn_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_2jn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2jn_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_2jn_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_2jn_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_2jn_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_2jn_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .node rect,#chatgpt-mermaid-_r_2jn_ .node circle,#chatgpt-mermaid-_r_2jn_ .node ellipse,#chatgpt-mermaid-_r_2jn_ .node polygon,#chatgpt-mermaid-_r_2jn_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_2jn_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_2jn_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_2jn_ .edgePaths .flowchart-link{stroke:rgba(26, 28, 30, 0.494);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_2jn_ .marker{fill:rgba(26, 28, 30, 0.494);stroke:rgba(26, 28, 30, 0.494);}#chatgpt-mermaid-_r_2jn_ :root{--mermaid-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}Sezione CADSelezione primo assePiano provvisorioMetodo di definizioneRotazione del pianoVerifica relazione geometricaRelazionePiano univocoSegnalazione incompatibilitàAnteprima sezioneConferma sezioneUn asseDue assiParalleli distintiIncidentiCoincidentiSghembi
+
+
+
+
+10. Caso A — Piano passante per un singolo asse
+Un singolo asse tridimensionale individua un fascio di piani aventi come retta comune l'asse stesso.
+
+Dopo la selezione del primo asse, il sistema deve visualizzare un piano provvisorio che lo contenga esattamente.
+10.1 Definizione del piano iniziale
+Sia:
+\[
+r(t)=\mathbf P+t\mathbf d
+\]
+l'asse selezionato, con:
+\[
+\|\mathbf d\|=1
+\]
+Individuare una normale iniziale \(\mathbf n_0\) tale che:
+\[
+\mathbf n_0\cdot\mathbf d=0
+\]
+Utilizzare preferenzialmente i riferimenti geometrici del sistema di orientamento del componente.
+
+Selezionare un vettore cartesiano di riferimento \(\mathbf a\) sufficientemente distante dalla condizione di parallelismo con \(\mathbf d\).
+
+Calcolare:
+\[
+\mathbf n_0=
+\frac{
+\mathbf a-(\mathbf a\cdot\mathbf d)\mathbf d
+}{
+\|\mathbf a-(\mathbf a\cdot\mathbf d)\mathbf d\|
+}
+\]
+Il piano iniziale sarà quindi:
+\[
+\Pi_0:
+\mathbf n_0\cdot(\mathbf X-\mathbf P)=0
+\]
+Garantire una scelta deterministica del riferimento iniziale, indipendente dalla posizione della telecamera.
+10.2 Rotazione del piano attorno all'asse
+Consentire all'utilizzatore di ruotare il piano attorno all'asse selezionato mediante:
+- Manipolatore circolare tridimensionale.
+- Slider angolare.
+- Inserimento numerico dell'angolo.
+- Pulsanti di rotazione incrementale.
+- Aggancio agli orientamenti geometrici principali.
+Utilizzare una rotazione attorno alla retta geometrica selezionata.
+
+La normale ruotata può essere calcolata mediante la formula di Rodrigues:
+\[
+\mathbf n(\theta)=
+\mathbf n_0\cos\theta+
+(\mathbf d\times\mathbf n_0)\sin\theta
+\]
+Il termine aggiuntivo della formula generale si annulla perpendicolarmente all'asse, essendo:
+\[
+\mathbf d\cdot\mathbf n_0=0
+\]
+Il piano risultante sarà:
+\[
+\boxed{
+\Pi(\theta):
+\mathbf n(\theta)\cdot(\mathbf X-\mathbf P)=0
+}
+\]
+Durante tutta la rotazione deve essere rispettata la condizione:
+\[
+r\subseteq\Pi(\theta)
+\]
+Il piano deve quindi ruotare esattamente attorno all'asse selezionato, senza traslazioni indesiderate.
+10.3 Controlli angolari
+Prevedere:
+- Angolo numerico modificabile.
+- Risoluzione minima indicativa di 0,1°.
+- Rotazione completa di 360°.
+- Aggancio facoltativo ogni 15°.
+- Riferimenti rapidi a 0°, 30°, 45°, 60° e 90°.
+- Aggancio agli orientamenti individuati dalle altre feature geometriche.
+- Pulsante di ripristino dell'orientamento iniziale.
+Considerare che due angoli distanti 180° individuano lo stesso piano geometrico con normale opposta.
+
+Gestire separatamente la posizione geometrica del piano e il verso di osservazione.
+11. Caso B — Piano passante per due assi paralleli distinti
+Questa costituisce una delle funzionalità principali dell'intervento.
+
+L'utilizzatore deve poter selezionare, per esempio:
+1. L'asse principale di una flangia.
+2. L'asse di uno dei fori periferici.
+Il sistema deve generare automaticamente il piano secante contenente entrambi gli assi.
+
+Non deve essere richiesto alcun inserimento manuale dell'angolo.
+11.1 Costruzione matematica
+Siano:
+\[
+r_1(t)=\mathbf P_1+t\mathbf d_1
+\]
+\[
+r_2(s)=\mathbf P_2+s\mathbf d_2
+\]
+con:
+\[
+\mathbf d_1\parallel\mathbf d_2
+\]
+e con assi distinti.
+
+Definire:
+\[
+\mathbf v=\mathbf P_2-\mathbf P_1
+\]
+Calcolare la normale unitaria:
+\[
+\boxed{
+\mathbf n=
+\frac{\mathbf d_1\times\mathbf v}
+{\|\mathbf d_1\times\mathbf v\|}
+}
+\]
+Il piano secante è:
+\[
+\boxed{
+\Pi:
+\mathbf n\cdot(\mathbf X-\mathbf P_1)=0
+}
+\]
+11.2 Comportamento dell'interfaccia
+Alla selezione del secondo asse:
+- Orientare automaticamente il piano.
+- Evidenziare entrambi gli assi selezionati.
+- Mostrare il piano passante per entrambi.
+- Calcolare automaticamente l'angolo risultante.
+- Visualizzare l'angolo come informazione in sola lettura.
+- Disabilitare la rotazione libera del piano.
+- Consentire la sostituzione del secondo asse.
+- Consentire la deselezione del secondo asse per tornare alla modalità libera.
+Visualizzare il messaggio:
+Piano definito univocamente da due assi paralleli distinti.
+
+Un eventuale manipolatore di traslazione del piano deve essere disabilitato finché entrambi gli assi costituiscono vincoli attivi.
+12. Caso C — Piano passante per due assi incidenti
+Quando l'utilizzatore seleziona due assi incidenti, il sistema deve costruire automaticamente il piano contenente entrambe le rette.
+
+Questo caso è particolarmente importante per:
+- Corpi valvola.
+- Raccordi a T.
+- Raccordi a gomito.
+- Condotti intersecanti.
+- Forature radiali.
+- Forature trasversali.
+- Componenti con lavorazioni inclinate.
+12.1 Costruzione matematica
+Verificare inizialmente che gli assi siano non paralleli:
+\[
+\|\mathbf d_1\times\mathbf d_2\|
+>\varepsilon_\theta
+\]
+Verificare successivamente la complanarità mediante il calcolo della distanza minima:
+\[
+D=
+\frac{
+|(\mathbf P_2-\mathbf P_1)
+\cdot(\mathbf d_1\times\mathbf d_2)|
+}{
+\|\mathbf d_1\times\mathbf d_2\|
+}
+\]
+Se:
+\[
+D\leq\varepsilon_L
+\]
+considerare le rette incidenti entro le tolleranze geometriche ammesse.
+
+Determinare il punto di intersezione \(\mathbf I\), oppure il punto medio del segmento di minima distanza nel caso di una discrepanza numerica ammissibile.
+
+Calcolare:
+\[
+\mathbf n=
+\frac{\mathbf d_1\times\mathbf d_2}
+{\|\mathbf d_1\times\mathbf d_2\|}
+\]
+Il piano risultante sarà:
+\[
+\boxed{
+\Pi:
+\mathbf n\cdot(\mathbf X-\mathbf I)=0
+}
+\]
+Verificare numericamente l'appartenenza di entrambi gli assi al piano risultante.
+
+Visualizzare il messaggio:
+Piano definito univocamente da due assi incidenti.
+
+13. Caso D — Selezione di assi coincidenti
+Qualora l'utilizzatore selezioni due riferimenti appartenenti alla stessa retta geometrica, il sistema deve riconoscere automaticamente la condizione di coassialità.
+
+Non deve essere generato un secondo vincolo indipendente.
+
+Mantenere attiva la possibilità di rotazione del piano attorno all'asse comune.
+
+Visualizzare il messaggio:
+Gli assi selezionati sono coincidenti. Seleziona un secondo asse distinto oppure modifica l'angolo del piano.
+
+Evitare:
+- Divisioni per zero.
+- Generazione di vettori normali nulli.
+- Comparsa di valori NaN.
+- Orientamenti casuali del piano.
+- Reset dell'intera procedura di sezione.
+14. Caso E — Selezione di assi sghembi
+Due assi sghembi non appartengono a uno stesso piano.
+
+Il sistema deve riconoscere questa condizione prima di consentire la generazione definitiva della sezione.
+
+Se:
+\[
+\|\mathbf d_1\times\mathbf d_2\|
+>\varepsilon_\theta
+\]
+e contemporaneamente:
+\[
+D>\varepsilon_L
+\]
+classificare le rette come sghembe.
+Comportamento richiesto
+- Evidenziare temporaneamente il secondo asse in rosso.
+- Conservare la selezione del primo asse.
+- Mantenere l'ultimo piano geometricamente valido.
+- Impedire la conferma della configurazione incompatibile.
+- Consentire la selezione di un differente secondo asse.
+Visualizzare il messaggio:
+I due assi selezionati sono sghembi. Non esiste un unico piano che li contenga entrambi.
+
+Non costruire automaticamente un piano approssimato mediante proiezione, media delle posizioni o adattamento ai minimi quadrati.
+
+Qualora sia disponibile una modalità di sezione composta geometricamente compatibile, consentire all'utilizzatore di accedervi mediante un comando esplicito, senza cambiare automaticamente la tipologia di sezione.
+15. Anteprima intelligente del secondo asse
+Dopo la selezione del primo asse, introdurre un sistema di riconoscimento preventivo della compatibilità degli altri assi disponibili.
+
+Durante il passaggio del cursore sopra un possibile secondo asse, il sistema deve:
+1. Analizzare la relazione geometrica tra i due assi.
+2. Determinare se esiste un piano comune.
+3. Calcolare temporaneamente il piano risultante.
+4. Visualizzare l'anteprima del piano.
+5. Mostrare la corrispondente traccia di intersezione.
+6. Indicare il tipo di relazione geometrica.
+7. Ripristinare il piano precedente quando il cursore abbandona il candidato.
+Relazione geometrica	Anteprima	Selezionabilità
+Assi paralleli distinti	Piano comune	Consentita
+Assi incidenti	Piano comune	Consentita
+Assi coincidenti	Asse comune	Nessun nuovo vincolo
+Assi sghembi	Segnalazione di incompatibilità	Non consentita
+Questa funzionalità deve permettere allo studente di esplorare visivamente le possibili sezioni prima di confermare la scelta.
+PARTE IV — VISUALIZZAZIONE E MANIPOLAZIONE DEL PIANO
+16. Rappresentazione tridimensionale del piano secante
+Il piano secante deve essere rappresentato mediante una superficie rettangolare semitrasparente, chiaramente distinguibile dal componente.
+Caratteristiche grafiche
+Proprietà	Valore indicativo
+Colore superficie	#38BDF8
+Opacità	20–30%
+Colore perimetro	#0284C7
+Spessore perimetro	1,5 px
+Colore intersezione	#F97316
+Spessore intersezione	2,0 px
+Colore freccia di osservazione	#2563EB
+La superficie deve estendersi oltre l'ingombro del modello di una quantità indicativa pari al 15–20% delle dimensioni proiettate sul piano.
+
+Per determinare correttamente l'estensione:
+1. Calcolare il bounding box tridimensionale del modello.
+2. Proiettare gli otto vertici del bounding box sul sistema di riferimento locale del piano.
+3. Determinare le estensioni massime e minime nelle due direzioni locali.
+4. Applicare un margine aggiuntivo.
+5. Costruire il rettangolo grafico risultante.
+La dimensione della superficie grafica non deve limitare l'operazione geometrica di taglio.
+17. Manipolatore tridimensionale del piano
+Quando è stato selezionato un solo asse, visualizzare un manipolatore circolare tridimensionale centrato sull'asse di rotazione.
+
+Il manipolatore deve comprendere:
+- Arco circolare di rotazione.
+- Maniglia trascinabile.
+- Indicazione numerica dell'angolo.
+- Tacche di riferimento.
+- Evidenziazione della posizione iniziale.
+- Aggancio agli orientamenti principali.
+Il piano deve seguire fluidamente il movimento del puntatore.
+
+Durante il trascinamento:
+- Disabilitare temporaneamente la rotazione orbitale della telecamera.
+- Mantenere invariato il riferimento geometrico selezionato.
+- Aggiornare l'anteprima del piano.
+- Aggiornare l'angolo nel pannello di controllo.
+- Aggiornare la sezione grafica provvisoria.
+Al rilascio del puntatore, ripristinare i controlli della telecamera e avviare l'eventuale elaborazione geometrica esatta.
+
+Quando il piano è definito da due assi indipendenti, nascondere o disabilitare il manipolatore rotazionale.
+18. Direzione di osservazione e semispazio di taglio
+Una volta determinato il piano secante, consentire all'utilizzatore di scegliere il verso di osservazione.
+
+Visualizzare sul modello una freccia perpendicolare al piano.
+
+La freccia deve indicare chiaramente quale sarà la direzione di osservazione della sezione risultante.
+
+Dato il piano:
+\[
+\Pi:
+\mathbf n\cdot(\mathbf X-\mathbf P)=0
+\]
+definire la distanza orientata:
+\[
+s(\mathbf X)=\mathbf n\cdot(\mathbf X-\mathbf P)
+\]
+I due semispazi saranno:
+\[
+H^+=\{\mathbf X:s(\mathbf X)>0\}
+\]
+\[
+H^-=\{\mathbf X:s(\mathbf X)<0\}
+\]
+L'utilizzatore deve poter scegliere quale porzione rimuovere.
+
+In modalità ordinaria di disegno tecnico, il verso di osservazione e il semispazio rimosso devono essere coerenti, in modo che la superficie sezionata risulti visibile dall'osservatore.
+
+Prevedere un comando:
+
+«Inverti verso di osservazione»
+
+La sua attivazione deve:
+- Invertire la freccia.
+- Aggiornare il semispazio rimosso.
+- Aggiornare il modello sezionato.
+- Aggiornare la rappresentazione bidimensionale.
+- Conservare la posizione geometrica del piano.
+- Conservare gli assi precedentemente selezionati.
+Un'eventuale gestione indipendente del lato di taglio può essere disponibile come opzione avanzata di esplorazione tridimensionale.
+PARTE V — GENERAZIONE DELLA SEZIONE TRIDIMENSIONALE
+19. Anteprima dinamica in tempo reale
+Implementare due livelli di elaborazione della sezione.
+19.1 Anteprima interattiva
+Durante la selezione degli assi e la rotazione del piano utilizzare una rappresentazione grafica rapida basata, per esempio, sulle funzionalità di clipping di Three.js.
+
+L'anteprima deve permettere di:
+- Visualizzare immediatamente il lato rimosso.
+- Esplorare le cavità interne.
+- Individuare l'intersezione con i fori.
+- Verificare la posizione relativa del piano.
+- Comprendere l'effetto della rotazione della sezione.
+Non eseguire operazioni booleane OpenCASCADE complete a ogni movimento del mouse.
+
+Evitare di presentare eventuali superfici di chiusura approssimate come risultato geometrico definitivo.
+19.2 Elaborazione geometrica esatta
+Al termine dell'interazione, oppure alla conferma della sezione, eseguire il taglio geometrico esatto attraverso il kernel OpenCASCADE.
+
+Riutilizzare prioritariamente il sistema di taglio già disponibile nella repository.
+
+Valutare le funzionalità OCCT pertinenti:
+gp_Pln
+BRepBuilderAPI_MakeFace
+BRepPrimAPI_MakeHalfSpace
+BRepAlgoAPI_Cut
+BRepAlgoAPI_Common
+BRepAlgoAPI_Section
+
+Verificare preventivamente quali funzionalità risultano effettivamente disponibili nei binding WASM installati.
+
+Il sistema deve generare:
+- Un nuovo solido sezionato.
+- Le superfici geometriche risultanti dal taglio.
+- I contorni esterni della sezione.
+- I contorni interni.
+- Le cavità attraversate.
+- Le curve di intersezione.
+- Le informazioni geometriche necessarie alla rappresentazione bidimensionale.
+Preservare integralmente il modello STEP originale.
+20. Rappresentazione delle superfici sezionate
+Le superfici generate dall'intersezione tra il piano secante e il materiale del componente devono risultare chiaramente distinguibili dalle superfici originali.
+
+Prevedere tre modalità di visualizzazione.
+Modalità A — Superficie colorata
+Rappresentare le superfici sezionate mediante un colore differente rispetto al materiale originale.
+
+Questa modalità deve essere quella predefinita durante l'esplorazione tridimensionale.
+Modalità B — Superficie tratteggiata
+Applicare una campitura di sezione direttamente sulle superfici generate dal taglio.
+
+La campitura deve:
+- Essere complanare alla superficie sezionata.
+- Presentare un'inclinazione predefinita di 45° rispetto al riferimento locale.
+- Essere limitata alle regioni effettivamente occupate dal materiale.
+- Escludere fori e cavità.
+- Rimanere solidale al piano durante la rotazione del modello.
+- Evitare sovrapposizioni e artefatti grafici.
+Modalità C — Superficie colorata e tratteggiata
+Combinare una colorazione attenuata con la campitura tecnica.
+
+Per modelli costituiti da più componenti, preservare la distinzione tra le superfici appartenenti a componenti differenti.
+21. Visualizzazione della porzione asportata
+Introdurre un'opzione denominata:
+
+«Mostra parte asportata»
+
+Quando attiva, la porzione del componente rimossa dal piano secante deve essere rappresentata mediante una trasparenza elevata.
+
+L'obiettivo didattico è consentire allo studente di comprendere quale porzione del materiale viene idealmente eliminata per ottenere la sezione.
+
+Prevedere inoltre un'animazione facoltativa di asportazione.
+
+Durante l'animazione:
+1. Visualizzare il modello integro.
+2. Visualizzare gli assi selezionati.
+3. Far comparire il piano secante.
+4. Evidenziare la traccia di intersezione.
+5. Rendere progressivamente trasparente la porzione da rimuovere.
+6. Allontanare la porzione asportata lungo la normale al piano, nel semispazio da cui proviene.
+7. Mostrare il componente sezionato.
+8. Evidenziare le superfici interessate dal taglio.
+L'animazione deve essere reversibile e interrompibile.
+
+Utilizzare le porzioni geometriche effettivamente ottenute dal taglio, evitando deformazioni artificiali della geometria.
+PARTE VI — GENERAZIONE DELLA SEZIONE BIDIMENSIONALE
+22. Costruzione della vista di sezione
+Dopo la conferma del piano, il sistema deve consentire la generazione della corrispondente vista bidimensionale.
+
+La direzione di osservazione deve essere perpendicolare al piano secante, salvo le eventuali convenzioni specifiche previste per sezioni composte e ribaltate.
+
+Costruire un sistema di riferimento locale del piano:
+\[
+\mathcal R_\Pi=
+(\mathbf P,\mathbf u,\mathbf v,\mathbf n)
+\]
+con:
+\[
+\mathbf u\cdot\mathbf v=0
+\]
+\[
+\mathbf u\cdot\mathbf n=0
+\]
+\[
+\mathbf v\cdot\mathbf n=0
+\]
+\[
+\mathbf u\times\mathbf v=\mathbf n
+\]
+L'orientamento degli assi locali deve essere coerente con:
+- L'orientamento del componente.
+- La vista madre.
+- Gli assi geometrici selezionati.
+- La direzione di osservazione.
+- La convenzione di proiezione utilizzata.
+Evitare rotazioni automatiche arbitrarie o inversioni speculari della sezione.
+
+Quando possibile, utilizzare uno degli assi selezionati come riferimento per l'orientamento della vista bidimensionale.
+
+Consentire all'utilizzatore di ruotare la rappresentazione nel piano del disegno mediante incrementi di 90°, mantenendo invariata la geometria del taglio.
+23. Elementi da rappresentare nella sezione 2D
+La sezione bidimensionale deve comprendere:
+- Contorni delle superfici attraversate dal piano.
+- Contorni visibili appartenenti alla porzione di componente conservata.
+- Spigoli geometrici visibili posteriori al piano secante.
+- Fori e cavità.
+- Assi geometrici pertinenti.
+- Assi di simmetria.
+- Campiture delle superfici effettivamente sezionate.
+Applicare le regole di rappresentazione tecnica già disponibili nel progetto.
+
+In particolare:
+- Evitare la campitura delle cavità.
+- Evitare la campitura dei fori.
+- Evitare la duplicazione dei contorni coincidenti.
+- Evitare la rappresentazione delle cuciture parametriche.
+- Omettere per impostazione predefinita gli spigoli nascosti nella vista di sezione, consentendone la riattivazione quando necessaria alla comprensione del disegno.
+- Preservare le eventuali regole specifiche relative a nervature, razze, alberi, elementi unificati e altri componenti soggetti a convenzioni di sezionamento, quando riconosciuti in maniera affidabile.
+La generazione finale della vista deve utilizzare il motore HLR geometrico esatto disponibile nell'applicazione.
+24. Rappresentazione della traccia del piano secante
+Quando viene generata una sezione, riportare automaticamente sulla vista madre la relativa traccia del piano di sezione.
+
+La traccia deve essere determinata geometricamente.
+
+Non utilizzare una linea grafica posizionata arbitrariamente mediante coordinate della tavola.
+24.1 Individuazione della vista madre
+Individuare le viste nelle quali il piano secante risulta proiettato di taglio, ossia le viste nelle quali può essere rappresentato mediante una retta.
+
+Indicando con \(\mathbf d_v\) la direzione di osservazione della vista e con \(\mathbf n_\Pi\) la normale al piano secante, verificare:
+\[
+|\mathbf n_\Pi\cdot\mathbf d_v|
+\leq\varepsilon_\theta
+\]
+Proporre automaticamente la vista geometricamente più appropriata, consentendo all'utilizzatore di scegliere tra le viste compatibili.
+
+Qualora nessuna vista canonica risulti compatibile, consentire la generazione di una vista ausiliaria appropriata.
+24.2 Elementi grafici della traccia
+La rappresentazione della traccia deve comprendere:
+- Linea di indicazione del piano secante.
+- Estremità evidenziate.
+- Frecce indicanti il verso di osservazione.
+- Lettere identificative.
+- Posizionamento esterno rispetto al contorno, quando possibile.
+Utilizzare identificativi progressivi:
+- A–A
+- B–B
+- C–C
+- D–D
+La vista di sezione deve riportare la medesima denominazione utilizzata sulla traccia.
+
+La modifica del piano secante deve aggiornare automaticamente la posizione della traccia, le frecce e la vista di sezione associata.
+PARTE VII — RIDISEGNO DEL PANNELLO «SEZIONE CAD»
+25. Organizzazione dell'interfaccia
+Riprogettare il pannello «Sezione CAD» mantenendo lo stile grafico generale dell'applicazione.
+
+Il pannello deve essere compatto, intuitivo e organizzato mediante sezioni espandibili.
+
+La procedura principale deve risultare immediatamente accessibile, evitando la visualizzazione di parametri matematici o diagnostici non necessari allo studente.
+Sezione 1 — Definizione del piano
+Comando	Funzione
+Metodo di costruzione	Piano passante per assi
+Primo asse	Attiva la selezione del primo asse
+Secondo asse	Attiva la selezione facoltativa del secondo asse
+Rimuovi selezione	Elimina il riferimento selezionato
+Angolo del piano	Modifica l'orientamento quando consentito
+Aggancio angolare	Attiva o disattiva lo snap
+Ripristina	Ripristina l'orientamento iniziale
+Visualizzare le informazioni essenziali degli assi selezionati.
+
+Esempio:
+
+Primo asse
+Asse principale del mozzo — Ø60 mm
+
+Secondo asse
+Asse foro periferico — Ø12 mm
+
+Condizione geometrica
+Due assi paralleli distinti.
+
+Stato
+✓ Piano di sezione definito.
+Sezione 2 — Direzione di osservazione
+- Inverti verso di osservazione.
+- Mostra freccia di osservazione.
+- Orienta la telecamera normalmente al piano.
+- Ripristina vista precedente.
+Il comando «Orienta la telecamera normalmente al piano» deve consentire allo studente di osservare direttamente il risultato che verrà rappresentato nella vista bidimensionale.
+Sezione 3 — Visualizzazione
+- Mostra assi principali.
+- Mostra assi funzionali.
+- Mostra assi ausiliari.
+- Mostra piano secante.
+- Mostra traccia di intersezione.
+- Mostra parte asportata.
+- Anteprima dinamica.
+- Mostra superfici sezionate.
+- Mostra campitura.
+Utilizzare le caselle di selezione animate previste per il resto dell'applicazione.
+Sezione 4 — Parametri della sezione
+- Identificativo della sezione.
+- Vista madre.
+- Orientamento della vista 2D.
+- Visualizzazione della traccia.
+- Visualizzazione delle frecce.
+- Inclinazione del tratteggio.
+- Passo del tratteggio.
+Mostrare esclusivamente le opzioni pertinenti alla configurazione corrente.
+Sezione 5 — Comandi operativi
+Prevedere i seguenti pulsanti:
+- Anteprima sezione
+- Conferma sezione
+- Inserisci in tavola
+- Modifica sezione
+- Azzera selezione
+- Annulla
+I pulsanti devono essere abilitati o disabilitati automaticamente in funzione dello stato geometrico della costruzione.
+26. Procedura guidata per lo studente
+L'interfaccia deve accompagnare lo studente attraverso messaggi brevi e contestuali.
+Stato della procedura	Messaggio
+Nessun asse selezionato	Seleziona il primo asse del modello.
+Primo asse selezionato	Seleziona un secondo asse oppure ruota il piano attorno al primo.
+Secondo asse parallelo	Piano definito da due assi paralleli.
+Secondo asse incidente	Piano definito da due assi incidenti.
+Secondo asse coincidente	Seleziona un asse distinto per completare la definizione.
+Secondo asse sghembo	I due assi non appartengono allo stesso piano.
+Piano valido	Verifica il verso di osservazione e conferma la sezione.
+Piano esterno al materiale	Il piano non attraversa il componente.
+Piano tangente senza area di taglio	Il piano è tangente al componente e non genera una sezione materiale.
+Elaborazione	Generazione della sezione in corso.
+Sezione completata	Sezione generata correttamente.
+I messaggi devono avere carattere didattico e non contenere informazioni relative al backend, ai worker, alle tolleranze numeriche o alla diagnostica interna.
+PARTE VIII — ARCHITETTURA SOFTWARE
+27. Definizione parametrica della sezione
+Introdurre una struttura dati che consenta di conservare la relazione tra il piano di sezione e gli assi utilizzati per costruirlo.
+export type SectionDefinitionMode =
+  | 'AXIS_ANGLE'
+  | 'TWO_PARALLEL_AXES'
+  | 'TWO_INTERSECTING_AXES'
+  | 'REFERENCE_PLANE'
+  | 'CUSTOM_PLANE';
+
+export interface ParametricSectionDefinition {
+  id: string;
+  label: string;
+
+  mode: SectionDefinitionMode;
+
+  firstAxisId?: string;
+  secondAxisId?: string;
+
+  angleDeg?: number;
+
+  planeOrigin: [number, number, number];
+  planeNormal: [number, number, number];
+
+  localU: [number, number, number];
+  localV: [number, number, number];
+
+  retainedSide: 'POSITIVE' | 'NEGATIVE';
+
+  observationDirection: [number, number, number];
+
+  parentViewId?: string;
+
+  showCuttingTrace: boolean;
+  showArrows: boolean;
+
+  hatchAngleDeg: number;
+  hatchSpacingMm: number;
+
+  valid: boolean;
+}
+
+La struttura deve permettere di:
+- Modificare successivamente una sezione.
+- Sostituire uno degli assi selezionati.
+- Rigenerare il piano.
+- Modificare il verso di osservazione.
+- Aggiornare la rappresentazione tridimensionale.
+- Aggiornare la vista bidimensionale.
+- Aggiornare la tavola.
+- Eliminare la sezione senza alterare il modello originale.
+Il piano calcolato deve essere sempre coerente con i riferimenti geometrici memorizzati.
+28. Moduli suggeriti
+Organizzare le nuove funzionalità in moduli dedicati, evitando di concentrare tutta la logica all'interno di App.tsx.
+
+Una possibile organizzazione è la seguente.
+server/cad/sectioning/
+
+    referenceAxisExtractor.ts
+    referenceAxisClassifier.ts
+    coaxialAxisResolver.ts
+    axisRelationship.ts
+    sectionPlaneBuilder.ts
+    sectionPlaneValidator.ts
+    sectionTraceBuilder.ts
+    parametricSection.ts
+
+client/src/components/sectioning/
+
+    SectionAxisSelector.tsx
+    SectionAxisOverlay.tsx
+    SectionPlaneManipulator.tsx
+    SectionPlaneOverlay.tsx
+    SectionDirectionArrow.tsx
+    SectionControlPanel.tsx
+    SectionPreview.tsx
+
+Le denominazioni sono indicative.
+
+Prima di creare nuovi moduli verificare se le medesime responsabilità siano già presenti nell'architettura esistente.
+Funzioni geometriche richieste
+extractReferenceAxes()
+
+classifyReferenceAxes()
+
+mergeCoaxialAxes()
+
+classifyAxisRelationship()
+
+buildPlaneFromAxisAndAngle()
+
+buildPlaneFromParallelAxes()
+
+buildPlaneFromIntersectingAxes()
+
+validatePlaneContainsAxis()
+
+computeSectionPlaneBounds()
+
+computeSectionTrace()
+
+generateExactSection()
+
+generateSectionProjection()
+
+Ogni funzione geometrica deve essere verificabile mediante test indipendenti dall'interfaccia grafica.
+29. Gestione delle prestazioni
+L'introduzione della selezione degli assi e della manipolazione dinamica del piano non deve compromettere la fluidità dell'applicazione.
+
+Implementare:
+- Analisi degli assi una sola volta per modello.
+- Memorizzazione in cache delle informazioni geometriche.
+- Riutilizzo della geometria B-Rep già importata.
+- Aggiornamento grafico locale durante la selezione.
+- Elaborazione esatta nei worker dedicati.
+- Debounce delle richieste di aggiornamento geometrico.
+- Cancellazione delle richieste obsolete.
+- Conservazione dell'ultima configurazione valida.
+- Rilascio delle geometrie temporanee e delle risorse GPU.
+- Gestione corretta della memoria WASM.
+Non eseguire a ogni modifica del piano:
+- Una nuova importazione del file STEP.
+- Il riconoscimento completo di tutte le feature.
+- La rigenerazione delle sei proiezioni ortogonali originali.
+- La ricostruzione dell'intera scena tridimensionale.
+- La rigenerazione completa della tavola.
+Ricalcolare esclusivamente gli elementi effettivamente dipendenti dalla sezione modificata.
+30. Compatibilità con le sezioni per piani concorrenti
+La nuova infrastruttura di selezione degli assi deve essere progettata in modo da poter essere riutilizzata per la successiva evoluzione delle sezioni mediante:
+- Piano singolo.
+- Piani paralleli sfalsati.
+- Piani concorrenti.
+- Piani concorrenti con ribaltamento.
+- Sezioni passanti per più assi di fori appartenenti a una disposizione circolare.
+Per esempio, nel caso di una flangia, il sistema dovrà poter utilizzare:
+- L'asse principale della flangia come asse comune di intersezione dei piani.
+- L'asse di un primo foro periferico per definire il primo piano.
+- L'asse di un secondo foro periferico per definire il secondo piano.
+La costruzione geometrica sarà:
+\[
+\Pi_1=\operatorname{Piano}(r_0,r_1)
+\]
+\[
+\Pi_2=\operatorname{Piano}(r_0,r_2)
+\]
+con:
+\[
+\Pi_1\cap\Pi_2=r_0
+\]
+quando i due piani sono distinti.
+
+Questa predisposizione deve consentire di estendere il sistema senza dover riprogettare il riconoscimento e la selezione degli assi.
+
+L'intervento corrente deve concentrarsi sulla completa implementazione della sezione mediante un singolo piano definito attraverso gli assi selezionati. Preservare le funzionalità esistenti relative alle sezioni composte.
+PARTE IX — VERIFICA E COLLAUDO
+31. Casi di prova obbligatori
+Eseguire test automatici e verifiche grafiche sui seguenti casi.
+ID	Modello	Operazione richiesta	Risultato atteso
+S01	Cilindro pieno	Selezione asse longitudinale	Sezione longitudinale rettangolare
+S02	Cilindro cavo	Selezione asse longitudinale	Corretta rappresentazione della cavità
+S03	Albero a gradini	Selezione asse comune	Unico asse selezionabile
+S04	Foro lamato	Selezione asse foro	Taglio concentrico dei diversi diametri
+S05	Foro svasato	Selezione asse foro	Rappresentazione corretta della svasatura
+S06	Foro cieco	Selezione asse foro	Rappresentazione corretta del fondo
+S07	Flangia	Asse centrale e foro periferico	Piano contenente entrambi gli assi
+S08	Piastra forata	Due fori paralleli	Piano passante per entrambi
+S09	Raccordo a T	Due assi incidenti	Sezione contenente entrambi i condotti
+S10	Corpo valvola	Assi incidenti dei condotti	Corretta rappresentazione delle cavità interne
+S11	Componente con forature sghembe	Due assi sghembi	Segnalazione di incompatibilità
+S12	Mozzo con lamature	Assi coincidenti	Riconoscimento della coassialità
+S13	Componente inclinato	Rotazione del modello	Conservazione del piano geometrico
+S14	Componente con raccordi multipli	Attivazione selezione	Esclusione iniziale degli assi ausiliari
+S15	Asola	Selezione asse di simmetria	Corretta definizione del riferimento
+S16	Componente multisolid	Taglio attraverso più solidi	Sezioni coerenti per ogni solido
+S17	Modello con piano tangente	Piano privo di intersezione materiale	Segnalazione corretta
+S18	Foro inclinato	Asse inclinato e rotazione	Piano sempre passante per l'asse
+S19	Flangia con fori circolari	Sostituzione secondo asse	Aggiornamento automatico del piano
+S20	Modello complesso	Modifiche ripetute della sezione	Nessuna perdita di stato o memoria anomala
+32. Verifiche matematiche obbligatorie
+Per ogni piano generato, verificare numericamente:
+Appartenenza del punto dell'asse al piano
+\[
+|\mathbf n\cdot(\mathbf P_i-\mathbf P_\Pi)|
+\leq\varepsilon_L
+\]
+Parallelismo tra asse e piano
+\[
+|\mathbf n\cdot\mathbf d_i|
+\leq\varepsilon_\theta
+\]
+Normalizzazione della normale
+\[
+\left|\|\mathbf n\|-1\right|
+\leq\varepsilon_N
+\]
+Ortogonalità del sistema locale
+\[
+|\mathbf u\cdot\mathbf v|
+\leq\varepsilon_\theta
+\]
+Conservazione del volume, quando applicabile
+Per un solido valido suddiviso in due porzioni mediante il piano:
+\[
+V_{\text{originale}}
+\simeq
+V_{\text{conservato}}+
+V_{\text{asportato}}
+\]
+Applicare tolleranze volumetriche coerenti con la precisione del modello e delle operazioni booleane.
+
+Verificare inoltre che la rotazione della telecamera non modifichi nessun parametro geometrico del piano di sezione.
+33. Criteri di accettazione
+L'intervento sarà considerato completato quando saranno soddisfatti tutti i seguenti requisiti.
+Requisito	Obbligatorio
+Estrazione degli assi dalla geometria B-Rep	Sì
+Unificazione degli assi coassiali	Sì
+Selezione diretta degli assi nel viewport	Sì
+Selezione degli assi interni	Sì
+Evidenziazione dinamica degli assi	Sì
+Costruzione del piano mediante un asse e un angolo	Sì
+Rotazione interattiva attorno all'asse	Sì
+Costruzione automatica mediante due assi paralleli	Sì
+Costruzione automatica mediante due assi incidenti	Sì
+Riconoscimento degli assi coincidenti	Sì
+Riconoscimento degli assi sghembi	Sì
+Anteprima dinamica del secondo asse	Sì
+Visualizzazione del piano secante	Sì
+Inversione del verso di osservazione	Sì
+Anteprima dinamica del taglio	Sì
+Taglio definitivo B-Rep	Sì
+Visualizzazione della parte asportata	Sì
+Generazione della vista di sezione 2D	Sì
+Generazione della traccia sulla vista madre	Sì
+Modifica parametrica della sezione	Sì
+Inserimento della sezione in tavola	Sì
+Coerenza tra viewport, tavola, SVG e PDF	Sì
+Indipendenza dalla telecamera	Sì
+Preservazione del modello originale	Sì

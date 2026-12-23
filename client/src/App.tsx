@@ -1,19 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Box,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Crosshair,
   Download,
   Eye,
-  FileCode,
   FileSpreadsheet,
-  FileText,
-  FlaskConical,
   Layers,
   Loader2,
   Maximize2,
@@ -24,7 +19,6 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
-  Upload,
   X,
   ZoomIn,
   ZoomOut,
@@ -41,13 +35,21 @@ import {
   triggerBlobDownload,
   waitForJobResult,
 } from './api';
-import { BenchmarkModal } from './components/BenchmarkModal';
+import { AnimatedCheckbox } from './components/AnimatedCheckbox';
 import { CadViewport } from './components/CadViewport';
-import { ExplainInspectorCard } from './components/ExplainInspectorCard';
+import { ExportModal } from './components/ExportModal';
 import { FrontPreviewPanel } from './components/FrontPreviewPanel';
-import { QualityScorePopover } from './components/QualityScorePopover';
-import { SectionExplorerDock } from './components/SectionExplorerDock';
+import { SectionControlPanel } from './components/sectioning/SectionControlPanel';
+import { ConcurrentUnfoldingAnimation } from './components/sectioning/ConcurrentUnfoldingAnimation';
 import { SheetPreview } from './components/SheetPreview';
+import { StepImportScreen } from './components/StepImportScreen';
+import {
+  buildConcurrentSectionFromAxes,
+  buildPlaneFromAxisAndAngle,
+  buildPlaneFromTwoAxes,
+  classifyAxisRelationship,
+  nextSectionLabel,
+} from './utils/sectionMath';
 import type {
   AppMode,
   AuxiliaryBreakLineStyle,
@@ -57,18 +59,25 @@ import type {
   CadPayload,
   CameraPreset,
   CameraProjectionMode,
+  ConcurrentSectionDefinitionV2,
   CustomProjectionFrame,
   JobResult,
   OrientationCandidate,
   OrientationState,
+  ParametricSectionDefinition,
+  ReferenceAxis3D,
   RenderProfile,
   SampleModel,
+  SectionCutSurfaceStyle,
+  SectionPanelTab,
   SelectedFacePreview,
   SheetMetadata,
   TangentDisplayMode,
+  UnfoldingAnimState,
   Vec2,
   Vec3,
   ViewKind,
+  ViewportDisplayMode,
   WireView,
 } from './types';
 
@@ -81,23 +90,11 @@ const VIEW_LABELS: Record<string, string> = {
   REAR: 'Dietro (Posteriore)',
 };
 
-const CHIP_LABELS: Record<string, string> = {
-  FRONT: 'Fronte',
-  TOP: 'Sopra',
-  LEFT: 'Sinistra',
-  RIGHT: 'Destra',
-  BOTTOM: 'Sotto',
-  REAR: 'Dietro',
-};
-
 const ALL_VIEW_ORDER: ViewKind[] = ['FRONT', 'TOP', 'LEFT', 'RIGHT', 'BOTTOM', 'REAR'];
 
-const CAMERA_PRESETS: Array<{ id: CameraPreset; label: string }> = [
-  { id: 'isometric', label: 'ISO' },
-  { id: 'front', label: 'FRONTE' },
-  { id: 'top', label: 'ALTO' },
-  { id: 'right', label: 'DESTRA' },
-  { id: 'left', label: 'SINISTRA' },
+const VIEWPORT_DISPLAY_MODES: Array<{ id: ViewportDisplayMode; label: string }> = [
+  { id: 'shaded_edges', label: 'Ombreggiato con spigoli' },
+  { id: 'wireframe_cad', label: 'Fil di ferro CAD' },
 ];
 
 function dot3(a: Vec3, b: Vec3): number {
@@ -172,6 +169,9 @@ interface AddedSectionSpec {
   view: ViewKind;
   offset_mm: number;
   label: string;
+  parametric?: ParametricSectionDefinition;
+  concurrent?: ConcurrentSectionDefinitionV2;
+  kindLabel?: string;
 }
 
 function formatScaleRatio(scale: number | null): string {
@@ -191,12 +191,18 @@ function formatExportErrorMessage(raw: string): string {
 
 export default function App() {
   const [samples, setSamples] = useState<SampleModel[]>([]);
+  const [samplesLoading, setSamplesLoading] = useState(true);
+  const [samplesError, setSamplesError] = useState<string | null>(null);
+  const [maxUploadBytes, setMaxUploadBytes] = useState<number | null>(null);
   const [activeSampleId, setActiveSampleId] = useState<string>('');
   const [cadPayload, setCadPayload] = useState<CadPayload | null>(null);
 
-  const [mode, setMode] = useState<AppMode>('model3d');
+  const [mode, setMode] = useState<Exclude<AppMode, 'export'>>('model3d');
   const [importOpen, setImportOpen] = useState(false);
-  const [manualOpen, setManualOpen] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const loadSeqRef = useRef(0);
 
   const [orientation, setOrientation] = useState<OrientationState>({ rotations: [] });
   const [candidates, setCandidates] = useState<OrientationCandidate[]>([]);
@@ -216,21 +222,21 @@ export default function App() {
   const [result, setResult] = useState<JobResult | null>(null);
   const [previewView, setPreviewView] = useState<WireView | null>(null);
 
-  // 3D Viewport scene & camera controls
+  // 3D Viewport scene, CAD edge display mode & camera controls
   const [showGrid, setShowGrid] = useState(true);
   const [showAxes, setShowAxes] = useState(true);
   const [showPlanes, setShowPlanes] = useState(false);
   const [showObject, setShowObject] = useState(true);
+  const [displayMode, setDisplayMode] = useState<ViewportDisplayMode>('shaded_edges');
   const [cameraMode, setCameraMode] = useState<CameraProjectionMode>('perspective');
-  const [activeCameraPreset, setActiveCameraPreset] = useState<CameraPreset>('isometric');
   const [cameraPresetSignal, setCameraPresetSignal] = useState<{ preset: CameraPreset; seq: number } | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
 
   // Floating inspector panel states
   const [frontProposalOpen, setFrontProposalOpen] = useState(false);
   const [displayMenuOpen, setDisplayMenuOpen] = useState(false);
-  const [modelInspectorOpen, setModelInspectorOpen] = useState(false);
   const [boxInspectorOpen, setBoxInspectorOpen] = useState(true);
+  const [boxLineVisOpen, setBoxLineVisOpen] = useState(false);
   const [sheetInspectorOpen, setSheetInspectorOpen] = useState(true);
 
   // Concurrent-plane auxiliary projections state
@@ -254,16 +260,50 @@ export default function App() {
   >({});
   const [appliedAuxPlanes, setAppliedAuxPlanes] = useState<AuxiliaryPlaneSpec[]>([]);
 
-  // Single-plane section 3D / 2D state
+  // Interactive axis-based & concurrent sectioning state
   const [sectionExplorerOpen, setSectionExplorerOpen] = useState(false);
-  const [sectionLiveSync, setSectionLiveSync] = useState(false);
-  const [showSectionPlane, setShowSectionPlane] = useState(false);
+  const [sectionTab, setSectionTab] = useState<SectionPanelTab>('single');
+  const [pickSlot, setPickSlot] = useState<1 | 2 | 3>(1);
+  const [firstAxisId, setFirstAxisId] = useState<string | null>(null);
+  const [secondAxisId, setSecondAxisId] = useState<string | null>(null);
+  const [thirdAxisId, setThirdAxisId] = useState<string | null>(null);
+  const [hoveredAxisId, setHoveredAxisId] = useState<string | null>(null);
+  const [sectionAngleDeg, setSectionAngleDeg] = useState(0);
+  const [snap15Deg, setSnap15Deg] = useState(false);
+  const [retainedSide, setRetainedSide] = useState<'POSITIVE' | 'NEGATIVE'>('POSITIVE');
+  const [useManualOrientation, setUseManualOrientation] = useState(false);
+  const [fixedPlane, setFixedPlane] = useState<'FIRST' | 'SECOND'>('FIRST');
+  const [removedSector, setRemovedSector] = useState<'MINOR' | 'MAJOR'>('MINOR');
+  const [showSectionPlane, setShowSectionPlane] = useState(true);
+  const [showPrimaryAxes, setShowPrimaryAxes] = useState(true);
+  const [showFunctionalAxes, setShowFunctionalAxes] = useState(true);
+  const [showAuxiliaryAxes, setShowAuxiliaryAxes] = useState(false);
+  const [showIntersectionTrace, setShowIntersectionTrace] = useState(true);
+  const [showObservationArrow, setShowObservationArrow] = useState(true);
+  const [enableLiveClipping, setEnableLiveClipping] = useState(true);
+  const [showRemovedPart, setShowRemovedPart] = useState(false);
+  const [cutSurfaceStyle, setCutSurfaceStyle] = useState<SectionCutSurfaceStyle>('COLORED_HATCHED');
+  const [sectionLabel, setSectionLabel] = useState('A-A');
+  const [viewRotation2DDeg, setViewRotation2DDeg] = useState<0 | 90 | 180 | 270>(0);
+  const [hatchAngleDeg, setHatchAngleDeg] = useState(45);
+  const [hatchSpacingMm, setHatchSpacingMm] = useState(3);
+  const [showHiddenEdges2D, setShowHiddenEdges2D] = useState(false);
   const [sectionViewKind, setSectionViewKind] = useState<ViewKind>('FRONT');
   const [sectionOffsetMm, setSectionOffsetMm] = useState(0);
   const [sectionMesh, setSectionMesh] = useState<JobResult['section_mesh'] | null>(null);
+  const [removedSectionMesh, setRemovedSectionMesh] = useState<JobResult['removed_section_mesh'] | null>(null);
   const [sectionPreview, setSectionPreview] = useState<WireView | null>(null);
   const [showSectionMesh, setShowSectionMesh] = useState(false);
   const [addedSection, setAddedSection] = useState<AddedSectionSpec | null>(null);
+  const [addedSections, setAddedSections] = useState<AddedSectionSpec[]>([]);
+  const [unfoldingAnim, setUnfoldingAnim] = useState<UnfoldingAnimState>({
+    active: false,
+    playing: false,
+    phase: 1,
+    progress: 0,
+    speed: 1,
+    currentUnfoldDeg: 0,
+  });
 
   // Projection Cube state
   const [boxProgress, setBoxProgress] = useState(0);
@@ -280,17 +320,16 @@ export default function App() {
   const [showCenters, setShowCenters] = useState(true);
   const [showHatch, setShowHatch] = useState(true);
   const [tangentMode, setTangentMode] = useState<TangentDisplayMode>('REMOVED');
-  const [renderProfile, setRenderProfile] = useState<RenderProfile>('diagnostic');
-  const [explainMode, setExplainMode] = useState(false);
-  const [selectedExplainId, setSelectedExplainId] = useState<string | null>(null);
-  const [benchmarkOpen, setBenchmarkOpen] = useState(false);
+  const [renderProfile] = useState<RenderProfile>('technical');
   const [hiddenByView, setHiddenByView] = useState<Record<string, boolean>>({});
   const [replaceSourceWithSection, setReplaceSourceWithSection] = useState(false);
-  const [cartiglioOpen, setCartiglioOpen] = useState(false);
-  const [hiddenPerViewOpen, setHiddenPerViewOpen] = useState(false);
+  // Exactly 4 expandable Tavola sections (initial: 1 open, 2-4 closed)
+  const [secViewsOpen, setSecViewsOpen] = useState(true);
+  const [secSheetParamsOpen, setSecSheetParamsOpen] = useState(false);
+  const [secHiddenPerViewOpen, setSecHiddenPerViewOpen] = useState(false);
+  const [secLineVisOpen, setSecLineVisOpen] = useState(false);
 
   const [exportFormat, setExportFormat] = useState<'svg' | 'pdf'>('svg');
-  const [exportSuccess, setExportSuccess] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [readyExport, setReadyExport] = useState<{
@@ -300,7 +339,6 @@ export default function App() {
     svgText?: string;
   } | null>(null);
   const readyExportUrlRef = useRef<string | null>(null);
-  const [svgCopied, setSvgCopied] = useState(false);
   const [sheetZoom, setSheetZoom] = useState(1);
 
   const [metadata, setMetadata] = useState<SheetMetadata>({
@@ -322,7 +360,6 @@ export default function App() {
         URL.revokeObjectURL(readyExportUrlRef.current);
       }
       readyExportUrlRef.current = next?.url ?? null;
-      setSvgCopied(false);
       setReadyExport(next);
     },
     []
@@ -398,6 +435,8 @@ export default function App() {
           setResult((prev) => ({
             ...(prev ?? prevRes),
             ...prevRes,
+            reference_axes: prevRes.reference_axes ?? prev?.reference_axes,
+            reference_points: prevRes.reference_points ?? prev?.reference_points,
             orientation_candidates: prev?.orientation_candidates ?? prevRes.orientation_candidates,
           }));
           if (prevRes.preview) setPreviewView(prevRes.preview);
@@ -413,127 +452,162 @@ export default function App() {
       initOrientation: OrientationState | null,
       displayLabel: string,
       sampleDefaults?: SampleModel
-    ) => {
-      setCadPayload(cad);
-      setActiveSampleId(displayLabel);
-      setFacePickMode(false);
-      setPendingFacePick(null);
-      let restoredFrame: CustomProjectionFrame | null = null;
-      try {
-        const raw = window.localStorage.getItem(customFrameStorageKey(cad.filename));
-        if (raw) {
-          const parsed = JSON.parse(raw) as CustomProjectionFrame;
-          if (parsed && Array.isArray(parsed.normal) && Array.isArray(parsed.xAxis) && Array.isArray(parsed.yAxis)) {
-            restoredFrame = parsed;
-          }
-        }
-      } catch {
-        // ignore invalid localStorage entry
+    ): Promise<boolean> => {
+      const seq = ++loadSeqRef.current;
+      setImportError(null);
+      if (abortRef.current) {
+        abortRef.current.abort();
       }
-      setActiveCustomFrame(restoredFrame);
-      const effectiveInitOrientation: OrientationState | null = restoredFrame
-        ? {
-            front: restoredFrame.zAxis,
-            up: restoredFrame.yAxis,
-            origin: restoredFrame.origin,
-            custom_frame: restoredFrame,
-            rotations: [],
-          }
-        : initOrientation;
-      setOrientation(effectiveInitOrientation ?? { rotations: [] });
-      setCandidates([]);
-      setActiveCandidateIdx(0);
-      setCustomFacePicked(Boolean(restoredFrame));
-      setSectionMesh(null);
-      setSectionPreview(null);
-      setShowSectionMesh(false);
-      setShowSectionPlane(false);
-      setSelectedExplainId(null);
-      const defSec = sampleDefaults?.sections?.[0];
-      if (defSec) {
-        setSectionViewKind(defSec.view);
-        setSectionOffsetMm(defSec.offset_mm ?? 0);
-        if (sampleDefaults.id === 'Componente valvola 1') {
-          setAddedSection({
-            view: defSec.view,
-            offset_mm: defSec.offset_mm ?? 0,
-            label: defSec.label ?? 'A-A',
-          });
-          setReplaceSourceWithSection(true);
-        } else {
-          setAddedSection(null);
-          setReplaceSourceWithSection(false);
-        }
-      } else {
-        setAddedSection(null);
-        setReplaceSourceWithSection(false);
-      }
-      setAppliedAuxPlanes([]);
-      setAuxPickedFace(null);
-      setAuxPreviewVisible(false);
-      setAuxPickMode(false);
-      setExactJobId(null);
-      setLiveSheetSvg('');
-      setLiveSheetScale(null);
-      setLiveSheetSyncedKey('');
-      setPreviewView(null);
-      setSelectedExplainId(null);
-      setExportSuccess(null);
-      setExportError(null);
-      updateReadyExport(null);
-      setMetadata((m) => ({
-        ...m,
-        title: displayLabel.toUpperCase(),
-        drawingNumber: cad.filename,
-      }));
-      if (sampleDefaults?.views && sampleDefaults.views.length > 0) {
-        setSelectedViews(sampleDefaults.views);
-      } else {
-        setSelectedViews(['FRONT', 'TOP', 'LEFT', 'RIGHT']);
-      }
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setIsBusy(true);
+      setErrorMsg(null);
+      setProgressMsg('Importazione geometria STEP');
 
-      await runJob(
-        {
+      try {
+        const jobId = await startJob({
           api_version: 'v2',
           operation: 'import',
           cad,
           orientation: initOrientation ?? { rotations: [] },
           rear_parent: rearParent,
-        },
-        (res) => {
-          const advised = res.orientation_candidates ?? [];
-          setCandidates(advised);
+        });
+        setActiveJobId(jobId);
+        const res = await waitForJobResult(jobId, setProgressMsg, controller.signal);
+        if (controller.signal.aborted || seq !== loadSeqRef.current) return false;
 
-          let chosenIdx = 0;
-          let activeOrient: OrientationState = initOrientation ?? { rotations: [] };
-          if (!initOrientation && advised.length > 0) {
-            activeOrient = {
-              front: advised[0].front,
-              up: advised[0].up,
-              origin: advised[0].origin,
-              rotations: [],
-            };
-          } else if (initOrientation?.front && advised.length > 0) {
-            const matchIdx = advised.findIndex((c) => dot3(c.front, initOrientation.front!) > 0.985);
-            if (matchIdx >= 0) {
-              chosenIdx = matchIdx;
+        // Only replace current model state AFTER import succeeded!
+        setCadPayload(cad);
+        setActiveSampleId(displayLabel);
+        setFacePickMode(false);
+        setPendingFacePick(null);
+        let restoredFrame: CustomProjectionFrame | null = null;
+        try {
+          const raw = window.localStorage.getItem(customFrameStorageKey(cad.filename));
+          if (raw) {
+            const parsed = JSON.parse(raw) as CustomProjectionFrame;
+            if (parsed && Array.isArray(parsed.normal) && Array.isArray(parsed.xAxis) && Array.isArray(parsed.yAxis)) {
+              restoredFrame = parsed;
             }
           }
-
-          setActiveCandidateIdx(chosenIdx);
-          setOrientation(activeOrient);
-          setResult(res);
-          setResetSignal((s) => s + 1);
-          requestOrientationPreview(cad, activeOrient, !initOrientation && advised.length > 0);
+        } catch {
+          // ignore invalid localStorage entry
         }
-      );
+        setActiveCustomFrame(restoredFrame);
+        const advised = res.orientation_candidates ?? [];
+        setCandidates(advised);
+
+        let chosenIdx = 0;
+        let activeOrient: OrientationState = restoredFrame
+          ? {
+              front: restoredFrame.zAxis,
+              up: restoredFrame.yAxis,
+              origin: restoredFrame.origin,
+              custom_frame: restoredFrame,
+              rotations: [],
+            }
+          : initOrientation ?? { rotations: [] };
+
+        if (!restoredFrame && !initOrientation && advised.length > 0) {
+          activeOrient = {
+            front: advised[0].front,
+            up: advised[0].up,
+            origin: advised[0].origin,
+            rotations: [],
+          };
+        } else if (!restoredFrame && initOrientation?.front && advised.length > 0) {
+          const matchIdx = advised.findIndex((c) => dot3(c.front, initOrientation.front!) > 0.985);
+          if (matchIdx >= 0) chosenIdx = matchIdx;
+        }
+
+        setActiveCandidateIdx(chosenIdx);
+        setOrientation(activeOrient);
+        setCustomFacePicked(Boolean(restoredFrame));
+        setSectionMesh(null);
+        setSectionPreview(null);
+        setShowSectionMesh(false);
+        setShowSectionPlane(false);
+        const defSec = sampleDefaults?.sections?.[0];
+        if (defSec) {
+          setSectionViewKind(defSec.view);
+          setSectionOffsetMm(defSec.offset_mm ?? 0);
+          if (sampleDefaults.id === 'Componente valvola 1') {
+            setAddedSection({
+              view: defSec.view,
+              offset_mm: defSec.offset_mm ?? 0,
+              label: defSec.label ?? 'A-A',
+            });
+            setReplaceSourceWithSection(true);
+          } else {
+            setAddedSection(null);
+            setReplaceSourceWithSection(false);
+          }
+        } else {
+          setAddedSection(null);
+          setReplaceSourceWithSection(false);
+        }
+        setAppliedAuxPlanes([]);
+        setAuxPickedFace(null);
+        setAuxPreviewVisible(false);
+        setAuxPickMode(false);
+        setHiddenByView({});
+        setExactJobId(null);
+        setLiveSheetSvg('');
+        setLiveSheetScale(null);
+        setLiveSheetSyncedKey('');
+        setPreviewView(null);
+        setExportError(null);
+        updateReadyExport(null);
+        setMetadata((m) => ({
+          ...m,
+          title: displayLabel.toUpperCase(),
+          drawingNumber: cad.filename,
+        }));
+        if (sampleDefaults?.views && sampleDefaults.views.length > 0) {
+          setSelectedViews(sampleDefaults.views);
+        } else {
+          setSelectedViews(['FRONT', 'TOP', 'LEFT', 'RIGHT']);
+        }
+        setResult(res);
+        setFirstAxisId(null);
+        setSecondAxisId(null);
+        setThirdAxisId(null);
+        setHoveredAxisId(null);
+        setAddedSections([]);
+        setAddedSection(null);
+        setSectionLabel('A-A');
+        setSectionMesh(null);
+        setRemovedSectionMesh(null);
+        setShowSectionMesh(false);
+        setSectionPreview(null);
+        setUnfoldingAnim((u) => ({ ...u, active: false, playing: false, progress: 0, phase: 1, currentUnfoldDeg: 0 }));
+        setMode('model3d');
+        setImportOpen(false);
+        setResetSignal((s) => s + 1);
+        requestOrientationPreview(cad, activeOrient, !initOrientation && advised.length > 0);
+        return true;
+      } catch (err) {
+        if (seq !== loadSeqRef.current) return false;
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg !== 'Elaborazione annullata') {
+          setImportError(msg);
+          setErrorMsg(msg);
+        }
+        return false;
+      } finally {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          setIsBusy(false);
+          setActiveJobId(null);
+        }
+      }
     },
-    [rearParent, requestOrientationPreview, runJob]
+    [rearParent, requestOrientationPreview, updateReadyExport]
   );
 
   const selectSample = useCallback(
     async (sample: SampleModel) => {
-      setImportOpen(false);
+      setImportError(null);
       try {
         const cad = await fetchSampleStep(sample.filename);
         await loadModel(
@@ -548,31 +622,37 @@ export default function App() {
           sample
         );
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : String(err));
+        setImportError(err instanceof Error ? err.message : String(err));
       }
     },
     [loadModel]
   );
 
-  // Boot: load manifest samples and auto-import Cilindro+ (matching reference) or first sample
+  const loadCatalog = useCallback(async () => {
+    setSamplesLoading(true);
+    setSamplesError(null);
+    try {
+      const [healthRes, samplesList] = await Promise.all([
+        fetch('/api/v2/health')
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        fetchSamples(),
+      ]);
+      if (healthRes && typeof healthRes.max_upload_bytes === 'number') {
+        setMaxUploadBytes(healthRes.max_upload_bytes);
+      }
+      setSamples(samplesList);
+    } catch {
+      setSamplesError('Impossibile caricare il catalogo dei modelli di esempio. Puoi comunque caricare un file locale.');
+    } finally {
+      setSamplesLoading(false);
+    }
+  }, []);
+
+  // Boot: load catalog & upload limit ONLY (do NOT auto-load Cilindro+ per Consegna 02 §1)
   useEffect(() => {
-    let active = true;
-    fetchSamples()
-      .then((list) => {
-        if (!active) return;
-        setSamples(list);
-        const preferred = list.find((s) => s.id === 'Cilindro+') ?? list[0];
-        if (preferred) {
-          selectSample(preferred);
-        }
-      })
-      .catch((err) => {
-        if (active) setErrorMsg(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectSample]);
+    loadCatalog();
+  }, [loadCatalog]);
 
   // Apply candidate view from intelligent 3D analyzer
   const handleSelectCandidate = useCallback(
@@ -657,7 +737,11 @@ export default function App() {
       auxPlanesOverride?: AuxiliaryPlaneSpec[]
     ) => {
       if (!cadPayload) return;
-      const sections = sectionToInclude ? [sectionToInclude] : [];
+      const sections = sectionToInclude
+        ? [sectionToInclude]
+        : addedSections.length > 0
+          ? addedSections
+          : [];
       const auxList = auxPlanesOverride ?? appliedAuxPlanes;
       await runJob(
         {
@@ -673,13 +757,15 @@ export default function App() {
         (res, jobId) => {
           setResult((prev) => ({
             ...res,
+            reference_axes: res.reference_axes ?? prev?.reference_axes,
+            reference_points: res.reference_points ?? prev?.reference_points,
             orientation_candidates: prev?.orientation_candidates ?? res.orientation_candidates,
           }));
           setExactJobId(jobId);
           const front = res.views?.find((v) => v.name === 'FRONT') ?? null;
           if (front) setPreviewView(front);
           const toSelect: string[] = [];
-          if (sectionToInclude) toSelect.push(sectionToInclude.label);
+          for (const s of sections) toSelect.push(s.label);
           for (const a of auxList) toSelect.push(a.id);
           if (toSelect.length > 0) {
             setSelectedViews((prev) => Array.from(new Set([...prev, ...toSelect])));
@@ -687,7 +773,7 @@ export default function App() {
         }
       );
     },
-    [appliedAuxPlanes, cadPayload, rearParent, runJob]
+    [addedSections, appliedAuxPlanes, cadPayload, rearParent, runJob]
   );
 
   const handleApplyFacePick = useCallback(async () => {
@@ -754,66 +840,345 @@ export default function App() {
     runProject(orientation, addedSection);
   }, [orientation, addedSection, runProject]);
 
+  const referenceAxes = result?.reference_axes ?? [];
+
+  const firstAxisObj = useMemo(
+    () => referenceAxes.find((a) => a.id === firstAxisId) ?? null,
+    [referenceAxes, firstAxisId]
+  );
+  const secondAxisObj = useMemo(
+    () => referenceAxes.find((a) => a.id === secondAxisId) ?? null,
+    [referenceAxes, secondAxisId]
+  );
+  const thirdAxisObj = useMemo(
+    () => referenceAxes.find((a) => a.id === thirdAxisId) ?? null,
+    [referenceAxes, thirdAxisId]
+  );
+  const hoveredAxisObj = useMemo(
+    () => referenceAxes.find((a) => a.id === hoveredAxisId) ?? null,
+    [referenceAxes, hoveredAxisId]
+  );
+
+  const axisRelationship = useMemo(() => {
+    if (!result || !firstAxisObj || !secondAxisObj || sectionTab !== 'single') return null;
+    return classifyAxisRelationship(firstAxisObj, secondAxisObj, result.bounds);
+  }, [result, firstAxisObj, secondAxisObj, sectionTab]);
+
+  const incompatibleAxisId = useMemo(() => {
+    if (axisRelationship && axisRelationship.kind === 'SKEW' && secondAxisObj) {
+      return secondAxisObj.id;
+    }
+    return null;
+  }, [axisRelationship, secondAxisObj]);
+
+  const parametricSection = useMemo<ParametricSectionDefinition | null>(() => {
+    if (!result || sectionTab === 'concurrent') return null;
+    if (sectionTab === 'single' && !useManualOrientation) {
+      if (!firstAxisObj) return null;
+      if (secondAxisObj) {
+        const built = buildPlaneFromTwoAxes({
+          id: `SEC_${sectionLabel || 'A-A'}`,
+          label: sectionLabel || 'A-A',
+          firstAxis: firstAxisObj,
+          secondAxis: secondAxisObj,
+          bounds: result.bounds,
+          retainedSide,
+          hatchAngleDeg,
+          hatchSpacingMm,
+          showHiddenEdges: showHiddenEdges2D,
+          viewRotation2DDeg,
+        });
+        if (built.definition) return built.definition;
+        // Coincident falls back to single-axis rotation; skew keeps single-axis plane valid while warning
+      }
+      return buildPlaneFromAxisAndAngle({
+        id: `SEC_${sectionLabel || 'A-A'}`,
+        label: sectionLabel || 'A-A',
+        axis: firstAxisObj,
+        angleDeg: sectionAngleDeg,
+        retainedSide,
+        hatchAngleDeg,
+        hatchSpacingMm,
+        showHiddenEdges: showHiddenEdges2D,
+        viewRotation2DDeg,
+      });
+    }
+    return null;
+  }, [
+    result,
+    sectionTab,
+    useManualOrientation,
+    firstAxisObj,
+    secondAxisObj,
+    sectionLabel,
+    retainedSide,
+    hatchAngleDeg,
+    hatchSpacingMm,
+    showHiddenEdges2D,
+    viewRotation2DDeg,
+    sectionAngleDeg,
+  ]);
+
+  // Smart hover preview when picking the 2nd axis in single-plane mode
+  const previewParametricSection = useMemo<ParametricSectionDefinition | null>(() => {
+    if (!result || sectionTab !== 'single' || useManualOrientation) return null;
+    if (!firstAxisObj || secondAxisObj || !hoveredAxisObj || hoveredAxisObj.id === firstAxisObj.id) {
+      return null;
+    }
+    const built = buildPlaneFromTwoAxes({
+      id: 'SEC_PREVIEW',
+      label: sectionLabel || 'A-A',
+      firstAxis: firstAxisObj,
+      secondAxis: hoveredAxisObj,
+      bounds: result.bounds,
+      retainedSide,
+      hatchAngleDeg,
+      hatchSpacingMm,
+    });
+    return built.definition;
+  }, [
+    result,
+    sectionTab,
+    useManualOrientation,
+    firstAxisObj,
+    secondAxisObj,
+    hoveredAxisObj,
+    sectionLabel,
+    retainedSide,
+    hatchAngleDeg,
+    hatchSpacingMm,
+  ]);
+
+  const concurrentBuild = useMemo(() => {
+    if (!result || sectionTab !== 'concurrent' || !firstAxisObj || !secondAxisObj || !thirdAxisObj) {
+      return { definition: null, error: null };
+    }
+    const res = buildConcurrentSectionFromAxes({
+      id: `CONC_${sectionLabel || 'A-A'}`,
+      label: sectionLabel || 'A-A',
+      commonAxis: firstAxisObj,
+      firstRef: secondAxisObj,
+      secondRef: thirdAxisObj,
+      bounds: result.bounds,
+      fixedPlane,
+      removedSector,
+      hatchAngleDeg,
+      hatchSpacingMm,
+      showHiddenEdges: showHiddenEdges2D,
+    });
+    return { definition: res.definition, error: res.error ?? null };
+  }, [
+    result,
+    sectionTab,
+    firstAxisObj,
+    secondAxisObj,
+    thirdAxisObj,
+    sectionLabel,
+    fixedPlane,
+    removedSector,
+    hatchAngleDeg,
+    hatchSpacingMm,
+    showHiddenEdges2D,
+  ]);
+
+  const concurrentSection = concurrentBuild.definition;
+  const concurrentError = concurrentBuild.error;
+
+  const handleSelectAxis3D = useCallback(
+    (axis: ReferenceAxis3D) => {
+      setUseManualOrientation(false);
+      if (sectionTab === 'concurrent') {
+        if (pickSlot === 1) {
+          setFirstAxisId(axis.id);
+          setPickSlot(2);
+        } else if (pickSlot === 2) {
+          setSecondAxisId(axis.id);
+          setPickSlot(3);
+        } else {
+          setThirdAxisId(axis.id);
+        }
+        return;
+      }
+      if (pickSlot === 1 || !firstAxisId) {
+        setFirstAxisId(axis.id);
+        setPickSlot(2);
+      } else {
+        setSecondAxisId(axis.id);
+      }
+    },
+    [firstAxisId, pickSlot, sectionTab]
+  );
+
+  const handleSelectAxisFromList = useCallback((slot: 1 | 2 | 3, axisId: string | null) => {
+    if (slot === 1) setFirstAxisId(axisId);
+    else if (slot === 2) setSecondAxisId(axisId);
+    else setThirdAxisId(axisId);
+  }, []);
+
+  const handleResetSectionReferences = useCallback(() => {
+    setFirstAxisId(null);
+    setSecondAxisId(null);
+    setThirdAxisId(null);
+    setPickSlot(1);
+    setSectionAngleDeg(0);
+    setSectionOffsetMm(0);
+    setSectionMesh(null);
+    setRemovedSectionMesh(null);
+    setShowSectionMesh(false);
+    setSectionPreview(null);
+    setUnfoldingAnim((u) => ({ ...u, active: false, playing: false, progress: 0, phase: 1, currentUnfoldDeg: 0 }));
+  }, []);
+
+  // Unfolding 8-phase animation driver
+  useEffect(() => {
+    if (!unfoldingAnim.active || !unfoldingAnim.playing || !concurrentSection) return;
+    let raf = 0;
+    let prev = performance.now();
+    const targetDeg = concurrentSection.unfoldingAngleDeg;
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      setUnfoldingAnim((curr) => {
+        if (!curr.playing) return curr;
+        const nextProg = Math.min(1, curr.progress + (dt * curr.speed) / 7.5);
+        const phase = Math.min(8, Math.max(1, Math.floor(nextProg * 8) + 1)) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+        // Rotate smoothly across phases 5..7 (progress 0.50 -> 0.875)
+        const rotT = Math.max(0, Math.min(1, (nextProg - 0.5) / 0.375));
+        const eased = rotT * rotT * (3 - 2 * rotT);
+        const currentUnfoldDeg =
+          curr.phase >= 7 || nextProg >= 0.875 ? targetDeg : targetDeg * eased;
+        return {
+          ...curr,
+          progress: nextProg,
+          phase,
+          currentUnfoldDeg,
+          playing: nextProg < 1,
+        };
+      });
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [unfoldingAnim.active, unfoldingAnim.playing, concurrentSection]);
+
   const handleGenerateSection3D = useCallback(async () => {
     if (!cadPayload) return;
+    const reqSection: Record<string, unknown> = {
+      view: sectionViewKind,
+      offset_mm: sectionOffsetMm,
+      include_2d: true,
+      include_removed_mesh: showRemovedPart,
+    };
+    if (sectionTab === 'concurrent' && concurrentSection?.valid) {
+      reqSection.concurrent = concurrentSection;
+    } else if (sectionTab === 'single' && !useManualOrientation && parametricSection?.valid) {
+      reqSection.definition = parametricSection;
+    }
     await runJob(
       {
         api_version: 'v2',
         operation: 'section',
         cad: cadPayload,
         orientation,
-        section: {
-          view: sectionViewKind,
-          offset_mm: sectionOffsetMm,
-          include_2d: true,
-        },
+        section: reqSection,
       },
       (res) => {
         if (res.section_mesh) {
           setSectionMesh(res.section_mesh);
           setShowSectionMesh(true);
         }
+        if (res.removed_section_mesh) {
+          setRemovedSectionMesh(res.removed_section_mesh);
+        }
         if (res.section_preview) {
           setSectionPreview(res.section_preview);
         }
       }
     );
-  }, [cadPayload, orientation, runJob, sectionOffsetMm, sectionViewKind]);
-
-  // Live Section Explorer debounced 3D+2D synchronization
-  useEffect(() => {
-    if (mode !== 'model3d' || !sectionExplorerOpen || !sectionLiveSync || !cadPayload) return;
-    const timer = window.setTimeout(() => {
-      void handleGenerateSection3D();
-    }, 280);
-    return () => window.clearTimeout(timer);
   }, [
-    mode,
-    sectionExplorerOpen,
-    sectionLiveSync,
     cadPayload,
-    sectionViewKind,
+    concurrentSection,
+    orientation,
+    parametricSection,
+    runJob,
     sectionOffsetMm,
-    handleGenerateSection3D,
+    sectionTab,
+    sectionViewKind,
+    showRemovedPart,
+    useManualOrientation,
   ]);
 
   const handleCancelSection = useCallback(() => {
     void handleCancelJob();
     setSectionMesh(null);
+    setRemovedSectionMesh(null);
     setSectionPreview(null);
     setShowSectionMesh(false);
     setShowSectionPlane(false);
+    setUnfoldingAnim((u) => ({ ...u, active: false, playing: false }));
   }, [handleCancelJob]);
 
   const handleAddSection2D = useCallback(async () => {
-    const spec: AddedSectionSpec = {
-      view: sectionViewKind,
-      offset_mm: sectionOffsetMm,
-      label: 'A-A',
-    };
+    const label = (sectionLabel || 'A-A').trim().toUpperCase();
+    let spec: AddedSectionSpec;
+    if (sectionTab === 'concurrent' && concurrentSection?.valid) {
+      spec = {
+        view: concurrentSection.parentViewId,
+        offset_mm: 0,
+        label,
+        concurrent: { ...concurrentSection, label },
+        kindLabel: 'Piani concorrenti',
+      };
+    } else if (sectionTab === 'single' && !useManualOrientation && parametricSection?.valid) {
+      spec = {
+        view: parametricSection.parentViewId ?? sectionViewKind,
+        offset_mm: 0,
+        label,
+        parametric: { ...parametricSection, label },
+        kindLabel: 'Piano per assi',
+      };
+    } else {
+      spec = {
+        view: sectionViewKind,
+        offset_mm: sectionOffsetMm,
+        label,
+        kindLabel: sectionTab === 'stepped' ? 'Piani sfalsati' : 'Manuale',
+      };
+    }
+    const nextList = [...addedSections.filter((s) => s.label !== label), spec];
+    setAddedSections(nextList);
     setAddedSection(spec);
+    if (spec.concurrent) {
+      // Keep the parent view (e.g. TOP) visible so the bent two-ray cutting trace stays on the sheet
+      setReplaceSourceWithSection(false);
+    }
+    setSectionLabel(nextSectionLabel(nextList.map((s) => s.label)));
     await runProject(orientation, spec);
-  }, [orientation, runProject, sectionOffsetMm, sectionViewKind]);
+  }, [
+    addedSections,
+    concurrentSection,
+    orientation,
+    parametricSection,
+    runProject,
+    sectionLabel,
+    sectionOffsetMm,
+    sectionTab,
+    sectionViewKind,
+    useManualOrientation,
+  ]);
+
+  const handleDeleteSection = useCallback(
+    async (label: string) => {
+      const nextList = addedSections.filter((s) => s.label !== label);
+      setAddedSections(nextList);
+      setSelectedViews((prev) => prev.filter((v) => v !== label));
+      const nextSingle = nextList[nextList.length - 1] ?? null;
+      setAddedSection(nextSingle);
+      setSectionLabel(nextSectionLabel(nextList.map((s) => s.label)));
+      await runProject(orientation, nextSingle);
+    },
+    [addedSections, orientation, runProject]
+  );
 
   const handleApplyAuxiliaryPlane = useCallback(async () => {
     if (!cadPayload || !result) return;
@@ -937,13 +1302,19 @@ export default function App() {
   const sheetOptions = useMemo(() => {
     const viewsToInclude = [...selectedViews];
     const replacements: Record<string, string> = {};
-    if (addedSection && replaceSourceWithSection) {
-      if (!viewsToInclude.includes(addedSection.label)) {
-        viewsToInclude.push(addedSection.label);
+    if (addedSection) {
+      const secViewObj = result?.views?.find((v) => v.name === addedSection.label);
+      if (secViewObj) {
+        if (!viewsToInclude.includes(addedSection.label)) {
+          viewsToInclude.push(addedSection.label);
+        }
+        const validSource = secViewObj.source_view;
+        if (replaceSourceWithSection && validSource && validSource === addedSection.view) {
+          const idx = viewsToInclude.indexOf(validSource);
+          if (idx >= 0) viewsToInclude.splice(idx, 1);
+          replacements[addedSection.label] = validSource;
+        }
       }
-      const idx = viewsToInclude.indexOf(addedSection.view);
-      if (idx >= 0) viewsToInclude.splice(idx, 1);
-      replacements[addedSection.label] = addedSection.view;
     }
     return {
       artifacts: ['svg' as const],
@@ -968,6 +1339,7 @@ export default function App() {
     metadata,
     renderProfile,
     replaceSourceWithSection,
+    result?.views,
     selectedViews,
     sheetFormat,
     sheetScale,
@@ -1006,13 +1378,21 @@ export default function App() {
   }, [exactJobId, result?.views, sheetOptions, sheetOptionsKey]);
 
   const handleExportDownload = useCallback(
-    async (format: 'svg' | 'pdf') => {
+    async (format: 'svg' | 'pdf', customFilename?: string) => {
       if (!exactJobId) {
         setExportError('Conferma le proiezioni esatte (FRONT) prima di esportare.');
         return;
       }
-      setExportSuccess(null);
+      if (isExporting) return;
       setExportError(null);
+
+      const rawName = cadPayload?.filename || activeSampleId || 'OrthoLearn';
+      const stem = rawName.replace(/\.(step|stp)$/i, '').replace(/[^\w.-]+/g, '_').slice(0, 100) || 'OrthoLearn';
+      const filename = customFilename
+        ? customFilename.toLowerCase().endsWith(`.${format}`)
+          ? customFilename
+          : `${customFilename}.${format}`
+        : `${stem}.${format}`;
 
       // Synchronous SVG download when current liveSheetSvg is already in sync (preserves iframe user gesture!)
       if (
@@ -1021,13 +1401,10 @@ export default function App() {
         liveSheetSyncedKey === sheetOptionsKey
       ) {
         try {
-          const rawName = cadPayload?.filename || activeSampleId || 'OrthoLearn';
-          const stem = rawName.replace(/\.(step|stp)$/i, '').replace(/[^\w.-]+/g, '_').slice(0, 100) || 'OrthoLearn';
-          const filename = `${stem}.svg`;
           const blob = new Blob([liveSheetSvg], { type: 'image/svg+xml;charset=utf-8' });
           const { objectUrl } = triggerBlobDownload(blob, filename);
           updateReadyExport({ format: 'svg', url: objectUrl, filename, svgText: liveSheetSvg });
-          setExportSuccess(`Esportato ${filename}`);
+          setExportModalOpen(false);
           return;
         } catch {
           // Fall through to authorized server export fallback
@@ -1041,10 +1418,10 @@ export default function App() {
           artifacts: [format],
         });
         const blob = await fetchAuthorizedExportBlob(artifact.url);
-        const { objectUrl } = triggerBlobDownload(blob, artifact.filename);
+        const { objectUrl } = triggerBlobDownload(blob, filename || artifact.filename);
         const svgText = format === 'svg' ? await blob.text() : undefined;
-        updateReadyExport({ format, url: objectUrl, filename: artifact.filename, svgText });
-        setExportSuccess(`Esportato ${artifact.filename}`);
+        updateReadyExport({ format, url: objectUrl, filename: filename || artifact.filename, svgText });
+        setExportModalOpen(false);
       } catch (err) {
         setExportError(formatExportErrorMessage(err instanceof Error ? err.message : String(err)));
       } finally {
@@ -1055,6 +1432,7 @@ export default function App() {
       activeSampleId,
       cadPayload?.filename,
       exactJobId,
+      isExporting,
       liveSheetSvg,
       liveSheetSyncedKey,
       sheetOptions,
@@ -1063,40 +1441,36 @@ export default function App() {
     ]
   );
 
-  const handleCopyExportSvg = useCallback(async () => {
-    if (!readyExport?.svgText) return;
-    try {
-      await navigator.clipboard.writeText(readyExport.svgText);
-      setSvgCopied(true);
-      setTimeout(() => setSvgCopied(false), 2000);
-    } catch {
-      setExportError('Impossibile copiare automaticamente negli appunti.');
-    }
-  }, [readyExport?.svgText]);
-
   const handleLocalFileUpload = useCallback(
     (file: File | undefined) => {
-      if (!file) return;
+      if (!file || isBusy) return;
+      setImportError(null);
       const reader = new FileReader();
+      reader.onerror = () => {
+        setImportError('Impossibile leggere il file selezionato. Riprova.');
+      };
       reader.onload = async () => {
-        const buf = reader.result as ArrayBuffer;
-        const bytes = new Uint8Array(buf);
-        let binary = '';
-        const chunk = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunk) {
-          binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        try {
+          const buf = reader.result as ArrayBuffer;
+          const bytes = new Uint8Array(buf);
+          let binary = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+          }
+          const b64 = btoa(binary);
+          await loadModel(
+            { format: 'STEP', filename: file.name, data_base64: b64 },
+            null,
+            file.name.replace(/\.(step|stp)$/i, '')
+          );
+        } catch {
+          setImportError('Errore durante la lettura del file STEP.');
         }
-        const b64 = btoa(binary);
-        setImportOpen(false);
-        await loadModel(
-          { format: 'STEP', filename: file.name, data_base64: b64 },
-          null,
-          file.name.replace(/\.(step|stp)$/i, '')
-        );
       };
       reader.readAsArrayBuffer(file);
     },
-    [loadModel]
+    [isBusy, loadModel]
   );
 
   const toggleViewSelection = (v: string) => {
@@ -1127,16 +1501,6 @@ export default function App() {
     });
   };
 
-  const boundsExtents = useMemo(() => {
-    if (!result?.bounds) return { x: '—', y: '—', z: '—' };
-    const b = result.bounds;
-    return {
-      x: `${(b[3] - b[0]).toFixed(2)} mm`,
-      y: `${(b[4] - b[1]).toFixed(2)} mm`,
-      z: `${(b[5] - b[2]).toFixed(2)} mm`,
-    };
-  }, [result?.bounds]);
-
   const projectionReady = Boolean(exactJobId && result?.views && result.views.length >= 6);
   const availableViewNames = useMemo(() => {
     const names = [...ALL_VIEW_ORDER] as string[];
@@ -1148,17 +1512,32 @@ export default function App() {
   }, [addedSection, appliedAuxPlanes]);
 
   const activeCandidate = candidates[activeCandidateIdx] ?? null;
+  const hasModel = Boolean(cadPayload && result);
 
   const triggerCameraPreset = (preset: CameraPreset) => {
-    setActiveCameraPreset(preset);
     setCameraPresetSignal((prev) => ({ preset, seq: (prev?.seq ?? 0) + 1 }));
   };
 
+  // Tri-state link between 3.3 (hiddenByView) and 3.4 (Spigoli nascosti)
+  const hiddenViewStates = availableViewNames.map((v) => hiddenByView[v] ?? showHidden);
+  const allHiddenOn = hiddenViewStates.length > 0 && hiddenViewStates.every(Boolean);
+  const someHiddenOn = hiddenViewStates.some(Boolean);
+  const hiddenMixed = someHiddenOn && !allHiddenOn;
+
+  const toggleGlobalHidden = (next: boolean) => {
+    setShowHidden(next);
+    setHiddenByView({});
+  };
+
+  const defaultExportBaseName = (cadPayload?.filename || activeSampleId || 'tavola_ortholearn')
+    .replace(/\.(step|stp)$/i, '');
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#edf3f9] text-slate-900">
-      {/* Top Navigation Header */}
-      <header className="z-30 flex items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-4 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="flex min-w-0 items-center gap-3">
+      {/* Symmetric 3-column Top Navigation Header (Consegna 02 §2) */}
+      <header className="z-30 grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-slate-200/80 bg-white px-4 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        {/* Left: Brand + truncated model name + single Cambia modello */}
+        <div className="flex min-w-0 items-center gap-2.5 justify-self-start">
           <div className="flex shrink-0 items-center gap-2.5">
             <div className="h-8 w-8 shrink-0 overflow-hidden rounded-[9px] bg-[#0b101a] shadow-[0_2px_6px_rgba(15,23,42,0.18)]">
               <img
@@ -1172,55 +1551,54 @@ export default function App() {
             </span>
           </div>
 
-          <span className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block" aria-hidden="true" />
-
-          <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setImportOpen((o) => !o)}
-              className="flex h-8 shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
-            >
-              <span className="max-w-[140px] truncate font-semibold text-slate-900">
-                {activeSampleId || 'Seleziona modello'}
-              </span>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-            </button>
-
-            <button
-              type="button"
-              title="Importa file STEP"
-              onClick={() => setImportOpen(true)}
-              className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-sky-300/90 bg-white px-3 text-xs font-semibold text-[#0284c7] transition-colors hover:bg-sky-50"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Importa STEP</span>
-            </button>
-          </div>
+          {hasModel && (
+            <>
+              <span className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block" aria-hidden="true" />
+              <button
+                type="button"
+                title={`Cambia modello (${activeSampleId})`}
+                aria-label={`Cambia modello: ${activeSampleId}`}
+                data-testid="change-model-btn"
+                onClick={() => {
+                  setImportError(null);
+                  setImportOpen(true);
+                }}
+                className="flex h-8 max-w-[220px] min-w-0 items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs font-semibold text-slate-700 transition-colors hover:border-sky-200 hover:bg-sky-50 hover:text-[#0284c7] focus-visible:outline-2 focus-visible:outline-[#0284c7]"
+              >
+                <span className="truncate" data-testid="active-model-name">
+                  {activeSampleId}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
 
-        {/* Center Mode Switcher */}
+        {/* Center: Always dead-center mode switcher + Esporta action button */}
         <nav
           aria-label="Modalità di lavoro"
-          className="flex shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/80 bg-[#f4f7fb] p-0.5"
+          data-testid="top-mode-nav"
+          className="flex shrink-0 items-center gap-0.5 justify-self-center rounded-xl border border-slate-200/80 bg-[#f4f7fb] p-0.5"
         >
           {(
             [
               ['model3d', 'Modello 3D', Box],
               ['box', 'Cubo Proiezioni', Layers],
               ['sheet', 'Tavola', FileSpreadsheet],
-              ['export', 'Esporta', Download],
             ] as const
           ).map(([id, label, Icon]) => {
-            const active = mode === id;
+            const active = hasModel && mode === id;
             return (
               <button
                 key={id}
                 type="button"
+                disabled={!hasModel}
+                data-testid={`nav-${id}`}
                 onClick={() => {
                   setMode(id);
                   setDisplayMenuOpen(false);
                 }}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
                   active
                     ? 'bg-white font-semibold text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1231,27 +1609,58 @@ export default function App() {
               </button>
             );
           })}
+          <button
+            ref={exportButtonRef}
+            type="button"
+            disabled={!hasModel}
+            data-testid="nav-export"
+            onClick={() => {
+              setExportError(null);
+              setExportModalOpen(true);
+            }}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-xs font-medium text-slate-600 transition-all hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <span>Esporta</span>
+          </button>
         </nav>
 
-        {/* Right Primary Reset Action */}
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            title="Ripristina orientamento camera"
-            onClick={() => setResetSignal((s) => s + 1)}
-            className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-          >
-            <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
-            <span>Ripristina vista</span>
-          </button>
+        {/* Right: Primary Reset Action */}
+        <div className="flex shrink-0 items-center gap-2 justify-self-end">
+          {hasModel && (mode === 'model3d' || mode === 'box') && (
+            <button
+              type="button"
+              title="Ripristina orientamento camera"
+              onClick={() => setResetSignal((s) => s + 1)}
+              className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+              <span className="hidden sm:inline">Ripristina vista</span>
+            </button>
+          )}
         </div>
       </header>
 
       {/* Main Workspace */}
       <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-        {mode === 'model3d' || mode === 'box' ? (
+        {!hasModel ? (
+          <StepImportScreen
+            samples={samples}
+            samplesLoading={samplesLoading}
+            samplesError={samplesError}
+            maxUploadBytes={maxUploadBytes}
+            loading={isBusy}
+            loadingLabel={progressMsg}
+            error={importError}
+            canCancel={false}
+            onCancel={() => {}}
+            onSelectFile={handleLocalFileUpload}
+            onSelectSample={selectSample}
+            onRetrySamples={loadCatalog}
+          />
+        ) : mode === 'model3d' || mode === 'box' ? (
           <div className="relative h-full w-full flex-1 bg-[#edf3f9]">
-            {/* Full-Bleed WebGL Canvas */}
+            {/* Full-Bleed WebGL Canvas with real B-Rep edges + integrated OrientationGizmo */}
             <CadViewport
               mode={mode}
               modelId={result?.model_id ?? null}
@@ -1263,13 +1672,16 @@ export default function App() {
               boxProgress={boxProgress}
               boxFaceOpacity={boxFaceOpacity}
               showProjectionRays={showProjectionRays}
+              boxShowHidden={allHiddenOn}
+              boxShowCenters={showCenters}
+              boxShowTangents={tangentMode !== 'REMOVED'}
               projectionReady={projectionReady}
               showGrid={showGrid}
               showAxes={showAxes}
               showDimensions={false}
               showPlanes={showPlanes}
               showObject={showObject}
-              showSectionPlane={showSectionPlane}
+              showSectionPlane={showSectionPlane && (useManualOrientation || sectionTab === 'stepped')}
               sectionViewKind={sectionViewKind}
               sectionOffsetMm={sectionOffsetMm}
               auxiliaryPlanePreview={
@@ -1288,16 +1700,46 @@ export default function App() {
               cameraMode={cameraMode}
               cameraPresetSignal={cameraPresetSignal}
               resetSignal={resetSignal}
-              facePickMode={mode === 'model3d' && (facePickMode || auxPickMode)}
+              displayMode={displayMode}
+              onSelectCameraPreset={triggerCameraPreset}
+              onHomeCamera={() => triggerCameraPreset('isometric')}
+              onResetCamera={() => setResetSignal((s) => s + 1)}
+              facePickMode={mode === 'model3d' && !sectionExplorerOpen && (facePickMode || auxPickMode)}
               selectedFacePreview={mode === 'model3d' ? (auxPickMode ? auxPickedFace : pendingFacePick) : null}
               onPickFace={mode === 'model3d' ? handlePickFace : undefined}
-              onPickPlanarFace={mode === 'model3d' && !facePickMode && !auxPickMode ? handlePickPlanarFace : undefined}
+              onPickPlanarFace={mode === 'model3d' && !facePickMode && !auxPickMode && !sectionExplorerOpen ? handlePickPlanarFace : undefined}
+              sectionToolOpen={mode === 'model3d' && sectionExplorerOpen}
+              sectionTab={sectionTab}
+              referenceAxes={referenceAxes}
+              showPrimaryAxes={showPrimaryAxes}
+              showFunctionalAxes={showFunctionalAxes}
+              showAuxiliaryAxes={showAuxiliaryAxes}
+              selectedFirstAxisId={firstAxisId}
+              selectedSecondAxisId={secondAxisId}
+              selectedThirdAxisId={thirdAxisId}
+              hoveredAxisId={hoveredAxisId}
+              incompatibleAxisId={incompatibleAxisId}
+              onHoverAxis={setHoveredAxisId}
+              onSelectAxis={handleSelectAxis3D}
+              parametricSection={parametricSection}
+              previewParametricSection={previewParametricSection}
+              concurrentSection={concurrentSection}
+              showInteractivePlane={showSectionPlane}
+              showIntersectionTrace={showIntersectionTrace}
+              showObservationArrow={showObservationArrow}
+              enableLiveClipping={enableLiveClipping}
+              showRemovedPart={showRemovedPart}
+              removedSectionMesh={removedSectionMesh ?? null}
+              cutSurfaceStyle={cutSurfaceStyle}
+              snap15Deg={snap15Deg}
+              onRotateSectionAngle={setSectionAngleDeg}
+              unfoldingAnim={unfoldingAnim}
             />
 
-            {/* Floating Top Viewport Bar (3 crisp zones: Left Inspector / Center Camera Presets / Right Controls) */}
-            <div className="pointer-events-none absolute top-3.5 right-4 left-4 z-20 flex items-center justify-between gap-3">
+            {/* Floating Top Viewport Bar (offset right so OrientationGizmo stays completely unobstructed) */}
+            <div className="pointer-events-none absolute top-3.5 right-[136px] left-4 z-20 flex items-center justify-between gap-3">
               {/* Left Zone: Collapsed Ispettore FRONT trigger (model3d only) */}
-              <div className="flex min-w-0 flex-1 items-center justify-start">
+              <div className="flex min-w-0 items-center justify-start">
                 {mode === 'model3d' && (
                   <button
                     type="button"
@@ -1319,29 +1761,8 @@ export default function App() {
                 )}
               </div>
 
-              {/* Center Zone: Unified Camera Preset Pill Bar */}
-              <div className="cad-floating-pill pointer-events-auto flex shrink-0 items-center gap-0.5 rounded-2xl border border-slate-200/70 p-1">
-                {CAMERA_PRESETS.map((p) => {
-                  const isActive = activeCameraPreset === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => triggerCameraPreset(p.id)}
-                      className={`whitespace-nowrap rounded-xl px-3 py-1 text-xs font-semibold tracking-wide transition-colors ${
-                        isActive
-                          ? 'border border-sky-400/90 bg-sky-50/80 text-[#0284c7]'
-                          : 'border border-transparent text-slate-700 hover:bg-slate-100/80 hover:text-slate-900'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right Zone: Prosp/Orto Toggle + Visualizza Menu + Proprietà / Collapse */}
-              <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+              {/* Right Zone: Prosp/Orto Toggle + Visualizza Menu (with 5 CAD edge modes) + Proprietà / Collapse */}
+              <div className="flex min-w-0 items-center justify-end gap-2">
                 <div className="cad-floating-pill pointer-events-auto flex items-center rounded-2xl border border-slate-200/70 p-1 text-xs">
                   <button
                     type="button"
@@ -1371,9 +1792,9 @@ export default function App() {
                   <button
                     type="button"
                     aria-expanded={displayMenuOpen}
+                    data-testid="visualizza-menu-btn"
                     onClick={() => {
                       setDisplayMenuOpen((o) => !o);
-                      setModelInspectorOpen(false);
                     }}
                     className={`cad-floating-pill flex items-center gap-1.5 whitespace-nowrap rounded-2xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       displayMenuOpen
@@ -1386,7 +1807,10 @@ export default function App() {
                   </button>
 
                   {displayMenuOpen && (
-                    <div className="cad-floating-card absolute top-11 right-0 z-30 w-56 rounded-2xl border border-slate-200/70 p-3 text-xs">
+                    <div
+                      data-testid="visualizza-menu"
+                      className="cad-floating-card absolute top-11 right-0 z-30 w-64 rounded-2xl border border-slate-200/70 p-3 text-xs"
+                    >
                       <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
                         <span className="font-bold text-slate-900">Visualizzazione</span>
                         <button
@@ -1398,6 +1822,40 @@ export default function App() {
                           <X className="h-3.5 w-3.5" />
                         </button>
                       </div>
+
+                      <div className="mb-2 border-b border-slate-100 pb-2">
+                        <div className="mb-1 px-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                          Stile modello 3D
+                        </div>
+                        <div className="space-y-0.5" role="radiogroup" aria-label="Stile di visualizzazione 3D">
+                          {VIEWPORT_DISPLAY_MODES.map((dm) => {
+                            const active = displayMode === dm.id;
+                            return (
+                              <button
+                                key={dm.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={active}
+                                data-testid={`display-mode-${dm.id}`}
+                                onClick={() => setDisplayMode(dm.id)}
+                                className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] font-medium transition-colors ${
+                                  active
+                                    ? 'bg-sky-50 font-semibold text-[#0284c7]'
+                                    : 'text-slate-700 hover:bg-slate-50'
+                                }`}
+                              >
+                                <span
+                                  className={`h-2 w-2 shrink-0 rounded-full border ${
+                                    active ? 'border-[#0284c7] bg-[#0284c7]' : 'border-slate-300 bg-white'
+                                  }`}
+                                />
+                                <span>{dm.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
                       <div className="space-y-1">
                         {[
                           ['Griglia', showGrid, setShowGrid],
@@ -1405,66 +1863,24 @@ export default function App() {
                           ['Piani', showPlanes, setShowPlanes],
                           ['Oggetto', showObject, setShowObject],
                         ].map(([label, val, setter]) => (
-                          <label
+                          <div
                             key={label as string}
-                            className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                            className="flex items-center rounded-lg px-2 py-1 text-slate-700 transition-colors hover:bg-slate-50"
                           >
-                            <span>{label as string}</span>
-                            <input
-                              type="checkbox"
+                            <AnimatedCheckbox
                               checked={val as boolean}
-                              onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
-                              className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+                              onChange={setter as (v: boolean) => void}
+                              label={<span className="font-medium">{label as string}</span>}
+                              className="w-full"
                             />
-                          </label>
+                          </div>
                         ))}
-                      </div>
-                      <div className="mt-2 space-y-1 border-t border-slate-100 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDisplayMenuOpen(false);
-                            setBenchmarkOpen(true);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-medium text-slate-700 transition-colors hover:bg-slate-50"
-                        >
-                          <FlaskConical className="h-3.5 w-3.5 text-[#0284c7]" />
-                          <span>Benchmark ISO</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDisplayMenuOpen(false);
-                            setManualOpen(true);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-medium text-slate-700 transition-colors hover:bg-slate-50"
-                        >
-                          <BookOpen className="h-3.5 w-3.5 text-slate-500" />
-                          <span>Manuale</span>
-                        </button>
                       </div>
                     </div>
                   )}
                 </div>
 
-                {mode === 'model3d' ? (
-                  <button
-                    type="button"
-                    title={modelInspectorOpen ? 'Chiudi proprietà modello' : 'Apri proprietà modello'}
-                    onClick={() => {
-                      setModelInspectorOpen((o) => !o);
-                      setDisplayMenuOpen(false);
-                    }}
-                    className={`cad-floating-pill pointer-events-auto flex items-center gap-1.5 whitespace-nowrap rounded-2xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      modelInspectorOpen
-                        ? 'border-sky-400 bg-sky-50/90 text-[#0284c7]'
-                        : 'border-slate-200/70 text-slate-800 hover:bg-slate-50'
-                    }`}
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#0284c7]" />
-                    <span>Proprietà</span>
-                  </button>
-                ) : (
+                {mode === 'box' && (
                   <button
                     type="button"
                     title={boxInspectorOpen ? 'Comprimi pannello' : 'Espandi pannello'}
@@ -1556,36 +1972,6 @@ export default function App() {
                       </div>
 
                       <FrontPreviewPanel view={previewView} compact />
-
-                      {previewView && (
-                        <div className="mt-1.5 flex items-center justify-between text-[10px] font-semibold tracking-wide uppercase">
-                          <span
-                            className={
-                              previewView.quality === 'preview' || previewView.quality_report?.mode === 'FALLBACK'
-                                ? 'text-amber-600'
-                                : 'text-emerald-600'
-                            }
-                          >
-                            {previewView.quality === 'preview'
-                              ? 'PREVIEW · MESH'
-                              : previewView.quality_report?.mode === 'FALLBACK'
-                                ? 'FALLBACK · MESH'
-                                : `ESATTA · ${previewView.quality_report?.backend ?? result?.effective_backend ?? 'OCCT'}`}
-                          </span>
-                          {(previewView.validation_status ?? result?.validation_status) &&
-                            (previewView.validation_status ?? result?.validation_status) !== 'NOT_RUN' && (
-                              <span
-                                className={
-                                  (previewView.validation_status ?? result?.validation_status) === 'PASS'
-                                    ? 'text-emerald-700'
-                                    : 'text-amber-700'
-                                }
-                              >
-                                {previewView.validation_status ?? result?.validation_status}
-                              </span>
-                            )}
-                        </div>
-                      )}
 
                       <div className="mt-2 min-h-[32px]">
                         <div className="text-xs font-semibold text-slate-800">
@@ -1968,42 +2354,33 @@ export default function App() {
                                     />
                                   </div>
                                 )}
-                                <label className="flex items-center justify-between gap-2 text-[10px] text-slate-700">
-                                  <span>Spigoli nascosti nella vista</span>
-                                  <input
-                                    type="checkbox"
-                                    checked={auxShowHidden}
-                                    onChange={(e) => setAuxShowHidden(e.target.checked)}
-                                    className="h-3.5 w-3.5 accent-indigo-600"
-                                  />
-                                </label>
+                                <AnimatedCheckbox
+                                  checked={auxShowHidden}
+                                  onChange={setAuxShowHidden}
+                                  label={<span className="text-[10px] text-slate-700">Spigoli nascosti nella vista</span>}
+                                  className="w-full"
+                                />
                               </div>
                             )}
 
-                            <div className="space-y-1 rounded-lg bg-white/75 px-2 py-1.5 ring-1 ring-slate-200/80">
-                              <label className="flex cursor-pointer items-center justify-between gap-2 text-[10px] font-medium text-slate-700">
-                                <span>Mostra freccia direzione</span>
-                                <input
-                                  type="checkbox"
-                                  data-testid="aux-show-arrow-checkbox"
-                                  checked={auxShowArrow}
-                                  onChange={(e) => setAuxShowArrow(e.target.checked)}
-                                  className="h-3.5 w-3.5 accent-indigo-600"
-                                />
-                              </label>
-                              <label className="flex cursor-pointer items-center justify-between gap-2 text-[10px] font-medium text-slate-700">
-                                <span>Mostra relazione geometrica</span>
-                                <input
-                                  type="checkbox"
-                                  data-testid="aux-show-relation-checkbox"
-                                  checked={auxShowRelation}
-                                  onChange={(e) => {
-                                    setAuxShowRelation(e.target.checked);
-                                    if (e.target.checked) setAuxPreviewVisible(true);
-                                  }}
-                                  className="h-3.5 w-3.5 accent-indigo-600"
-                                />
-                              </label>
+                            <div className="space-y-1.5 rounded-lg bg-white/75 px-2 py-1.5 ring-1 ring-slate-200/80">
+                              <AnimatedCheckbox
+                                checked={auxShowArrow}
+                                onChange={setAuxShowArrow}
+                                testId="aux-show-arrow-checkbox"
+                                label={<span className="text-[10px] font-medium text-slate-700">Mostra freccia direzione</span>}
+                                className="w-full"
+                              />
+                              <AnimatedCheckbox
+                                checked={auxShowRelation}
+                                onChange={(checked) => {
+                                  setAuxShowRelation(checked);
+                                  if (checked) setAuxPreviewVisible(true);
+                                }}
+                                testId="aux-show-relation-checkbox"
+                                label={<span className="text-[10px] font-medium text-slate-700">Mostra relazione geometrica</span>}
+                                className="w-full"
+                              />
                             </div>
 
                             <div className="grid grid-cols-2 gap-1.5">
@@ -2038,54 +2415,6 @@ export default function App() {
                             >
                               Annulla anteprima
                             </button>
-
-                            {!auxPickedFace && (() => {
-                              const secParent: ViewKind = auxParentView === 'AUTO' ? 'FRONT' : auxParentView;
-                              const activeConc = result?.views?.find((v) => v.concurrent_section)?.concurrent_section;
-                              return (
-                                <div className="space-y-1 border-t border-indigo-200 pt-2">
-                                  <p className="text-[10px] text-slate-600">
-                                    Sezione concorrente A-A su {secParent}. Secondo piano ruotato di {auxAngleDeg}° attorno all'asse verticale di intersezione.
-                                  </p>
-                                  <button
-                                    type="button"
-                                    disabled={isBusy}
-                                    data-testid="concurrent-section-apply-btn"
-                                    className="w-full rounded-lg bg-indigo-700 p-2 font-semibold text-white disabled:opacity-50"
-                                    onClick={() => {
-                                      const spec: AddedSectionSpec = {
-                                        view: secParent,
-                                        offset_mm: 0,
-                                        label: 'A-A',
-                                        swing_deg: auxAngleDeg,
-                                      };
-                                      setAddedSection(spec);
-                                      setReplaceSourceWithSection(false);
-                                      setAuxPreviewVisible(false);
-                                      void runProject(orientation, spec);
-                                    }}
-                                  >
-                                    Genera sezione ribaltata A-A
-                                  </button>
-                                  {activeConc && (
-                                    <div className="space-y-0.5 rounded bg-white px-1.5 py-1 text-[9.5px] text-slate-600 ring-1 ring-indigo-100">
-                                      <div className="flex items-center justify-between font-semibold">
-                                        <span>QA {activeConc.definition.label} ({activeConc.definition.includedAngleDeg.toFixed(1)}°)</span>
-                                        <span className={activeConc.qa.status === 'PASS' ? 'text-emerald-700' : activeConc.qa.status === 'WARN' ? 'text-amber-700' : 'text-rose-700'}>
-                                          {activeConc.qa.status}
-                                        </span>
-                                      </div>
-                                      <div>
-                                        L1={activeConc.qa.plane1LengthMm.toFixed(1)} + L2={activeConc.qa.plane2LengthMm.toFixed(1)} = {activeConc.qa.totalUnfoldedLengthMm.toFixed(1)} mm
-                                      </div>
-                                      <div>
-                                        Area camp.: {activeConc.qa.hatchAreaMm2.toFixed(1)} mm² · {activeConc.qa.hatchPolygonsClosed ? 'Loop chiusi' : 'Loop aperti'}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })()}
 
                             {appliedAuxPlanes.length > 0 && (
                               <div className="space-y-1.5 border-t border-indigo-200/70 pt-1.5">
@@ -2290,90 +2619,184 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Collapsible Right Popover: "Proprietà Modello" (matches screenshot) */}
-                {modelInspectorOpen && (
-                  <div className="cad-floating-card pointer-events-auto absolute top-16 right-4 z-20 w-[280px] rounded-2xl border border-slate-200/70 p-4">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <div className="flex items-center gap-2">
-                        <SlidersHorizontal className="h-4 w-4 text-[#0284c7]" />
-                        <h2 className="text-[13px] font-bold text-slate-900">Proprietà Modello</h2>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label="Chiudi Proprietà Modello"
-                        onClick={() => setModelInspectorOpen(false)}
-                        className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-
-                    <div className="mt-3">
-                      <div className="mb-2 flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                        <span>Ingombro Principale</span>
-                        <span>mm</span>
-                      </div>
-                      <div className="space-y-2 rounded-xl border border-slate-200/80 bg-[#f8fafc] px-3.5 py-3 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Asse X</span>
-                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                            {boundsExtents.x}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Asse Y</span>
-                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                            {boundsExtents.y}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Asse Z</span>
-                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                            {boundsExtents.z}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <label className="mt-3 flex h-10 cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 transition-colors hover:bg-slate-50">
-                      <span>Anteprima piano di taglio</span>
-                      <input
-                        type="checkbox"
-                        checked={showSectionPlane}
-                        onChange={(e) => setShowSectionPlane(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
-                      />
-                    </label>
-                  </div>
+                {/* Bottom-Center 8-Phase Concurrent Unfolding Animation Bar */}
+                {unfoldingAnim.active && concurrentSection && (
+                  <ConcurrentUnfoldingAnimation
+                    anim={unfoldingAnim}
+                    targetUnfoldDeg={concurrentSection.unfoldingAngleDeg}
+                    onTogglePlay={() =>
+                      setUnfoldingAnim((u) => {
+                        if (u.progress >= 1) {
+                          return { ...u, playing: true, progress: 0, phase: 1, currentUnfoldDeg: 0 };
+                        }
+                        return { ...u, playing: !u.playing };
+                      })
+                    }
+                    onReset={() =>
+                      setUnfoldingAnim((u) => ({
+                        ...u,
+                        playing: false,
+                        progress: 0,
+                        phase: 1,
+                        currentUnfoldDeg: 0,
+                      }))
+                    }
+                    onStepPhase={(delta) =>
+                      setUnfoldingAnim((u) => {
+                        const nextPhase = Math.max(1, Math.min(8, u.phase + delta)) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+                        const prog = (nextPhase - 1) / 7;
+                        const rotT = Math.max(0, Math.min(1, (prog - 0.5) / 0.375));
+                        const eased = rotT * rotT * (3 - 2 * rotT);
+                        return {
+                          ...u,
+                          playing: false,
+                          phase: nextPhase,
+                          progress: prog,
+                          currentUnfoldDeg: nextPhase >= 7 ? concurrentSection.unfoldingAngleDeg : concurrentSection.unfoldingAngleDeg * eased,
+                        };
+                      })
+                    }
+                    onScrub={(progress) =>
+                      setUnfoldingAnim((u) => {
+                        const p = Math.max(0, Math.min(1, progress));
+                        const phase = Math.min(8, Math.max(1, Math.floor(p * 8) + 1)) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+                        const rotT = Math.max(0, Math.min(1, (p - 0.5) / 0.375));
+                        const eased = rotT * rotT * (3 - 2 * rotT);
+                        return {
+                          ...u,
+                          playing: false,
+                          progress: p,
+                          phase,
+                          currentUnfoldDeg: phase >= 7 || p >= 0.875 ? concurrentSection.unfoldingAngleDeg : concurrentSection.unfoldingAngleDeg * eased,
+                        };
+                      })
+                    }
+                    onChangeSpeed={(speed) => setUnfoldingAnim((u) => ({ ...u, speed }))}
+                    onClose={() =>
+                      setUnfoldingAnim((u) => ({
+                        ...u,
+                        active: false,
+                        playing: false,
+                        progress: 0,
+                        phase: 1,
+                        currentUnfoldDeg: 0,
+                      }))
+                    }
+                  />
                 )}
 
-                {/* Bottom-Right Single-Plane Section Explorer Dock */}
-                <SectionExplorerDock
+                {/* Bottom-Right Redesigned 3-Tab Sezione CAD Dock */}
+                <SectionControlPanel
                   open={sectionExplorerOpen}
                   onToggleOpen={() =>
                     setSectionExplorerOpen((o) => {
                       const next = !o;
-                      if (next) setShowSectionPlane(true);
+                      if (next) {
+                        setShowSectionPlane(true);
+                        setFacePickMode(false);
+                        setAuxPickMode(false);
+                      }
                       return next;
                     })
                   }
                   disabled={!cadPayload || isBusy}
                   bounds={result?.bounds}
-                  viewKind={sectionViewKind}
-                  onChangeViewKind={setSectionViewKind}
-                  offsetMm={sectionOffsetMm}
-                  onChangeOffsetMm={setSectionOffsetMm}
-                  showSectionPlane={showSectionPlane}
-                  onChangeShowSectionPlane={setShowSectionPlane}
-                  liveSync={sectionLiveSync}
-                  onChangeLiveSync={setSectionLiveSync}
+                  tab={sectionTab}
+                  onChangeTab={(nextTab) => {
+                    setSectionTab(nextTab);
+                    setPickSlot(1);
+                    setUnfoldingAnim((u) => ({ ...u, active: false, playing: false }));
+                    if (nextTab === 'concurrent') {
+                      setShowSectionMesh(false);
+                    }
+                  }}
+                  referenceAxes={referenceAxes}
+                  firstAxisId={firstAxisId}
+                  secondAxisId={secondAxisId}
+                  thirdAxisId={thirdAxisId}
+                  onSelectAxisFromList={handleSelectAxisFromList}
+                  onHoverAxisFromList={setHoveredAxisId}
+                  activePickSlot={pickSlot}
+                  onChangePickSlot={setPickSlot}
+                  axisRelationship={axisRelationship}
+                  angleDeg={sectionAngleDeg}
+                  onChangeAngleDeg={setSectionAngleDeg}
+                  snap15Deg={snap15Deg}
+                  onChangeSnap15Deg={setSnap15Deg}
+                  stepOffsetMm={sectionOffsetMm}
+                  onChangeStepOffsetMm={setSectionOffsetMm}
+                  manualViewKind={sectionViewKind}
+                  onChangeManualViewKind={setSectionViewKind}
+                  useManualOrientation={useManualOrientation}
+                  onChangeUseManualOrientation={setUseManualOrientation}
+                  concurrentSection={concurrentSection}
+                  concurrentError={concurrentError}
+                  fixedPlane={fixedPlane}
+                  onChangeFixedPlane={setFixedPlane}
+                  removedSector={removedSector}
+                  onChangeRemovedSector={setRemovedSector}
+                  onSwapHalfPlanes={() => {
+                    const tmp = secondAxisId;
+                    setSecondAxisId(thirdAxisId);
+                    setThirdAxisId(tmp);
+                  }}
+                  onOpenUnfoldingAnim={() =>
+                    setUnfoldingAnim({
+                      active: true,
+                      playing: true,
+                      phase: 1,
+                      progress: 0,
+                      speed: 1,
+                      currentUnfoldDeg: 0,
+                    })
+                  }
+                  retainedSide={retainedSide}
+                  onInvertObservation={() =>
+                    setRetainedSide((s) => (s === 'POSITIVE' ? 'NEGATIVE' : 'POSITIVE'))
+                  }
+                  onAlignCameraToPlane={() => triggerCameraPreset('front')}
+                  showPrimaryAxes={showPrimaryAxes}
+                  onChangeShowPrimaryAxes={setShowPrimaryAxes}
+                  showFunctionalAxes={showFunctionalAxes}
+                  onChangeShowFunctionalAxes={setShowFunctionalAxes}
+                  showAuxiliaryAxes={showAuxiliaryAxes}
+                  onChangeShowAuxiliaryAxes={setShowAuxiliaryAxes}
+                  showInteractivePlane={showSectionPlane}
+                  onChangeShowInteractivePlane={setShowSectionPlane}
+                  showIntersectionTrace={showIntersectionTrace}
+                  onChangeShowIntersectionTrace={setShowIntersectionTrace}
+                  showObservationArrow={showObservationArrow}
+                  onChangeShowObservationArrow={setShowObservationArrow}
+                  enableLiveClipping={enableLiveClipping}
+                  onChangeEnableLiveClipping={setEnableLiveClipping}
+                  showRemovedPart={showRemovedPart}
+                  onChangeShowRemovedPart={setShowRemovedPart}
+                  cutSurfaceStyle={cutSurfaceStyle}
+                  onChangeCutSurfaceStyle={setCutSurfaceStyle}
+                  sectionLabel={sectionLabel}
+                  onChangeSectionLabel={setSectionLabel}
+                  viewRotation2DDeg={viewRotation2DDeg}
+                  onChangeViewRotation2DDeg={setViewRotation2DDeg}
+                  hatchAngleDeg={hatchAngleDeg}
+                  onChangeHatchAngleDeg={setHatchAngleDeg}
+                  hatchSpacingMm={hatchSpacingMm}
+                  onChangeHatchSpacingMm={setHatchSpacingMm}
+                  showHiddenEdges2D={showHiddenEdges2D}
+                  onChangeShowHiddenEdges2D={setShowHiddenEdges2D}
+                  parametricSection={parametricSection}
                   sectionMesh={sectionMesh ?? null}
                   showSectionMesh={showSectionMesh}
                   onToggleShowSectionMesh={() => setShowSectionMesh((s) => !s)}
                   sectionPreview={sectionPreview}
-                  onGenerateSection={handleGenerateSection3D}
-                  onAddSection2D={handleAddSection2D}
+                  onPreviewSection={handleGenerateSection3D}
+                  onConfirmSection={handleAddSection2D}
+                  onResetReferences={handleResetSectionReferences}
                   onCancelSection={handleCancelSection}
+                  existingSections={addedSections.map((s) => ({
+                    label: s.label,
+                    kind: s.kindLabel ?? (s.concurrent ? 'Piani concorrenti' : s.parametric ? 'Piano per assi' : 'Manuale'),
+                  }))}
+                  onDeleteSection={handleDeleteSection}
                 />
               </>
             )}
@@ -2399,7 +2822,7 @@ export default function App() {
 
                 {/* Collapsible Projection Cube Inspector Card (matches screenshot) */}
                 {boxInspectorOpen && (
-                  <div className="cad-floating-card pointer-events-auto absolute top-16 right-4 z-20 w-[280px] rounded-2xl border border-slate-200/70 p-4">
+                  <div className="cad-floating-card pointer-events-auto absolute top-16 right-[140px] z-20 w-[280px] rounded-2xl border border-slate-200/70 p-4">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <div className="flex items-center gap-2">
                         <Layers className="h-4 w-4 text-[#0284c7]" />
@@ -2495,15 +2918,13 @@ export default function App() {
                       </div>
 
                       {/* Raggi di proiezione */}
-                      <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-slate-700">
-                        <span>Raggi di proiezione</span>
-                        <input
-                          type="checkbox"
-                          checked={showProjectionRays}
-                          onChange={(e) => setShowProjectionRays(e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
-                        />
-                      </label>
+                      <AnimatedCheckbox
+                        checked={showProjectionRays}
+                        onChange={setShowProjectionRays}
+                        testId="box-projection-rays-checkbox"
+                        label={<span className="text-xs font-medium text-slate-700">Raggi di proiezione</span>}
+                        className="w-full"
+                      />
 
                       {/* Animation + REAR Hinge Controls */}
                       <div className="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-3">
@@ -2538,785 +2959,596 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+
+                    {/* Visibilità delle linee (mirroring Tavola accordion) */}
+                    <section className="mt-2.5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <button
+                        type="button"
+                        aria-expanded={boxLineVisOpen}
+                        aria-controls="box-line-vis-body"
+                        data-testid="box-accordion-lines-btn"
+                        onClick={() => setBoxLineVisOpen((o) => !o)}
+                        className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+                      >
+                        <span className="flex items-center gap-2">
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                              boxLineVisOpen ? 'rotate-0' : '-rotate-90'
+                            }`}
+                          />
+                          <span>Visibilità delle linee</span>
+                        </span>
+                      </button>
+
+                      {boxLineVisOpen && (
+                        <div
+                          id="box-line-vis-body"
+                          className="space-y-2 border-t border-slate-100 px-3 py-2.5 text-xs"
+                        >
+                          <AnimatedCheckbox
+                            checked={allHiddenOn}
+                            indeterminate={hiddenMixed}
+                            onChange={toggleGlobalHidden}
+                            testId="box-hidden-checkbox"
+                            label={
+                              <span className="flex items-center justify-between gap-2 text-slate-700">
+                                <span>Spigoli nascosti</span>
+                                <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
+                                  <line x1="0" y1="3" x2="26" y2="3" stroke="#475569" strokeWidth="1.5" strokeDasharray="4 3" />
+                                </svg>
+                              </span>
+                            }
+                            className="w-full py-0.5"
+                          />
+                          <AnimatedCheckbox
+                            checked={showCenters}
+                            onChange={setShowCenters}
+                            testId="box-centers-checkbox"
+                            label={
+                              <span className="flex items-center justify-between gap-2 text-slate-700">
+                                <span>Assi di simmetria</span>
+                                <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
+                                  <line x1="0" y1="3" x2="26" y2="3" stroke="#0284c7" strokeWidth="1.2" strokeDasharray="7 2 2 2" />
+                                </svg>
+                              </span>
+                            }
+                            className="w-full py-0.5"
+                          />
+                          <AnimatedCheckbox
+                            checked={tangentMode !== 'REMOVED'}
+                            onChange={(checked) => setTangentMode(checked ? 'VISIBLE' : 'REMOVED')}
+                            testId="box-tangents-checkbox"
+                            label={
+                              <span className="flex items-center justify-between gap-2 text-slate-700">
+                                <span>Linee di tangenza</span>
+                                <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
+                                  <line x1="0" y1="3" x2="26" y2="3" stroke="#637C93" strokeWidth="1" />
+                                </svg>
+                              </span>
+                            }
+                            className="w-full py-0.5"
+                          />
+                        </div>
+                      )}
+                    </section>
                   </div>
                 )}
               </>
             )}
           </div>
         ) : (
-          /* DRAWING SHEET & EXPORT WORKSPACE (matches image_2e1317cb.png & image_9fb71269.png) */
-          <div className="engineering-grid relative flex min-h-0 flex-1 flex-col">
-            {/* Sheet Top Toolbar */}
-            <div className="z-20 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="flex items-center gap-1.5 font-semibold text-slate-800">
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-sky-600" />
-                  <span>{mode === 'export' ? 'Esportazione tavola · primo diedro' : 'Tavola tecnica · primo diedro'}</span>
-                </span>
-                <span className="text-slate-300">|</span>
-                <span className="text-[11px] font-semibold text-slate-400 uppercase">
-                  Facce da rappresentare:
-                </span>
-                <div className="flex flex-wrap items-center gap-1">
-                  {availableViewNames.map((v) => {
-                    const active = selectedViews.includes(v);
-                    return (
-                      <button
-                        key={v}
-                        type="button"
-                        onClick={() => toggleViewSelection(v)}
-                        className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
-                          active
-                            ? 'bg-[#0284c7] text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        {active ? '✓ ' : ''}
-                        {auxDisplayLabelById[v] ?? CHIP_LABELS[v] ?? v}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setShowHidden((h) => !h)}
-                  className={`rounded-md border px-2.5 py-1 font-medium ${
-                    showHidden ? 'border-slate-300 bg-white text-slate-800' : 'border-slate-200 bg-slate-100 text-slate-400'
-                  }`}
-                >
-                  Nascoste
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCenters((c) => !c)}
-                  className={`rounded-md border px-2.5 py-1 font-medium ${
-                    showCenters ? 'border-slate-300 bg-white text-slate-800' : 'border-slate-200 bg-slate-100 text-slate-400'
-                  }`}
-                >
-                  Assi
-                </button>
-                <div
-                  role="group"
-                  aria-label="Linee di tangenza"
-                  className="ml-0.5 flex items-center rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-medium"
-                >
-                  {(
-                    [
-                      ['REMOVED', 'Rimosse'],
-                      ['PHANTOM', 'Phantom'],
-                      ['VISIBLE', 'Visibili'],
-                    ] as const
-                  ).map(([val, lbl]) => (
+          /* DRAWING SHEET WORKSPACE — Consegna 02 §3: zero top bar, single right panel with EXACTLY 4 accordion sections */
+          <div className="engineering-grid relative flex min-h-0 flex-1 overflow-hidden">
+            {/* Sheet Preview Area */}
+            <div className="relative min-h-0 min-w-0 flex-1 overflow-auto">
+              {!projectionReady ? (
+                <div className="flex h-full items-start justify-center p-10">
+                  <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white px-8 py-6 text-center shadow-sm">
+                    <p className="text-sm text-slate-600">
+                      Scegli il riferimento nella vista 3D e conferma FRONT per generare le proiezioni esatte.
+                    </p>
                     <button
-                      key={val}
                       type="button"
-                      onClick={() => setTangentMode(val)}
-                      className={`rounded px-2 py-0.5 transition-colors ${
-                        tangentMode === val
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-500 hover:text-slate-800'
-                      }`}
+                      disabled={!cadPayload || isBusy}
+                      onClick={handleConfirmProject}
+                      className="rounded-lg bg-[#0f172a] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
                     >
-                      {lbl}
+                      Conferma FRONT e genera proiezioni
                     </button>
-                  ))}
+                  </div>
                 </div>
-
-                <div
-                  role="group"
-                  aria-label="Profilo tavola"
-                  className="ml-0.5 flex items-center rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-medium"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setRenderProfile('diagnostic')}
-                    className={`rounded px-2 py-0.5 transition-colors ${
-                      renderProfile === 'diagnostic'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    Diagnostico
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRenderProfile('technical')}
-                    className={`rounded px-2 py-0.5 transition-colors ${
-                      renderProfile === 'technical'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    Tecnico
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRenderProfile('didactic')}
-                    className={`rounded px-2 py-0.5 transition-colors ${
-                      renderProfile === 'didactic'
-                        ? 'bg-white text-sky-700 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    Didattico
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={!projectionReady}
-                  onClick={() =>
-                    setExplainMode((em) => {
-                      const next = !em;
-                      if (!next) setSelectedExplainId(null);
-                      return next;
-                    })
-                  }
-                  className={`flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
-                    explainMode
-                      ? 'border-sky-500 bg-sky-50 text-sky-800'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <Crosshair className="h-3.5 w-3.5" />
-                  <span>Explain</span>
-                </button>
-
-                {projectionReady && (
-                  <QualityScorePopover
-                    qualityScores={result?.quality_scores}
-                    featureConsistency={result?.feature_consistency}
-                    views={result?.views}
-                  />
-                )}
-
-                <div className="ml-1 flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5">
-                  <button
-                    type="button"
-                    aria-label="Riduci zoom tavola"
-                    onClick={() =>
-                      setSheetZoom((z) => Math.max(0.5, Number((z - (z > 1.75 ? 0.5 : 0.15)).toFixed(2))))
-                    }
-                    className="p-0.5 text-slate-600 hover:text-slate-900"
-                  >
-                    <ZoomOut className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="w-11 text-center font-mono text-[11px] font-medium text-slate-700 tabular-nums">
-                    {Math.round(sheetZoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Aumenta zoom tavola"
-                    onClick={() =>
-                      setSheetZoom((z) => Math.min(6, Number((z + (z >= 1.75 ? 0.5 : 0.15)).toFixed(2))))
-                    }
-                    className="p-0.5 text-slate-600 hover:text-slate-900"
-                  >
-                    <ZoomIn className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Ripristina zoom 100%"
-                    onClick={() => setSheetZoom(1)}
-                    className="p-0.5 text-slate-600 hover:text-slate-900"
-                  >
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <div
-                  role="group"
-                  aria-label="Formato esportazione"
-                  className="ml-1 flex items-center rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setExportFormat('svg')}
-                    className={`rounded px-2 py-0.5 transition-colors ${
-                      exportFormat === 'svg'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    SVG
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setExportFormat('pdf')}
-                    className={`rounded px-2 py-0.5 transition-colors ${
-                      exportFormat === 'pdf'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    PDF
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={!projectionReady || isExporting}
-                  onClick={() => handleExportDownload(exportFormat)}
-                  className="ml-0.5 flex items-center gap-1.5 rounded-md bg-[#0f172a] px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                >
-                  {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-                  <span>Esporta {exportFormat.toUpperCase()}</span>
-                </button>
-              </div>
+              ) : (
+                <SheetPreview svg={liveSheetSvg} zoom={sheetZoom} />
+              )}
             </div>
 
-            {(exportError || readyExport) && (
-              <div className="z-20 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-1.5 text-xs">
-                {exportError ? (
-                  <div className="flex flex-1 flex-wrap items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-rose-800">
-                    <span>{exportError}</span>
-                    <div className="flex items-center gap-2">
+            {/* Single Right Panel: Tavola di disegno */}
+            <div className="pointer-events-none z-20 flex shrink-0 items-start gap-2 p-3 pl-0">
+              {sheetInspectorOpen && (
+                <aside
+                  aria-label="Tavola di disegno"
+                  data-testid="sheet-right-panel"
+                  className="pointer-events-auto max-h-full w-80 overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-md"
+                >
+                  {/* Panel Title */}
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="h-4 w-4 text-[#0284c7]" />
+                    <h2 className="text-[13px] font-bold text-slate-900">Tavola di disegno</h2>
+                  </div>
+
+                  {/* Compact zoom controls directly below title */}
+                  <div
+                    data-testid="sheet-zoom-controls"
+                    className="mt-2.5 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs"
+                  >
+                    <span className="text-[11px] font-medium text-slate-500">Zoom tavola</span>
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        aria-label="Chiudi errore esportazione"
-                        onClick={() => setExportError(null)}
-                        className="rounded p-0.5 text-rose-500 hover:bg-rose-100"
+                        aria-label="Riduci zoom tavola"
+                        onClick={() =>
+                          setSheetZoom((z) => Math.max(0.5, Number((z - (z > 1.75 ? 0.5 : 0.15)).toFixed(2))))
+                        }
+                        className="rounded-lg p-1 text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <ZoomOut className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="w-11 text-center font-mono text-[11px] font-semibold text-slate-800 tabular-nums">
+                        {Math.round(sheetZoom * 100)}%
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Aumenta zoom tavola"
+                        onClick={() =>
+                          setSheetZoom((z) => Math.min(6, Number((z + (z >= 1.75 ? 0.5 : 0.15)).toFixed(2))))
+                        }
+                        className="rounded-lg p-1 text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Ripristina zoom 100%"
+                        onClick={() => setSheetZoom(1)}
+                        className="ml-0.5 rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
+                        title="Ripristina 100%"
+                      >
+                        <Maximize2 className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
-                ) : readyExport ? (
-                  <div className="flex flex-1 flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-emerald-900">
-                    <div className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      <span className="font-semibold">Esportazione pronta: {readyExport.filename}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <a
-                        href={readyExport.url}
-                        download={readyExport.filename}
-                        className="inline-flex items-center gap-1 rounded border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+
+                  {/* EXACTLY 4 Expandable Accordion Sections */}
+                  <div className="mt-3 space-y-2" data-testid="sheet-accordions">
+                    {/* 3.1 Facce rappresentate (initial: OPEN) */}
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <button
+                        type="button"
+                        aria-expanded={secViewsOpen}
+                        aria-controls="sec-views-body"
+                        data-testid="accordion-views-btn"
+                        onClick={() => setSecViewsOpen((o) => !o)}
+                        className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
                       >
-                        <Download className="h-3 w-3" />
-                        <span>Scarica {readyExport.filename}</span>
-                      </a>
-                      {readyExport.svgText && (
-                        <button
-                          type="button"
-                          onClick={handleCopyExportSvg}
-                          className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                        <span className="flex items-center gap-2">
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                              secViewsOpen ? 'rotate-0' : '-rotate-90'
+                            }`}
+                          />
+                          <span>Facce rappresentate</span>
+                        </span>
+                        <span
+                          data-testid="accordion-views-count"
+                          className="rounded-md bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0284c7] tabular-nums"
                         >
-                          <Copy className="h-3 w-3" />
-                          <span>{svgCopied ? 'Copiato!' : 'Copia SVG'}</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-label="Chiudi avviso esportazione"
-                        onClick={() => updateReadyExport(null)}
-                        className="rounded p-0.5 text-emerald-600 hover:bg-emerald-100"
-                      >
-                        <X className="h-3.5 w-3.5" />
+                          {selectedViews.length}/{availableViewNames.length}
+                        </span>
                       </button>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            )}
 
-            {renderProfile === 'didactic' && projectionReady && (
-              <div className="z-10 flex flex-wrap items-center gap-4 border-b border-slate-200 bg-slate-50/90 px-4 py-1.5 text-[11px] font-medium text-slate-700">
-                <span className="font-bold tracking-wide text-slate-500 uppercase">Legenda Didattica:</span>
-                {[
-                  ['#0f172a', 'Spigoli vivi'],
-                  ['#0284c7', 'Silhouette'],
-                  ['#dc2626', 'Linee nascoste'],
-                  ...(tangentMode !== 'REMOVED'
-                    ? [
-                        [
-                          tangentMode === 'PHANTOM' ? '#f59e0b' : '#d97706',
-                          tangentMode === 'PHANTOM' ? 'Linee di tangenza (phantom)' : 'Linee di tangenza (visibili)',
-                        ] as [string, string],
-                      ]
-                    : []),
-                  ['#059669', 'Assi e centri'],
-                  ['#7c3aed', 'Sezioni e campiture'],
-                ].map(([hex, label]) => (
-                  <span key={label} className="flex items-center gap-1.5">
-                    <span className="inline-block h-1 w-4 rounded-xs" style={{ backgroundColor: hex }} />
-                    <span>{label}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Sheet Preview Area (Side-by-side with floating right inspector so Sheet & Cartiglio stay 100% unobstructed) */}
-            <div className="relative flex min-h-0 flex-1 overflow-hidden">
-              <div className="relative min-h-0 min-w-0 flex-1 overflow-auto">
-                {!projectionReady ? (
-                  <div className="flex h-full items-start justify-center p-10">
-                    <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white px-8 py-6 text-center shadow-sm">
-                      <p className="text-sm text-slate-600">
-                        Scegli il riferimento nella vista 3D e conferma FRONT per generare le proiezioni esatte.
-                      </p>
-                      <button
-                        type="button"
-                        disabled={!cadPayload || isBusy}
-                        onClick={handleConfirmProject}
-                        className="rounded-lg bg-[#0f172a] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                      >
-                        Conferma FRONT e genera proiezioni
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <SheetPreview
-                    svg={liveSheetSvg}
-                    zoom={sheetZoom}
-                    explainMode={explainMode}
-                    selectedExplainId={selectedExplainId}
-                    onSelectCurve={(id) => setSelectedExplainId(id)}
-                  />
-                )}
-              </div>
-
-              {explainMode &&
-                selectedExplainId &&
-                result?.explain_map?.[selectedExplainId] && (
-                  <ExplainInspectorCard
-                    record={result.explain_map[selectedExplainId]}
-                    onClose={() => setSelectedExplainId(null)}
-                  />
-                )}
-
-              {/* Floating Right Inspector: Tavola di Disegno / Esportazione */}
-              <div className="pointer-events-none z-20 flex shrink-0 items-start gap-2 p-3 pl-0">
-                {sheetInspectorOpen && (
-                  <div className="pointer-events-auto max-h-full w-80 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3.5 shadow-md">
-                    <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                      <SlidersHorizontal className="h-4 w-4 text-sky-600" />
-                      <h2 className="text-xs font-bold text-slate-900">
-                        {mode === 'export' ? 'Esporta Proiezioni Ortogonali' : 'Tavola di Disegno'}
-                      </h2>
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setExportFormat('svg')}
-                        className={`rounded-lg border p-2 text-left transition-colors ${
-                          exportFormat === 'svg'
-                            ? 'border-sky-500 bg-sky-50/70 ring-1 ring-sky-500'
-                            : 'border-slate-200 bg-white hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <FileCode className="h-3.5 w-3.5 text-sky-600" />
-                          <span>Vettoriale SVG</span>
-                        </div>
-                        <div className="mt-0.5 text-[10px] text-slate-500">Per CAD / Vector</div>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setExportFormat('pdf')}
-                        className={`rounded-lg border p-2 text-left transition-colors ${
-                          exportFormat === 'pdf'
-                            ? 'border-sky-500 bg-sky-50/70 ring-1 ring-sky-500'
-                            : 'border-slate-200 bg-white hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <FileText className="h-3.5 w-3.5 text-sky-600" />
-                          <span>Stampa PDF</span>
-                        </div>
-                        <div className="mt-0.5 text-[10px] text-slate-500">Tavola {sheetFormat}</div>
-                      </button>
-                    </div>
-
-                    {/* FACCE RAPPRESENTATE */}
-                    <div className="mt-3">
-                      <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase">
-                        <span className="text-slate-400">Facce Rappresentate</span>
-                        <span className="text-sky-600">Primo Diedro</span>
-                      </div>
-                      <div className="space-y-1.5 rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                        {availableViewNames.map((v) => (
-                          <label
-                            key={v}
-                            className="flex cursor-pointer items-center justify-between gap-2 text-slate-700"
-                          >
-                            <span>{v === 'A-A' ? 'Sezione A-A' : auxDisplayLabelById[v] ?? VIEW_LABELS[v] ?? v}</span>
-                            <input
-                              type="checkbox"
+                      {secViewsOpen && (
+                        <div id="sec-views-body" className="space-y-1.5 border-t border-slate-100 px-3 py-2.5 text-xs">
+                          <div className="mb-1 text-[10px] font-semibold tracking-wider text-sky-600 uppercase">
+                            Metodo del primo diedro
+                          </div>
+                          {availableViewNames.map((v) => (
+                            <AnimatedCheckbox
+                              key={v}
                               checked={selectedViews.includes(v)}
                               onChange={() => toggleViewSelection(v)}
-                              className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+                              testId={`view-checkbox-${v}`}
+                              label={
+                                <span className="text-slate-700">
+                                  {v === 'A-A' ? 'Sezione A-A' : auxDisplayLabelById[v] ?? VIEW_LABELS[v] ?? v}
+                                </span>
+                              }
+                              className="w-full py-0.5"
                             />
-                          </label>
-                        ))}
-                      </div>
-                    </div>
+                          ))}
+                          {addedSection && (
+                            <div className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2">
+                              <AnimatedCheckbox
+                                checked={replaceSourceWithSection}
+                                onChange={setReplaceSourceWithSection}
+                                label={
+                                  <span className="text-[11px] font-medium text-sky-900">
+                                    Sostituisci {addedSection.view} con {addedSection.label}
+                                  </span>
+                                }
+                                className="w-full"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </section>
 
-                    {addedSection && (
-                      <label className="mt-2.5 flex cursor-pointer items-center justify-between rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs font-medium text-sky-900">
-                        <span>Sostituisci {addedSection.view} con {addedSection.label}</span>
-                        <input
-                          type="checkbox"
-                          checked={replaceSourceWithSection}
-                          onChange={(e) => setReplaceSourceWithSection(e.target.checked)}
-                          className="h-4 w-4 rounded border-sky-300 accent-[#0284c7]"
-                        />
-                      </label>
-                    )}
-
-                    {/* Scala & Formato */}
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="flex items-center gap-1.5 text-slate-600">
-                          <span>Scala</span>
-                          <select
-                            aria-label="Scala tavola"
-                            value={String(sheetScale)}
-                            onChange={(e) =>
-                              setSheetScale(e.target.value === 'fit' ? 'fit' : Number(e.target.value))
-                            }
-                            className="rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs font-medium text-slate-800"
-                          >
-                            <option value="fit">Adatta al foglio</option>
-                            <option value="5">5:1</option>
-                            <option value="2">2:1</option>
-                            <option value="1">1:1</option>
-                            <option value="0.5">1:2</option>
-                            <option value="0.25">1:4</option>
-                            <option value="0.2">1:5</option>
-                            <option value="0.1">1:10</option>
-                            <option value="0.05">1:20</option>
-                          </select>
-                        </label>
-
-                        <label className="flex items-center gap-1.5 text-slate-600">
-                          <span>Formato</span>
-                          <select
-                            aria-label="Formato foglio"
-                            value={sheetFormat}
-                            onChange={(e) => setSheetFormat(e.target.value as 'A3' | 'A4')}
-                            className="rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs font-medium text-slate-800"
-                          >
-                            <option value="A3">A3</option>
-                            <option value="A4">A4</option>
-                          </select>
-                        </label>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>
-                          Scala effettiva:{' '}
-                          <strong className="font-mono text-slate-900 tabular-nums">
-                            {formatScaleRatio(liveSheetScale)}
-                          </strong>
-                        </span>
-                        <span className="text-[10px] text-slate-400">Layout adattivo</span>
-                      </div>
-                    </div>
-
-                    {/* Cartiglio Accordion (matches image_9fb71269.png) */}
-                    <div className="mt-2.5 rounded-lg border border-slate-200 bg-white">
+                    {/* 3.2 Parametri foglio da disegno (includes inline Cartiglio, initial: CLOSED) */}
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                       <button
                         type="button"
-                        onClick={() => setCartiglioOpen((o) => !o)}
-                        className="flex w-full items-center gap-1.5 px-2.5 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                        aria-expanded={secSheetParamsOpen}
+                        aria-controls="sec-sheet-params-body"
+                        data-testid="accordion-params-btn"
+                        onClick={() => setSecSheetParamsOpen((o) => !o)}
+                        className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
                       >
-                        <span className="text-[10px] text-slate-500">{cartiglioOpen ? '▼' : '▶'}</span>
-                        <span>Cartiglio</span>
+                        <span className="flex items-center gap-2">
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                              secSheetParamsOpen ? 'rotate-0' : '-rotate-90'
+                            }`}
+                          />
+                          <span>Parametri foglio da disegno</span>
+                        </span>
+                        <span className="font-mono text-[10px] font-semibold text-slate-500">
+                          {sheetFormat}
+                        </span>
                       </button>
 
-                      {cartiglioOpen && (
-                        <div className="space-y-2 border-t border-slate-100 p-2.5 text-xs">
-                          <div>
-                            <label className="block text-[11px] font-medium text-slate-500">Titolo</label>
-                            <input
-                              type="text"
-                              maxLength={80}
-                              value={metadata.title}
-                              onChange={(e) => setMetadata((m) => ({ ...m, title: e.target.value }))}
-                              className="mt-0.5 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs"
-                            />
+                      {secSheetParamsOpen && (
+                        <div id="sec-sheet-params-body" className="space-y-3 border-t border-slate-100 px-3 py-2.5 text-xs">
+                          <div className="grid grid-cols-2 gap-2">
+                            <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+                              <span>Formato</span>
+                              <select
+                                aria-label="Formato foglio"
+                                value={sheetFormat}
+                                onChange={(e) => setSheetFormat(e.target.value as 'A3' | 'A4')}
+                                className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-semibold text-slate-800"
+                              >
+                                <option value="A3">A3</option>
+                                <option value="A4">A4</option>
+                              </select>
+                            </label>
+                            <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+                              <span>Scala</span>
+                              <select
+                                aria-label="Scala tavola"
+                                value={String(sheetScale)}
+                                onChange={(e) =>
+                                  setSheetScale(e.target.value === 'fit' ? 'fit' : Number(e.target.value))
+                                }
+                                className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-semibold text-slate-800"
+                              >
+                                <option value="fit">Adatta al foglio</option>
+                                <option value="5">5:1</option>
+                                <option value="2">2:1</option>
+                                <option value="1">1:1</option>
+                                <option value="0.5">1:2</option>
+                                <option value="0.25">1:4</option>
+                                <option value="0.2">1:5</option>
+                                <option value="0.1">1:10</option>
+                                <option value="0.05">1:20</option>
+                              </select>
+                            </label>
                           </div>
-                          <div>
-                            <label className="block text-[11px] font-medium text-slate-500">Numero disegno</label>
-                            <input
-                              type="text"
-                              maxLength={45}
-                              value={metadata.drawingNumber}
-                              onChange={(e) => setMetadata((m) => ({ ...m, drawingNumber: e.target.value }))}
-                              className="mt-0.5 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs"
-                            />
+
+                          <div className="flex items-center justify-between text-[11px] text-slate-500">
+                            <span>
+                              Scala effettiva:{' '}
+                              <strong className="font-mono text-slate-900 tabular-nums">
+                                {formatScaleRatio(liveSheetScale)}
+                              </strong>
+                            </span>
+                            <span className="text-[10px] text-slate-400">Layout adattivo</span>
                           </div>
-                          <div>
-                            <label className="block text-[11px] font-medium text-slate-500">Studente</label>
-                            <input
-                              type="text"
-                              maxLength={60}
-                              value={metadata.studentName}
-                              onChange={(e) => setMetadata((m) => ({ ...m, studentName: e.target.value }))}
-                              className="mt-0.5 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-medium text-slate-500">Istituto</label>
-                            <input
-                              type="text"
-                              maxLength={80}
-                              value={metadata.institution}
-                              onChange={(e) => setMetadata((m) => ({ ...m, institution: e.target.value }))}
-                              className="mt-0.5 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-medium text-slate-500">Data</label>
-                            <input
-                              type="date"
-                              value={metadata.date}
-                              onChange={(e) => setMetadata((m) => ({ ...m, date: e.target.value }))}
-                              className="mt-0.5 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-medium text-slate-500">Stato</label>
-                            <input
-                              type="text"
-                              maxLength={20}
-                              value={metadata.status}
-                              onChange={(e) => setMetadata((m) => ({ ...m, status: e.target.value }))}
-                              className="mt-0.5 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs"
-                            />
+
+                          {/* Inline Cartiglio subtitle & fields (NOT a 5th accordion) */}
+                          <div className="space-y-2 border-t border-slate-100 pt-2.5">
+                            <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                              Cartiglio
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-500">Titolo</label>
+                              <input
+                                type="text"
+                                maxLength={80}
+                                value={metadata.title}
+                                onChange={(e) => setMetadata((m) => ({ ...m, title: e.target.value }))}
+                                className="mt-0.5 h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-500">Numero disegno</label>
+                              <input
+                                type="text"
+                                maxLength={45}
+                                value={metadata.drawingNumber}
+                                onChange={(e) => setMetadata((m) => ({ ...m, drawingNumber: e.target.value }))}
+                                className="mt-0.5 h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-500">Studente</label>
+                              <input
+                                type="text"
+                                maxLength={60}
+                                value={metadata.studentName}
+                                onChange={(e) => setMetadata((m) => ({ ...m, studentName: e.target.value }))}
+                                className="mt-0.5 h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-500">Istituto</label>
+                              <input
+                                type="text"
+                                maxLength={80}
+                                value={metadata.institution}
+                                onChange={(e) => setMetadata((m) => ({ ...m, institution: e.target.value }))}
+                                className="mt-0.5 h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                              />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[11px] font-medium text-slate-500">Data</label>
+                                <input
+                                  type="date"
+                                  value={metadata.date}
+                                  onChange={(e) => setMetadata((m) => ({ ...m, date: e.target.value }))}
+                                  className="mt-0.5 h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px]"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-medium text-slate-500">Stato</label>
+                                <input
+                                  type="text"
+                                  maxLength={20}
+                                  value={metadata.status}
+                                  onChange={(e) => setMetadata((m) => ({ ...m, status: e.target.value }))}
+                                  className="mt-0.5 h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                                />
+                              </div>
+                            </div>
                           </div>
                         </div>
                       )}
-                    </div>
+                    </section>
 
-                    {/* Linee nascoste per vista Accordion (matches image_9fb71269.png) */}
-                    <div className="mt-2.5 rounded-lg border border-slate-200 bg-white">
+                    {/* 3.3 Linee nascoste per vista (linked to 3.4 tri-state, initial: CLOSED) */}
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                       <button
                         type="button"
-                        onClick={() => setHiddenPerViewOpen((o) => !o)}
-                        className="flex w-full items-center gap-1.5 px-2.5 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                        aria-expanded={secHiddenPerViewOpen}
+                        aria-controls="sec-hidden-per-view-body"
+                        data-testid="accordion-hidden-btn"
+                        onClick={() => setSecHiddenPerViewOpen((o) => !o)}
+                        className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
                       >
-                        <span className="text-[10px] text-slate-500">{hiddenPerViewOpen ? '▼' : '▶'}</span>
-                        <span>Linee nascoste per vista</span>
+                        <span className="flex items-center gap-2">
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                              secHiddenPerViewOpen ? 'rotate-0' : '-rotate-90'
+                            }`}
+                          />
+                          <span>Linee nascoste per vista</span>
+                        </span>
                       </button>
 
-                      {hiddenPerViewOpen && (
-                        <div className="space-y-1.5 border-t border-slate-100 p-2.5 text-xs">
+                      {secHiddenPerViewOpen && (
+                        <div
+                          id="sec-hidden-per-view-body"
+                          className="space-y-1.5 border-t border-slate-100 px-3 py-2.5 text-xs"
+                        >
                           {availableViewNames.map((v) => {
                             const hiddenOn = hiddenByView[v] ?? showHidden;
+                            const inSheet = selectedViews.includes(v);
+                            const labelText =
+                              v === 'A-A' ? 'Sezione A-A' : auxDisplayLabelById[v] ?? VIEW_LABELS[v] ?? v;
                             return (
-                              <label
+                              <AnimatedCheckbox
                                 key={v}
-                                className="flex cursor-pointer items-center justify-between gap-2 text-slate-700"
-                              >
-                                <span>{v === 'A-A' ? 'Sezione A-A' : auxDisplayLabelById[v] ?? VIEW_LABELS[v] ?? v}</span>
-                                <input
-                                  type="checkbox"
-                                  checked={hiddenOn}
-                                  onChange={(e) =>
-                                    setHiddenByView((prev) => ({ ...prev, [v]: e.target.checked }))
-                                  }
-                                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
-                                />
-                              </label>
+                                checked={hiddenOn}
+                                testId={`hidden-view-checkbox-${v}`}
+                                onChange={(checked) =>
+                                  setHiddenByView((prev) => ({ ...prev, [v]: checked }))
+                                }
+                                label={
+                                  <span className="flex items-center justify-between gap-1">
+                                    <span className={inSheet ? 'text-slate-700' : 'text-slate-400'}>
+                                      {labelText}
+                                    </span>
+                                    {!inSheet && (
+                                      <span className="text-[10px] text-slate-400">(esclusa)</span>
+                                    )}
+                                  </span>
+                                }
+                                className="w-full py-0.5"
+                              />
                             );
                           })}
                         </div>
                       )}
-                    </div>
+                    </section>
 
-                    {/* STANDARD LINEE */}
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                      <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                        Standard Linee STANDARD_V1:
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="flex cursor-pointer items-center justify-between text-slate-700">
-                          <span>Spigoli Nascosti (Tratteggio)</span>
-                          <input
-                            type="checkbox"
-                            checked={showHidden}
-                            onChange={(e) => setShowHidden(e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+                    {/* 3.4 Visibilità delle linee (initial: CLOSED) */}
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <button
+                        type="button"
+                        aria-expanded={secLineVisOpen}
+                        aria-controls="sec-line-vis-body"
+                        data-testid="accordion-lines-btn"
+                        onClick={() => setSecLineVisOpen((o) => !o)}
+                        className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+                      >
+                        <span className="flex items-center gap-2">
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                              secLineVisOpen ? 'rotate-0' : '-rotate-90'
+                            }`}
                           />
-                        </label>
-                        <label className="flex cursor-pointer items-center justify-between text-slate-700">
-                          <span>Assi di Simmetria (Misti)</span>
-                          <input
-                            type="checkbox"
+                          <span>Visibilità delle linee</span>
+                        </span>
+                      </button>
+
+                      {secLineVisOpen && (
+                        <div
+                          id="sec-line-vis-body"
+                          className="space-y-2 border-t border-slate-100 px-3 py-2.5 text-xs"
+                        >
+                          <AnimatedCheckbox
+                            checked={allHiddenOn}
+                            indeterminate={hiddenMixed}
+                            onChange={toggleGlobalHidden}
+                            testId="global-hidden-checkbox"
+                            label={
+                              <span className="flex items-center justify-between gap-2 text-slate-700">
+                                <span>Spigoli nascosti</span>
+                                <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
+                                  <line x1="0" y1="3" x2="26" y2="3" stroke="#475569" strokeWidth="1.5" strokeDasharray="4 3" />
+                                </svg>
+                              </span>
+                            }
+                            className="w-full py-0.5"
+                          />
+                          <AnimatedCheckbox
                             checked={showCenters}
-                            onChange={(e) => setShowCenters(e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+                            onChange={setShowCenters}
+                            testId="global-centers-checkbox"
+                            label={
+                              <span className="flex items-center justify-between gap-2 text-slate-700">
+                                <span>Assi di simmetria</span>
+                                <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
+                                  <line x1="0" y1="3" x2="26" y2="3" stroke="#0284c7" strokeWidth="1.2" strokeDasharray="7 2 2 2" />
+                                </svg>
+                              </span>
+                            }
+                            className="w-full py-0.5"
                           />
-                        </label>
-                        <label className="flex items-center justify-between gap-2 text-slate-700">
-                          <span>Linee di tangenza</span>
-                          <select
-                            aria-label="Politica linee di tangenza"
-                            value={tangentMode}
-                            onChange={(e) => setTangentMode(e.target.value as TangentDisplayMode)}
-                            className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-800"
-                          >
-                            <option value="REMOVED">Rimosse (predef.)</option>
-                            <option value="PHANTOM">Phantom</option>
-                            <option value="VISIBLE">Visibili</option>
-                          </select>
-                        </label>
-                        {addedSection && (
-                          <label className="flex cursor-pointer items-center justify-between text-slate-700">
-                            <span>Tratteggio Sezione 45°</span>
-                            <input
-                              type="checkbox"
+                          <AnimatedCheckbox
+                            checked={tangentMode !== 'REMOVED'}
+                            onChange={(checked) => setTangentMode(checked ? 'VISIBLE' : 'REMOVED')}
+                            testId="global-tangents-checkbox"
+                            label={
+                              <span className="flex items-center justify-between gap-2 text-slate-700">
+                                <span>Linee di tangenza</span>
+                                <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
+                                  <line x1="0" y1="3" x2="26" y2="3" stroke="#637C93" strokeWidth="1" />
+                                </svg>
+                              </span>
+                            }
+                            className="w-full py-0.5"
+                          />
+                          {addedSection && (
+                            <AnimatedCheckbox
                               checked={showHatch}
-                              onChange={(e) => setShowHatch(e.target.checked)}
-                              className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+                              onChange={setShowHatch}
+                              testId="global-hatch-checkbox"
+                              label={
+                                <span className="flex items-center justify-between gap-2 text-slate-700">
+                                  <span>Tratteggio di sezione a 45°</span>
+                                  <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">
+                                    <path d="M2 10 L10 0 M8 10 L16 0 M14 10 L22 0" stroke="#0f172a" strokeWidth="1.1" />
+                                  </svg>
+                                </span>
+                              }
+                              className="w-full py-0.5"
                             />
-                          </label>
-                        )}
-                      </div>
-                    </div>
-
-                    {exportError && (
-                      <div className="mt-2.5 rounded-lg border border-rose-200 bg-rose-50 p-2 text-[11px] text-rose-700">
-                        {exportError}
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      disabled={!projectionReady || isExporting}
-                      onClick={() => handleExportDownload(exportFormat)}
-                      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                    >
-                      {isExporting ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
-                      ) : (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          )}
+                        </div>
                       )}
-                      <span>{exportSuccess ?? `Esporta ${exportFormat.toUpperCase()}`}</span>
-                    </button>
+                    </section>
                   </div>
-                )}
+                </aside>
+              )}
 
-                <button
-                  type="button"
-                  title={sheetInspectorOpen ? 'Comprimi pannello' : 'Espandi pannello'}
-                  onClick={() => setSheetInspectorOpen((o) => !o)}
-                  className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900"
-                >
-                  {sheetInspectorOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
-                </button>
-              </div>
+              <button
+                type="button"
+                title={sheetInspectorOpen ? 'Comprimi pannello' : 'Espandi pannello'}
+                onClick={() => setSheetInspectorOpen((o) => !o)}
+                className="pointer-events-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900"
+              >
+                {sheetInspectorOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+              </button>
             </div>
           </div>
         )}
       </main>
 
-      {/* Import STEP / Sample Modal */}
-      {importOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <h3 className="text-sm font-bold text-slate-900">Importa Modello STEP</h3>
-              <button
-                type="button"
-                onClick={() => setImportOpen(false)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="space-y-4 p-4">
-              <div>
-                <div className="mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                  Dataset Didattico (9 Modelli STEP)
-                </div>
-                <div className="grid max-h-64 grid-cols-1 gap-1.5 overflow-y-auto sm:grid-cols-2">
-                  {samples.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => selectSample(s)}
-                      className={`flex flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors ${
-                        activeSampleId === s.id
-                          ? 'border-sky-500 bg-sky-50'
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="text-xs font-semibold text-slate-900">{s.id}</span>
-                      <span className="text-[10px] text-slate-500">{s.filename}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-slate-200 pt-3">
-                <div className="mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                  Carica File STEP Locale (.step / .stp)
-                </div>
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-xs font-medium text-slate-600 hover:border-sky-400 hover:bg-sky-50/40">
-                  <Upload className="h-4 w-4 text-sky-600" />
-                  <span>Seleziona un file STEP dal computer</span>
-                  <input
-                    type="file"
-                    accept=".step,.stp,.STEP,.STP"
-                    className="hidden"
-                    onChange={(e) => handleLocalFileUpload(e.target.files?.[0])}
-                  />
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Replace-model overlay (reuses exact same StepImportScreen with Annulla / Escape) */}
+      {hasModel && importOpen && (
+        <StepImportScreen
+          samples={samples}
+          samplesLoading={samplesLoading}
+          samplesError={samplesError}
+          maxUploadBytes={maxUploadBytes}
+          loading={isBusy}
+          loadingLabel={progressMsg}
+          error={importError}
+          canCancel
+          onCancel={() => {
+            setImportError(null);
+            setImportOpen(false);
+          }}
+          onSelectFile={handleLocalFileUpload}
+          onSelectSample={selectSample}
+          onRetrySamples={loadCatalog}
+        />
       )}
 
-      {/* Manual Modal */}
-      {manualOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <h3 className="text-sm font-bold text-slate-900">Manuale — Metodo del Primo Diedro</h3>
-              <button
-                type="button"
-                onClick={() => setManualOpen(false)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="space-y-3 p-4 text-xs leading-relaxed text-slate-600">
-              <p>
-                <strong>1. Analisi Vista Principale (3D Model):</strong> Il motore geometrico propone in automatico le
-                viste principali ordinate per chiarezza e leggibilità (incluse viste non canoniche per superfici o fori
-                inclinati). Scorri le proposte con <em>Precedente / Successiva</em> oppure clicca una faccia piana sul
-                modello 3D, poi premi <em>Conferma FRONT e genera proiezioni</em>.
-              </p>
-              <p>
-                <strong>2. Cubo di Proiezione (Projection Cube):</strong> Visualizza il ribaltamento delle sei facce
-                nel metodo europeo del primo diedro, regola la trasparenza delle facce vetrate e attiva i raggi di
-                proiezione.
-              </p>
-              <p>
-                <strong>3. Sezioni 3D e 2D:</strong> Applica un piano di sezione al solido con chiusura geometrica
-                delle superfici tagliate e genera la sezione 2D <em>A-A</em> con tratteggio normalizzato a 45°.
-              </p>
-              <p>
-                <strong>4. Tavola Adattiva ed Export:</strong> L&apos;impaginazione adattiva calcola automaticamente la
-                disposizione ottimale e la scala normalizzata senza alterare lo zoom della vista; personalizza
-                cartiglio, linee nascoste ed esporta in SVG o PDF.
-              </p>
-            </div>
-          </div>
+      {/* Compact Export Modal (Consegna 02 §5) */}
+      <ExportModal
+        open={exportModalOpen}
+        defaultBaseName={defaultExportBaseName}
+        format={exportFormat}
+        onChangeFormat={setExportFormat}
+        canExport={projectionReady}
+        missingReason="Conferma prima le proiezioni esatte (FRONT) nella vista 3D oppure apri Tavola per generarle."
+        exporting={isExporting}
+        error={exportError}
+        onExport={(filename, fmt) => handleExportDownload(fmt, filename)}
+        onClose={() => {
+          setExportError(null);
+          setExportModalOpen(false);
+        }}
+        returnFocusRef={exportButtonRef}
+      />
+
+      {/* Compact download-ready toast when export succeeded */}
+      {readyExport && !exportModalOpen && (
+        <div
+          data-testid="export-ready-toast"
+          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-xs shadow-lg"
+        >
+          <Check className="h-4 w-4 text-emerald-600" />
+          <span className="font-semibold text-slate-800">{readyExport.filename}</span>
+          <a
+            href={readyExport.url}
+            download={readyExport.filename}
+            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+          >
+            Scarica
+          </a>
+          <button
+            type="button"
+            aria-label="Chiudi avviso esportazione"
+            onClick={() => updateReadyExport(null)}
+            className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
-      {/* Industrial Benchmark Modal (Part 7) */}
-      <BenchmarkModal open={benchmarkOpen} onClose={() => setBenchmarkOpen(false)} />
     </div>
   );
 }

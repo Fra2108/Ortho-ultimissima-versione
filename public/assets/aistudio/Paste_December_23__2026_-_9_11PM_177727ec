@@ -1,0 +1,1268 @@
+1. Obiettivo dell'intervento
+Analizza approfonditamente l'attuale implementazione delle sezioni per piani concorrenti presente nella repository di OrthoLearn e procedi alla sua riprogettazione geometrica, algoritmica e funzionale secondo le specifiche riportate di seguito.
+
+L'attuale sistema, basato sulla definizione di un angolo di rotazione rispetto a un piano di riferimento, deve essere sostituito da un sistema parametrico avanzato basato sulla selezione interattiva degli assi geometrici del componente, sulla costruzione di due semipiani concorrenti e sulla generazione indipendente delle rispettive semiviste di sezione.
+
+La nuova implementazione deve consentire all'utilizzatore di costruire una sezione mediante piani concorrenti con lo stesso procedimento concettuale utilizzato nel disegno tecnico meccanico.
+
+Il risultato finale deve essere una singola sezione convenzionalmente ribaltata, geometricamente corretta, nella quale siano rispettate le dimensioni reali delle geometrie sezionate, le relative direzioni di osservazione, la geometria retrostante e le convenzioni di rappresentazione tecnica.
+
+L'intervento deve integrarsi con il nuovo sistema di definizione delle sezioni mediante selezione degli assi di riferimento tridimensionali.
+PARTE I — ANALISI E SUPERAMENTO DELL'ARCHITETTURA ESISTENTE
+2. Analisi preliminare obbligatoria
+Prima di modificare il codice, analizzare l'intera pipeline attualmente utilizzata per la generazione delle sezioni semplici, parallele e concorrenti.
+
+Esaminare prioritariamente i seguenti file:
+client/src/App.tsx
+client/src/components/CadViewport.tsx
+client/src/components/SectionExplorerDock.tsx
+client/src/components/SheetPreview.tsx
+client/src/types.ts
+
+server/cad/facade.ts
+server/cad/frames.ts
+server/cad/section.ts
+server/cad/sectionCap.ts
+server/cad/alignedSection.ts
+server/cad/brepAnalysis.ts
+server/cad/drafting.ts
+server/cad/projection.ts
+server/cad/types.ts
+
+server/cad/backend/occtBackend.ts
+server/cad/backend/occtWorker.ts
+server/cad/backend/solidcraftTsBackend.ts
+
+Analizzare inoltre le funzionalità esistenti associate a:
+buildConcurrentSectionDefinition()
+swungFrame()
+unfold()
+concurrentSection()
+computeConcurrentSectionQa()
+
+Verificare per ciascuna funzione:
+- Responsabilità geometrica.
+- Informazioni ricevute in ingresso.
+- Informazioni prodotte in uscita.
+- Sistema di riferimento utilizzato.
+- Modalità di generazione delle superfici sezionate.
+- Modalità di gestione della geometria retrostante.
+- Modalità di generazione delle curve visibili e nascoste.
+- Modalità di ribaltamento.
+- Gestione della campitura.
+- Compatibilità con il nuovo sistema di selezione degli assi.
+Individuare quali parti siano effettivamente riutilizzabili e quali richiedano una riscrittura.
+
+La presenza di una funzione o di un pulsante denominato «Sezione per piani concorrenti» non costituisce una garanzia della correttezza geometrica dell'algoritmo sottostante.
+3. Superamento delle limitazioni attuali
+Nell'implementazione precedentemente analizzata, la sezione concorrente viene definita attraverso una struttura simile alla seguente:
+const spec: AddedSectionSpec = {
+    view: secParent,
+    offset_mm: 0,
+    label: 'A-A',
+    swing_deg: auxAngleDeg,
+};
+
+Questa struttura deve essere superata come modalità principale di definizione della sezione concorrente.
+
+Eliminare le seguenti limitazioni:
+- Posizione del piano vincolata a un offset nullo.
+- Asse di concorrenza necessariamente verticale.
+- Angolo di ribaltamento inserito arbitrariamente dall'utilizzatore.
+- Angolo condiviso con la funzione delle proiezioni ausiliarie.
+- Assenza di riferimenti alle feature geometriche originali.
+- Denominazione della sezione fissata ad A–A.
+- Dipendenza della funzione dal pannello delle proiezioni per piani concorrenti.
+- Impossibilità di definire direttamente i due semipiani attraverso la selezione degli assi geometrici.
+La modalità di definizione mediante angolo può essere mantenuta come opzione avanzata o come meccanismo di compatibilità con i progetti precedenti.
+
+La nuova modalità principale deve essere completamente determinata dai riferimenti geometrici selezionati dall'utilizzatore.
+4. Separazione tra proiezioni e sezioni per piani concorrenti
+Mantenere distinte le seguenti funzionalità:
+Proiezioni per piani concorrenti
+Funzionalità destinata alla generazione di viste ausiliarie mediante piani di proiezione opportunamente orientati e ribaltati.
+Sezioni per piani concorrenti
+Funzionalità destinata al sezionamento del componente mediante due semipiani secanti concorrenti, con successivo ribaltamento convenzionale delle geometrie sezionate.
+
+Spostare la funzione di sezione per piani concorrenti all'interno del pannello «Sezione CAD».
+
+Organizzare tale pannello prevedendo le seguenti tipologie di sezione:
+- Sezione mediante un singolo piano.
+- Sezione mediante piani paralleli sfalsati.
+- Sezione mediante piani concorrenti.
+Conservare la funzionalità delle proiezioni ausiliarie nel relativo ambiente, evitando dipendenze operative tra i due strumenti.
+PARTE II — DEFINIZIONE GEOMETRICA DELLA SEZIONE CONCORRENTE
+5. Principio geometrico fondamentale
+Una sezione per piani concorrenti deve essere definita mediante due semipiani aventi una retta comune di intersezione.
+
+Tale retta costituisce l'asse di concorrenza e il riferimento geometrico attorno al quale viene eseguito il ribaltamento convenzionale.
+
+La costruzione deve essere basata su tre riferimenti geometrici:
+Riferimento	Funzione
+Asse \(r_0\)	Asse comune di concorrenza
+Asse \(r_1\)	Definizione del primo semipiano secante
+Asse \(r_2\)	Definizione del secondo semipiano secante
+I due piani geometrici risultanti devono essere:
+\[
+\Pi_1=\operatorname{Piano}(r_0,r_1)
+\]
+\[
+\Pi_2=\operatorname{Piano}(r_0,r_2)
+\]
+con la condizione:
+\[
+\boxed{\Pi_1\cap\Pi_2=r_0}
+\]
+quando i due piani sono distinti.
+
+Da ciascun piano geometrico deve essere individuato il semipiano contenente il riferimento periferico selezionato.
+
+Questa distinzione è fondamentale perché i due piani geometrici completi suddividono lo spazio in quattro settori, mentre la costruzione richiesta utilizza due specifici semipiani.
+
+Il sistema deve mantenere esplicitamente l'informazione relativa al lato selezionato di ciascun piano.
+6. Esempio fondamentale di riferimento
+Considerare una flangia circolare dotata di:
+- Foro centrale.
+- Mozzo.
+- Fori periferici distribuiti lungo una circonferenza primitiva.
+- Eventuali lamature.
+- Eventuali svasature.
+- Eventuali nervature radiali.
+L'utilizzatore deve poter selezionare:
+1. L'asse principale della flangia.
+2. L'asse di un primo foro periferico.
+3. L'asse di un secondo foro periferico, appartenente a una diversa direzione radiale.
+Il sistema deve generare automaticamente i due semipiani passanti rispettivamente per:
+- Asse centrale e primo foro periferico.
+- Asse centrale e secondo foro periferico.
+La rappresentazione finale deve mostrare entrambi i fori sezionati longitudinalmente, mantenendo:
+- Diametri reali.
+- Profondità reali.
+- Distanze radiali reali.
+- Dimensioni reali delle lamature.
+- Dimensioni reali delle svasature.
+- Geometria interna effettiva.
+I due fori devono risultare rappresentati sui lati opposti dell'asse centrale dopo il ribaltamento.
+
+La loro posizione angolare effettiva sul componente originale deve essere conservata nella traccia di sezione riportata sulla vista madre.
+PARTE III — SELEZIONE INTERATTIVA DEI RIFERIMENTI
+7. Attivazione della modalità
+Quando l'utilizzatore seleziona:
+
+Sezione CAD → Piani concorrenti
+
+il sistema deve entrare in una modalità guidata dedicata alla costruzione della sezione.
+
+Attivare automaticamente:
+- Visualizzazione degli assi geometrici principali.
+- Visualizzazione degli assi funzionali.
+- Selezione interattiva degli assi.
+- Snap geometrici.
+- Anteprima dei semipiani.
+- Evidenziazione dei riferimenti selezionati.
+Riutilizzare il sistema di estrazione, classificazione e unificazione degli assi B-Rep previsto per le sezioni mediante piano singolo.
+
+Gli assi devono essere selezionabili anche quando appartengono a fori interni o risultano parzialmente nascosti dal materiale.
+8. Prima selezione — Asse di concorrenza
+Visualizzare il messaggio:
+Seleziona l'asse comune dei due piani di sezione.
+
+L'utilizzatore deve poter selezionare:
+- Asse principale di rivoluzione.
+- Asse di un mozzo.
+- Asse di un foro centrale.
+- Asse di una superficie cilindrica.
+- Asse di una superficie conica.
+- Asse di una disposizione circolare di fori.
+- Asse di riferimento cartesiano compatibile.
+Dopo la selezione:
+- Evidenziare l'asse in blu.
+- Memorizzarne posizione e direzione tridimensionale.
+- Identificare tutte le feature coassiali.
+- Evidenziare i riferimenti compatibili con la costruzione dei semipiani.
+- Mantenere visibile il modello tridimensionale.
+L'asse selezionato deve costituire il riferimento comune per tutte le operazioni geometriche successive.
+9. Seconda selezione — Primo semipiano
+Visualizzare il messaggio:
+Seleziona un secondo asse per definire il primo semipiano di sezione.
+
+Il sistema deve individuare il piano contenente l'asse di concorrenza e il secondo asse selezionato.
+
+Verificare:
+- Parallelismo.
+- Incidenza.
+- Complanarità.
+- Coassialità.
+- Eventuale condizione di assi sghembi.
+Quando il riferimento è geometricamente valido:
+- Generare il primo semipiano.
+- Evidenziarlo mediante una superficie azzurra semitrasparente.
+- Mostrare la relativa traccia di intersezione.
+- Individuare il lato del semipiano contenente la feature selezionata.
+- Mostrare la prima direzione di osservazione provvisoria.
+Nel caso di un asse incidente con l'asse centrale, utilizzare il punto selezionato sulla feature come riferimento per determinare il lato del semipiano.
+
+Se il punto selezionato coincide con l'asse di concorrenza e non consente di determinare il lato, richiedere un riferimento aggiuntivo o consentire l'inversione grafica del semipiano.
+10. Terza selezione — Secondo semipiano
+Visualizzare il messaggio:
+Seleziona un terzo asse per definire il secondo semipiano di sezione.
+
+Il sistema deve:
+1. Individuare il piano contenente l'asse centrale e il terzo asse selezionato.
+2. Verificare la compatibilità geometrica.
+3. Individuare il semipiano contenente la feature selezionata.
+4. Generare la seconda superficie secante.
+5. Evidenziarla mediante un colore differente.
+6. Calcolare automaticamente l'angolo tra i due semipiani.
+7. Determinare l'angolo di ribaltamento necessario.
+8. Visualizzare i versi di osservazione.
+9. Generare l'anteprima della sezione composta.
+Non richiedere all'utilizzatore l'inserimento manuale dell'angolo quando i tre riferimenti geometrici determinano univocamente la costruzione.
+11. Stati grafici durante la selezione
+Elemento	Rappresentazione
+Asse disponibile	Linea mista sottile grigia
+Asse sotto il cursore	Azzurro
+Asse di concorrenza	Blu
+Primo asse periferico	Verde
+Secondo asse periferico	Arancione
+Asse incompatibile	Rosso
+Primo semipiano	Azzurro semitrasparente
+Secondo semipiano	Arancione semitrasparente
+Tracce di intersezione	Linee evidenziate
+Direzioni di osservazione	Frecce tridimensionali
+Durante il passaggio del cursore sopra un asse candidato, visualizzare temporaneamente il semipiano che verrebbe generato dalla sua selezione.
+
+Aggiornare l'anteprima senza eseguire un taglio B-Rep completo a ogni movimento del puntatore.
+PARTE IV — COSTRUZIONE MATEMATICA DEI SEMIPIANI
+12. Definizione del sistema di riferimento
+Sia l'asse comune di concorrenza:
+\[
+r_0(t)=\mathbf C+t\mathbf k
+\]
+dove:
+- \(\mathbf C\) è un punto appartenente all'asse comune.
+- \(\mathbf k\) è il versore dell'asse comune.
+Con:
+\[
+\|\mathbf k\|=1
+\]
+Per ciascuno dei due riferimenti periferici, identificare un punto significativo \(\mathbf P_i\) appartenente alla feature selezionata e sufficientemente distante dall'asse centrale.
+
+Calcolare il vettore radiale:
+\[
+\mathbf w_i=\mathbf P_i-\mathbf C
+\]
+Eliminare la componente parallela all'asse di concorrenza:
+\[
+\mathbf v_i=
+\mathbf w_i-
+(\mathbf w_i\cdot\mathbf k)\mathbf k
+\]
+Normalizzare:
+\[
+\boxed{
+\mathbf u_i=
+\frac{\mathbf v_i}{\|\mathbf v_i\|}
+}
+\]
+I vettori \(\mathbf u_1\) e \(\mathbf u_2\) rappresentano le due direzioni radiali dei semipiani selezionati.
+
+Prima della normalizzazione verificare che la norma del vettore radiale superi la tolleranza geometrica prevista.
+13. Definizione parametrica dei semipiani
+I due semipiani devono essere rappresentati mediante:
+\[
+\boxed{
+\Sigma_1(s,t)=
+\mathbf C+s\mathbf u_1+t\mathbf k
+}
+\]
+\[
+\boxed{
+\Sigma_2(s,t)=
+\mathbf C+s\mathbf u_2+t\mathbf k
+}
+\]
+con:
+\[
+s\geq0,\qquad t\in\mathbb R
+\]
+La condizione \(s\geq0\) individua esplicitamente il semipiano pertinente.
+
+Le normali geometriche di riferimento sono:
+\[
+\mathbf n_1=\mathbf k\times\mathbf u_1
+\]
+\[
+\mathbf n_2=\mathbf k\times\mathbf u_2
+\]
+Il segno delle normali utilizzate per l'osservazione deve essere determinato in funzione del settore da asportare e della coerenza della sezione finale.
+
+Verificare che:
+\[
+\mathbf n_i\cdot\mathbf k=0
+\]
+\[
+\mathbf n_i\cdot\mathbf u_i=0
+\]
+e che ciascun asse periferico selezionato appartenga effettivamente al relativo piano geometrico.
+14. Calcolo dell'angolo tra i semipiani
+Calcolare l'angolo orientato tra le due direzioni radiali mediante:
+\[
+\alpha=
+\operatorname{atan2}
+\left[
+\mathbf k\cdot
+(\mathbf u_1\times\mathbf u_2),
+\mathbf u_1\cdot\mathbf u_2
+\right]
+\]
+Utilizzare una rappresentazione angolare che consenta di distinguere:
+- Angolo interno.
+- Angolo esterno.
+- Verso orario.
+- Verso antiorario.
+- Settore di materiale da asportare.
+- Settore di materiale da conservare.
+Non limitarsi al calcolo dell'angolo mediante il solo arcocoseno del prodotto scalare, poiché tale metodo non consente di distinguere correttamente il verso della rotazione.
+
+Gestire esplicitamente l'orientamento dei semipiani e del settore scelto dall'utilizzatore.
+15. Gestione delle configurazioni geometriche particolari
+Configurazione	Comportamento richiesto
+Asse periferico coincidente con quello centrale	Richiedere un riferimento distinto
+Asse periferico sghembo rispetto all'asse centrale	Segnalare incompatibilità
+Due riferimenti sul medesimo semipiano	Segnalare configurazione ridondante
+Due semipiani opposti a 180°	Riconoscere una sezione mediante piano singolo
+Angolo prossimo a 0°	Segnalare configurazione degenere
+Semipiani a 90°	Generare regolarmente la sezione concorrente
+Semipiani con angolo ottuso	Calcolare il corretto ribaltamento
+Semipiani con angolo acuto	Consentire la costruzione quando geometricamente valida
+Semipiano tangente al componente	Segnalare l'eventuale assenza di materiale sezionato
+Semipiano che non attraversa materiale	Segnalare la condizione e consentire la modifica
+Le verifiche devono utilizzare tolleranze geometriche coerenti con il modello importato.
+PARTE V — NUOVO ALGORITMO DI GENERAZIONE DELLA SEZIONE
+16. Prescrizione geometrica fondamentale e inderogabile
+La sezione per piani concorrenti deve essere generata mediante due elaborazioni indipendenti di sezione tradizionale, ognuna osservata perpendicolarmente al rispettivo piano secante.
+
+In particolare:
+- La semivista sinistra deve corrispondere a una sezione tradizionale osservata normalmente al piano secante sinistro.
+- La semivista destra deve corrispondere a una sezione tradizionale osservata normalmente al piano secante destro.
+- La semivista destra deve essere successivamente ribaltata e allineata alla semivista sinistra.
+- La geometria retrostante deve essere elaborata indipendentemente per ciascuna semivista.
+- L'asse di concorrenza deve diventare l'asse comune della rappresentazione finale.
+- La composizione non deve generare uno spigolo vivo artificiale lungo l'asse centrale.
+Una singola proiezione ortogonale del componente tagliato mediante un cuneo tridimensionale non garantisce il risultato richiesto.
+
+Una delle due superfici secanti risulterebbe generalmente inclinata rispetto alla direzione di osservazione e le relative geometrie sarebbero rappresentate in scorcio.
+
+La pipeline richiesta è la seguente.
+#chatgpt-mermaid-_r_2ol_{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;fill:rgb(26, 28, 31);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_2ol_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_2ol_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_2ol_ .error-icon{fill:rgba(255, 255, 255, 0.9607843137254902);}#chatgpt-mermaid-_r_2ol_ .error-text{fill:rgb(26, 28, 31);stroke:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_2ol_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_2ol_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_2ol_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_2ol_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_2ol_ .marker{fill:rgba(26, 28, 30, 0.49411764705882355);stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2ol_ .marker.cross{stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2ol_ svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;}#chatgpt-mermaid-_r_2ol_ p{margin:0;}#chatgpt-mermaid-_r_2ol_ .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ .cluster-label text{fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ .cluster-label span{color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_2ol_ .label text,#chatgpt-mermaid-_r_2ol_ span{fill:rgb(26, 28, 31);color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ .node rect,#chatgpt-mermaid-_r_2ol_ .node circle,#chatgpt-mermaid-_r_2ol_ .node ellipse,#chatgpt-mermaid-_r_2ol_ .node polygon,#chatgpt-mermaid-_r_2ol_ .node path{fill:rgb(224, 237, 254);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .rough-node .label text,#chatgpt-mermaid-_r_2ol_ .node .label text,#chatgpt-mermaid-_r_2ol_ .image-shape .label,#chatgpt-mermaid-_r_2ol_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_2ol_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .rough-node .label,#chatgpt-mermaid-_r_2ol_ .node .label,#chatgpt-mermaid-_r_2ol_ .image-shape .label,#chatgpt-mermaid-_r_2ol_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_2ol_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_2ol_ .root .anchor path{fill:rgba(26, 28, 30, 0.49411764705882355)!important;stroke-width:0;stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2ol_ .arrowheadPath{fill:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2ol_ .edgePath .path{stroke:rgba(26, 28, 30, 0.49411764705882355);stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .flowchart-link{stroke:rgba(26, 28, 30, 0.49411764705882355);fill:none;}#chatgpt-mermaid-_r_2ol_ .edgeLabel{background-color:rgba(255, 255, 255, 1);text-align:center;}#chatgpt-mermaid-_r_2ol_ .edgeLabel p{background-color:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2ol_ .edgeLabel rect{opacity:0.5;background-color:rgba(255, 255, 255, 1);fill:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2ol_ .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#chatgpt-mermaid-_r_2ol_ .cluster rect{fill:rgba(255, 255, 255, 0.9607843137254902);stroke:rgba(26, 28, 31, 0.08);stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .cluster text{fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ .cluster span{color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;background:rgba(255, 255, 255, 0.9607843137254902);border:1px solid rgba(26, 28, 31, 0.08);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_2ol_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2ol_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_2ol_ .icon-shape,#chatgpt-mermaid-_r_2ol_ .image-shape{background-color:rgba(255, 255, 255, 1);text-align:center;}#chatgpt-mermaid-_r_2ol_ .icon-shape p,#chatgpt-mermaid-_r_2ol_ .image-shape p{background-color:rgba(255, 255, 255, 1);padding:2px;}#chatgpt-mermaid-_r_2ol_ .icon-shape .label rect,#chatgpt-mermaid-_r_2ol_ .image-shape .label rect{opacity:0.5;background-color:rgba(255, 255, 255, 1);fill:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2ol_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_2ol_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_2ol_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_2ol_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_2ol_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_2ol_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_2ol_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_2ol_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2ol_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_2ol_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2ol_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_2ol_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_2ol_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_2ol_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_2ol_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .node rect,#chatgpt-mermaid-_r_2ol_ .node circle,#chatgpt-mermaid-_r_2ol_ .node ellipse,#chatgpt-mermaid-_r_2ol_ .node polygon,#chatgpt-mermaid-_r_2ol_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_2ol_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_2ol_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_2ol_ .edgePaths .flowchart-link{stroke:rgba(26, 28, 30, 0.494);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_2ol_ .marker{fill:rgba(26, 28, 30, 0.494);stroke:rgba(26, 28, 30, 0.494);}#chatgpt-mermaid-_r_2ol_ :root{--mermaid-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}Modello B-Rep originaleAsse di concorrenzaPrimo semipianoSecondo semipianoSezione tradizionale 1Sezione tradizionale 2HLR normale al piano 1HLR normale al piano 2Selezione semivista sinistraSelezione semivista destraRibaltamento attorno all'asseComposizione geometricaEliminazione spigoli artificialiAssi e campitura unificataSezione definitiva A-A
+
+
+
+
+17. Generazione indipendente della prima sezione
+Utilizzare il motore già disponibile per la generazione delle sezioni mediante piano singolo.
+
+A partire dal modello B-Rep originale e dal primo piano secante:
+1. Determinare il piano geometrico completo.
+2. Individuare il corretto semispazio da asportare.
+3. Eseguire il taglio geometrico esatto.
+4. Individuare le superfici di sezione.
+5. Individuare i contorni esterni.
+6. Individuare i contorni interni.
+7. Riconoscere i fori e le cavità.
+8. Calcolare la geometria retrostante.
+9. Eseguire il calcolo HLR secondo la normale al primo piano.
+10. Determinare le curve geometriche visibili.
+11. Determinare le curve geometriche nascoste previste dalle impostazioni.
+12. Conservare le regioni effettivamente occupate dal materiale.
+13. Conservare le informazioni topologiche delle entità generate.
+14. Delimitare il risultato alla semivista pertinente.
+La delimitazione deve essere eseguita rispetto alla proiezione dell'asse comune di concorrenza.
+
+Le curve che attraversano tale asse devono essere suddivise geometricamente nel punto di intersezione, conservando il tratto pertinente.
+
+Non eliminare una curva completa semplicemente perché uno dei suoi estremi si trova nel semipiano opposto.
+18. Generazione indipendente della seconda sezione
+Ripetere integralmente il procedimento precedente utilizzando il secondo piano secante.
+
+La seconda elaborazione deve partire dal modello B-Rep originale.
+
+Non utilizzare come geometria di partenza il solido risultante dal primo taglio, poiché questo potrebbe determinare la perdita di geometrie necessarie alla corretta rappresentazione della seconda semivista.
+
+Utilizzare una direzione di osservazione perpendicolare al secondo piano.
+
+Generare indipendentemente:
+- Intersezioni geometriche.
+- Contorni sezionati.
+- Cavità.
+- Geometrie visibili retrostanti.
+- Curve nascoste eventualmente richieste.
+- Assi geometrici.
+- Regioni di materiale da campire.
+- Informazioni di provenienza topologica.
+Delimitare il risultato al secondo semipiano di interesse.
+
+La semivista destra deve essere conservata nel proprio sistema di riferimento locale fino alla successiva operazione di ribaltamento.
+PARTE VI — RIBALTAMENTO CONVENZIONALE
+19. Determinazione dell'angolo di ribaltamento
+Il ribaltamento deve portare il secondo semipiano sul prolungamento opposto del primo semipiano.
+
+La condizione geometrica da soddisfare è:
+\[
+\boxed{
+R_{\mathbf k}(\beta)\mathbf u_2
+=
+-\mathbf u_1
+}
+\]
+dove:
+- \(\mathbf k\) rappresenta l'asse di rotazione.
+- \(\mathbf u_1\) rappresenta la direzione radiale del primo semipiano.
+- \(\mathbf u_2\) rappresenta la direzione radiale del secondo semipiano.
+- \(\beta\) rappresenta l'angolo orientato di ribaltamento.
+Calcolare:
+\[
+\boxed{
+\beta=
+\operatorname{atan2}
+\left[
+\mathbf k\cdot
+\bigl(\mathbf u_2\times(-\mathbf u_1)\bigr),
+\mathbf u_2\cdot(-\mathbf u_1)
+\right]
+}
+\]
+Esempi di controllo
+Considerando l'angolo minore tra i semipiani:
+Angolo tra i semipiani	Modulo dell'angolo di ribaltamento
+30°	150°
+45°	135 clamp°
+60°	120°
+90°	90°
+120°	60°
+135°	45°
+150°	30°
+180°	0°
+Il verso deve essere determinato automaticamente mediante le relazioni vettoriali precedentemente definite.
+20. Applicazione della trasformazione rigida
+Il ribaltamento deve essere effettuato mediante una rotazione rigida attorno all'asse di concorrenza.
+
+Per ogni punto tridimensionale \(\mathbf P\) appartenente alla geometria proiettata sul secondo semipiano:
+\[
+\boxed{
+\mathbf P'=
+\mathbf C+
+R_{\mathbf k}(\beta)
+(\mathbf P-\mathbf C)
+}
+\]
+Utilizzare la formula di Rodrigues:
+\[
+R_{\mathbf k}(\beta)\mathbf v=
+\mathbf v\cos\beta+
+(\mathbf k\times\mathbf v)\sin\beta+
+\mathbf k(\mathbf k\cdot\mathbf v)
+(1-\cos\beta)
+\]
+La trasformazione deve essere applicata coerentemente a:
+- Segmenti.
+- Archi.
+- Circonferenze.
+- Ellissi.
+- Curve B-Spline.
+- Contorni delle superfici sezionate.
+- Contorni delle cavità.
+- Geometria retrostante già proiettata.
+- Assi geometrici.
+- Centri delle circonferenze.
+- Regioni di campitura.
+Preservare quanto più possibile la rappresentazione analitica delle curve.
+
+Evitare approssimazioni ottenute mediante rasterizzazione, deformazioni grafiche o trasformazioni affini non rigide.
+21. Metodo equivalente mediante coordinate locali
+Per la generazione vettoriale 2D è possibile utilizzare una trasformazione equivalente basata sui sistemi di riferimento locali dei due semipiani.
+
+Definire:
+\[
+\rho_i=(\mathbf P-\mathbf C)\cdot\mathbf u_i
+\]
+\[
+z=(\mathbf P-\mathbf C)\cdot\mathbf k
+\]
+Poiché i semipiani sono definiti per:
+\[
+\rho_i\geq0
+\]
+la composizione finale può essere effettuata mediante:
+Semivista sinistra
+\[
+\boxed{
+x=-\rho_1,\qquad y=z
+}
+\]
+Semivista destra
+\[
+\boxed{
+x=+\rho_2,\qquad y=z
+}
+\]
+L'asse comune di concorrenza corrisponde quindi alla retta:
+\[
+\boxed{x=0}
+\]
+Questo sistema consente di ottenere una rappresentazione correttamente allineata delle due semiviste, purché le direzioni di osservazione e le basi locali siano state costruite coerentemente.
+
+La trasformazione deve essere applicata alle curve risultanti dalle rispettive proiezioni normali.
+
+Non applicare direttamente tale mappatura alla geometria tridimensionale completa ignorando il calcolo della visibilità.
+PARTE VII — CONSERVAZIONE DELLA GEOMETRIA RETROSTANTE
+22. Regola fondamentale per gli spigoli posteriori al piano di sezione
+Questa parte costituisce uno dei requisiti più importanti dell'intero intervento.
+
+La generazione delle sezioni per piani concorrenti deve mantenere la stessa logica utilizzata nelle sezioni tradizionali mediante piano singolo e nelle sezioni per piani paralleli relativamente alla rappresentazione della geometria retrostante.
+
+Per ciascuna semivista devono essere rappresentati:
+- Le superfici effettivamente attraversate dal piano.
+- Gli spigoli visibili del materiale conservato.
+- Le superfici visibili posteriori al piano secante.
+- I contorni apparenti.
+- Le cavità visibili.
+- Gli spigoli dei fori e delle lavorazioni posteriori.
+- Le variazioni di diametro.
+- Le eventuali geometrie emergenti oltre la superficie sezionata.
+- Gli assi delle feature pertinenti.
+La semplice estrazione delle curve di intersezione tra piano e solido è insufficiente.
+
+Per ogni semivista deve essere eseguito il calcolo completo della visibilità del solido sezionato.
+22.1 Direzioni di osservazione
+Per la semivista sinistra:
+\[
+\mathbf d_1=\pm\mathbf n_1
+\]
+Per la semivista destra:
+\[
+\mathbf d_2=\pm\mathbf n_2
+\]
+Le due direzioni devono essere scelte coerentemente con il settore di materiale asportato.
+
+La geometria retrostante della seconda semivista deve essere proiettata secondo \(\mathbf d_2\) prima dell'allineamento convenzionale alla prima semivista.
+22.2 Preservazione della profondità geometrica
+Evitare che una geometria:
+- Visibile nella prima direzione venga automaticamente considerata visibile anche nella seconda.
+- Nascosta nella prima direzione venga automaticamente eliminata dalla seconda.
+- Appartenente alla parte retrostante venga impropriamente esclusa perché non interseca il piano secante.
+Eseguire la classificazione della visibilità indipendentemente nelle due elaborazioni.
+PARTE VIII — COMPOSIZIONE DELLE SEMIVISTE
+23. Eliminazione dello spigolo vivo centrale artificiale
+La composizione delle due semiviste può generare una linea continua artificiale coincidente con l'asse di concorrenza.
+
+Questa linea può derivare da:
+- Operazioni di clipping.
+- Delimitazione delle semiviste.
+- Chiusura artificiale dei poligoni di sezione.
+- Intersezione dei due semipiani.
+- Operazioni booleane ausiliarie.
+- Suddivisione delle regioni di materiale.
+- Sovrapposizione delle due rappresentazioni.
+È espressamente vietata la rappresentazione di uno spigolo vivo centrale generato esclusivamente da tali operazioni.
+
+Il sistema deve riconoscere e distinguere:
+Entità	Trattamento
+Spigolo fisico originale	Conservare se visibile
+Intersezione reale fra superficie e piano	Conservare
+Bordo artificiale di clipping	Eliminare
+Bordo di delimitazione della semivista	Eliminare
+Bordo interno di composizione	Eliminare
+Linea di chiusura artificiale della campitura	Escludere dai contorni visibili
+Asse di concorrenza	Rappresentare come asse
+Introdurre informazioni di provenienza geometrica che consentano di distinguere automaticamente le diverse categorie.
+
+Esempio:
+export type SectionCurveOrigin =
+  | 'ORIGINAL_BREP_EDGE'
+  | 'SECTION_INTERSECTION'
+  | 'VISIBLE_BACKGROUND'
+  | 'APPARENT_CONTOUR'
+  | 'HALF_VIEW_CLIP'
+  | 'ARTIFICIAL_CLOSURE'
+  | 'COMPOSITION_BOUNDARY'
+  | 'CENTERLINE';
+
+Non eliminare indiscriminatamente tutte le curve aventi coordinate prossime all'asse centrale.
+
+Un eventuale spigolo fisico realmente presente in tale posizione deve essere valutato secondo la relativa provenienza e visibilità.
+24. Generazione dell'asse centrale
+La sezione definitiva deve presentare un unico asse centrale coincidente con la proiezione dell'asse di concorrenza.
+
+L'asse deve:
+- Attraversare la rappresentazione del componente.
+- Essere perfettamente allineato tra le due semiviste.
+- Presentare una sporgenza oltre gli estremi della geometria interessata.
+- Essere rappresentato mediante linea mista fine a tratto lungo e punto.
+- Mantenere una sequenza grafica continua e coerente.
+- Essere indipendente dalla suddivisione interna delle due semiviste.
+Qualora entrambe le elaborazioni generino autonomamente il medesimo asse centrale, unificare le due entità.
+
+Evitare la presenza di:
+- Assi duplicati.
+- Assi sovrapposti.
+- Assi leggermente disallineati.
+- Differenti fasi del tratteggio.
+- Segmenti centrali continui impropri.
+25. Gestione degli assi delle feature periferiche
+Gli assi delle feature appartenenti alle due semiviste devono seguire le medesime trasformazioni applicate alle geometrie corrispondenti.
+
+Per esempio, nel caso di una flangia con due fori periferici:
+- L'asse del primo foro deve essere rappresentato sul lato sinistro.
+- L'asse del secondo foro deve essere rappresentato sul lato destro dopo il ribaltamento.
+- Entrambi devono mantenere la rispettiva distanza radiale reale dall'asse principale.
+Se i due fori appartengono alla medesima circonferenza primitiva di raggio \(R\), la posizione finale dei rispettivi assi sarà:
+\[
+x_1=-R
+\]
+\[
+x_2=+R
+\]
+La loro distanza nella rappresentazione ribaltata sarà:
+\[
+\boxed{D=2R}
+\]
+Tale distanza rappresenta lo sviluppo convenzionale dei due raggi nella sezione ribaltata e non necessariamente la distanza tridimensionale effettiva tra i due fori.
+
+Le eventuali funzioni di quotatura devono tenere conto di questa distinzione.
+26. Continuità geometrica delle due semiviste
+Durante la composizione verificare:
+- Corrispondenza delle quote lungo l'asse centrale.
+- Continuità dei contorni comuni.
+- Coincidenza degli estremi geometricamente equivalenti.
+- Assenza di sovrapposizioni.
+- Assenza di piccoli intervalli vuoti artificiali.
+- Assenza di segmenti residui.
+- Assenza di duplicazioni.
+- Conservazione della scala di rappresentazione.
+Quando due curve appartenenti alle semiviste rappresentano la continuazione della stessa entità geometrica, unirle mediante criteri topologici e geometrici coerenti.
+
+Non introdurre collegamenti artificiali tra curve appartenenti a geometrie differenti.
+
+Nel caso di componenti non assialsimmetrici, verificare attentamente eventuali discontinuità reali derivanti dalle differenti direzioni di osservazione.
+PARTE IX — CAMPITURA DELLA SEZIONE
+27. Generazione unificata della campitura
+La sezione definitiva deve presentare una campitura coerente per tutte le regioni appartenenti allo stesso componente.
+
+La campitura deve essere generata dopo il ribaltamento e la composizione delle regioni sezionate.
+
+La sequenza richiesta è:
+#chatgpt-mermaid-_r_2vn_{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;fill:rgb(26, 28, 31);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_2vn_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_2vn_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_2vn_ .error-icon{fill:rgba(255, 255, 255, 0.9607843137254902);}#chatgpt-mermaid-_r_2vn_ .error-text{fill:rgb(26, 28, 31);stroke:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_2vn_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_2vn_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_2vn_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_2vn_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_2vn_ .marker{fill:rgba(26, 28, 30, 0.49411764705882355);stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2vn_ .marker.cross{stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2vn_ svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;}#chatgpt-mermaid-_r_2vn_ p{margin:0;}#chatgpt-mermaid-_r_2vn_ .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ .cluster-label text{fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ .cluster-label span{color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_2vn_ .label text,#chatgpt-mermaid-_r_2vn_ span{fill:rgb(26, 28, 31);color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ .node rect,#chatgpt-mermaid-_r_2vn_ .node circle,#chatgpt-mermaid-_r_2vn_ .node ellipse,#chatgpt-mermaid-_r_2vn_ .node polygon,#chatgpt-mermaid-_r_2vn_ .node path{fill:rgb(224, 237, 254);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .rough-node .label text,#chatgpt-mermaid-_r_2vn_ .node .label text,#chatgpt-mermaid-_r_2vn_ .image-shape .label,#chatgpt-mermaid-_r_2vn_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_2vn_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .rough-node .label,#chatgpt-mermaid-_r_2vn_ .node .label,#chatgpt-mermaid-_r_2vn_ .image-shape .label,#chatgpt-mermaid-_r_2vn_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_2vn_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_2vn_ .root .anchor path{fill:rgba(26, 28, 30, 0.49411764705882355)!important;stroke-width:0;stroke:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2vn_ .arrowheadPath{fill:rgba(26, 28, 30, 0.49411764705882355);}#chatgpt-mermaid-_r_2vn_ .edgePath .path{stroke:rgba(26, 28, 30, 0.49411764705882355);stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .flowchart-link{stroke:rgba(26, 28, 30, 0.49411764705882355);fill:none;}#chatgpt-mermaid-_r_2vn_ .edgeLabel{background-color:rgba(255, 255, 255, 1);text-align:center;}#chatgpt-mermaid-_r_2vn_ .edgeLabel p{background-color:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2vn_ .edgeLabel rect{opacity:0.5;background-color:rgba(255, 255, 255, 1);fill:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2vn_ .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#chatgpt-mermaid-_r_2vn_ .cluster rect{fill:rgba(255, 255, 255, 0.9607843137254902);stroke:rgba(26, 28, 31, 0.08);stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .cluster text{fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ .cluster span{color:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;background:rgba(255, 255, 255, 0.9607843137254902);border:1px solid rgba(26, 28, 31, 0.08);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_2vn_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(26, 28, 31);}#chatgpt-mermaid-_r_2vn_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_2vn_ .icon-shape,#chatgpt-mermaid-_r_2vn_ .image-shape{background-color:rgba(255, 255, 255, 1);text-align:center;}#chatgpt-mermaid-_r_2vn_ .icon-shape p,#chatgpt-mermaid-_r_2vn_ .image-shape p{background-color:rgba(255, 255, 255, 1);padding:2px;}#chatgpt-mermaid-_r_2vn_ .icon-shape .label rect,#chatgpt-mermaid-_r_2vn_ .image-shape .label rect{opacity:0.5;background-color:rgba(255, 255, 255, 1);fill:rgba(255, 255, 255, 1);}#chatgpt-mermaid-_r_2vn_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_2vn_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_2vn_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_2vn_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_2vn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_2vn_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_2vn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_2vn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2vn_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_2vn_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_2vn_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_2vn_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_2vn_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_2vn_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_2vn_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .node rect,#chatgpt-mermaid-_r_2vn_ .node circle,#chatgpt-mermaid-_r_2vn_ .node ellipse,#chatgpt-mermaid-_r_2vn_ .node polygon,#chatgpt-mermaid-_r_2vn_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_2vn_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_2vn_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_2vn_ .edgePaths .flowchart-link{stroke:rgba(26, 28, 30, 0.494);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_2vn_ .marker{fill:rgba(26, 28, 30, 0.494);stroke:rgba(26, 28, 30, 0.494);}#chatgpt-mermaid-_r_2vn_ :root{--mermaid-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}Regioni sezionate sinistreTrasformazione nel riferimentofinaleRegioni sezionate destreComposizione delle regioniRiconoscimento cavitàRimozione confini artificialiCampitura unificataContorni e assi definitivi
+
+
+
+
+Per il medesimo componente garantire:
+- Stesso angolo di inclinazione.
+- Stesso passo.
+- Stesso spessore.
+- Stessa origine della campitura.
+- Stessa fase delle linee.
+- Continuità delle linee attraverso l'asse centrale quando il materiale è continuo.
+Evitare la generazione indipendente di due campiture con origini differenti.
+
+L'inclinazione predefinita deve essere pari a 45°, salvo differenti impostazioni dell'utilizzatore o convenzioni applicabili.
+28. Gestione delle cavità e delle regioni interne
+Le regioni sezionate devono essere ricostruite attraverso contorni chiusi, distinguendo correttamente:
+- Contorni esterni.
+- Contorni interni.
+- Fori.
+- Cavità.
+- Isole di materiale.
+- Regioni multiple disconnesse.
+La campitura deve interessare esclusivamente il materiale effettivamente attraversato dai semipiani secanti.
+
+Non campire:
+- Fori.
+- Cavità.
+- Condotti.
+- Zone vuote.
+- Spazi tra componenti distinti.
+- Geometrie appartenenti esclusivamente alla parte retrostante.
+Le operazioni di delimitazione devono preservare la validità topologica delle regioni anche quando una cavità attraversa l'asse centrale.
+29. Gestione delle nervature e delle particolarità convenzionali
+Prestare particolare attenzione alle sezioni concorrenti utilizzate per rappresentare:
+- Nervature radiali.
+- Razze.
+- Elementi sottili di irrigidimento.
+- Costole.
+- Alberi.
+- Perni.
+- Elementi unificati.
+Quando una nervatura viene attraversata longitudinalmente dal piano secante, applicare le convenzioni di rappresentazione tecnica pertinenti, evitando campiture improprie.
+
+Distinguere il taglio geometrico tridimensionale dalla rappresentazione convenzionale bidimensionale.
+
+La geometria fisica del componente deve rimanere invariata.
+
+Eventuali esclusioni dalla campitura devono essere applicate alla fase di rappresentazione tecnica sulla base di un riconoscimento geometrico affidabile.
+PARTE X — RAPPRESENTAZIONE DELLA TRACCIA DI SEZIONE
+30. Costruzione della traccia sulla vista madre
+La traccia del piano secante deve essere generata automaticamente sulla vista ortogonale di riferimento.
+
+Per la prima implementazione completa, privilegiare configurazioni nelle quali l'asse di concorrenza sia perpendicolare al piano della vista madre.
+
+In tale configurazione, l'asse di concorrenza viene proiettato in un punto.
+
+Le due tracce risultanti devono essere rappresentate mediante due semirette concorrenti in tale punto.
+
+Definire:
+\[
+\mathbf C'=P_v(\mathbf C)
+\]
+\[
+\mathbf u_1'=P_v(\mathbf u_1)
+\]
+\[
+\mathbf u_2'=P_v(\mathbf u_2)
+\]
+dove \(P_v\) rappresenta la proiezione sul piano della vista madre, applicata rispettivamente ai punti e ai vettori.
+
+Le due semirette risultanti saranno:
+\[
+T_1(s)=\mathbf C'+s\mathbf u_1'
+\]
+\[
+T_2(s)=\mathbf C'+s\mathbf u_2'
+\]
+con:
+\[
+s\geq0
+\]
+La traccia deve attraversare esattamente i centri delle feature selezionate.
+
+Quando nessuna vista canonica risulta compatibile, prevedere la possibilità di generare una vista ausiliaria appropriata.
+31. Convenzioni grafiche della traccia
+La rappresentazione della traccia deve comprendere:
+- Due semirette concorrenti.
+- Estremità evidenziate mediante tratti grossi.
+- Cambio di direzione evidenziato in corrispondenza del centro di concorrenza.
+- Frecce indicanti il verso di osservazione.
+- Identificazione mediante la stessa lettera alle due estremità.
+- Sporgenza delle estremità oltre il contorno del componente.
+- Posizionamento delle lettere senza interferenze con la geometria.
+Le due frecce devono essere perpendicolari ai rispettivi tratti della traccia e coerenti con le rispettive direzioni di osservazione.
+
+Il sistema deve produrre una sola denominazione per la sezione risultante:
+
+SEZIONE A–A
+
+Le eventuali sezioni successive devono essere identificate progressivamente come B–B, C–C, D–D e così via.
+PARTE XI — VISUALIZZAZIONE TRIDIMENSIONALE E ANIMAZIONE DIDATTICA
+32. Rappresentazione tridimensionale dei semipiani
+Durante la definizione della sezione, visualizzare contemporaneamente:
+- Modello tridimensionale originale.
+- Asse di concorrenza.
+- Primo asse periferico.
+- Secondo asse periferico.
+- Primo semipiano.
+- Secondo semipiano.
+- Intersezione dei semipiani con il componente.
+- Angolo compreso tra i due semipiani.
+- Frecce delle direzioni di osservazione.
+- Indicazione del settore di materiale da asportare.
+I due semipiani devono condividere geometricamente lo stesso bordo centrale.
+
+Evitare di rappresentare due rettangoli completi che si attraversano generando visivamente quattro semipiani.
+
+Le superfici grafiche devono terminare sull'asse di concorrenza ed estendersi radialmente verso le rispettive feature selezionate.
+
+La loro estensione esterna deve essere determinata automaticamente dalle dimensioni del componente.
+33. Sezionamento tridimensionale mediante asportazione del settore
+Generare una rappresentazione tridimensionale del componente mediante l'asportazione del settore delimitato dai due semipiani.
+
+Consentire all'utilizzatore di invertire il settore asportato.
+
+L'operazione geometrica deve gestire correttamente sia il settore minore sia quello complementare, quando selezionato.
+
+Utilizzare operazioni booleane coerenti con la configurazione dei semispazi.
+
+Distinguere:
+- Intersezione dei semispazi.
+- Unione dei semispazi.
+- Settore convesso.
+- Settore concavo.
+- Settore da conservare.
+- Settore da rimuovere.
+La rappresentazione tridimensionale deve mostrare il risultato fisico del taglio.
+
+La rappresentazione bidimensionale deve essere ottenuta attraverso il procedimento convenzionale delle due semiviste indipendenti descritto nei paragrafi precedenti.
+34. Animazione didattica del ribaltamento
+Introdurre una funzione denominata:
+
+«Mostra ribaltamento»
+
+Questa funzione deve permettere allo studente di comprendere visivamente il passaggio dalla configurazione tridimensionale reale alla rappresentazione convenzionale della sezione per piani concorrenti.
+Fase 1 — Modello originale
+Visualizzare il componente integro con gli assi geometrici selezionati.
+Fase 2 — Costruzione dei semipiani
+Far comparire progressivamente i due semipiani concorrenti, evidenziando la loro intersezione lungo l'asse comune.
+Fase 3 — Individuazione del settore
+Evidenziare il materiale compreso nel settore da rimuovere.
+Fase 4 — Asportazione del materiale
+Rendere progressivamente trasparente la porzione asportata e allontanarla, lasciando visibili le due superfici sezionate.
+Fase 5 — Evidenziazione delle superfici
+Evidenziare le superfici attraversate dai rispettivi semipiani e le relative direzioni di osservazione.
+Fase 6 — Proiezione delle semiviste
+Mostrare le due rappresentazioni geometriche ottenute mediante proiezione normale sui rispettivi semipiani.
+Fase 7 — Ribaltamento
+Mantenere fisso il primo semipiano.
+
+Ruotare progressivamente il secondo semipiano, insieme alla relativa rappresentazione proiettata, attorno all'asse comune.
+
+La rotazione deve avvenire mediante una trasformazione rigida.
+
+Non deformare il solido originale per simulare l'apertura.
+
+Utilizzare copie grafiche delle superfici sezionate e delle curve proiettate per rappresentare l'operazione convenzionale.
+
+L'animazione deve terminare quando i due semipiani risultano complanari e disposti sui lati opposti dell'asse di concorrenza.
+Fase 8 — Composizione finale
+- Eliminare le superfici ausiliarie.
+- Eliminare gli spigoli artificiali.
+- Inserire l'asse centrale.
+- Generare la campitura unificata.
+- Visualizzare la sezione definitiva.
+Controlli dell'animazione
+Prevedere:
+- Avvia.
+- Pausa.
+- Ripristina.
+- Avanti di una fase.
+- Indietro di una fase.
+- Regolazione della velocità.
+- Slider di avanzamento.
+- Visualizzazione dell'angolo di ribaltamento corrente.
+L'animazione deve essere reversibile, fluida e interrompibile in qualsiasi momento.
+PARTE XII — NUOVA INTERFACCIA UTENTE
+35. Riprogettazione del pannello di controllo
+All'interno di «Sezione CAD» introdurre una modalità dedicata denominata «Piani concorrenti».
+
+La modalità deve presentare un'interfaccia guidata, organizzata mediante sezioni espandibili.
+Sezione 1 — Riferimenti geometrici
+Campo	Funzione
+Asse di concorrenza	Selezione del riferimento centrale
+Primo semipiano	Selezione del primo riferimento periferico
+Secondo semipiano	Selezione del secondo riferimento periferico
+Scambia semipiani	Inversione della semivista fissa e ribaltata
+Azzera riferimenti	Ripristino della selezione iniziale
+Ogni riferimento deve poter essere modificato indipendentemente dagli altri.
+Sezione 2 — Parametri geometrici
+Visualizzare automaticamente:
+- Angolo compreso tra i semipiani.
+- Angolo di ribaltamento.
+- Distanza radiale del primo riferimento.
+- Distanza radiale del secondo riferimento.
+- Stato di validità della costruzione.
+Questi parametri devono essere calcolati automaticamente e presentati in maniera comprensibile.
+Sezione 3 — Orientamento e asportazione
+- Inverti verso di osservazione.
+- Inverti settore asportato, mantenendo coerenti le direzioni di osservazione.
+- Seleziona semipiano fisso.
+- Orienta normalmente al primo piano.
+- Orienta normalmente al secondo piano.
+- Ripristina orientamento.
+Sezione 4 — Visualizzazione
+- Mostra assi geometrici.
+- Mostra semipiani.
+- Mostra intersezioni.
+- Mostra angolo.
+- Mostra frecce.
+- Mostra settore asportato.
+- Mostra superfici sezionate.
+- Mostra campitura.
+Sezione 5 — Rappresentazione 2D
+- Vista madre.
+- Identificativo della sezione.
+- Mostra traccia.
+- Mostra frecce.
+- Mostra lettere.
+- Inclinazione campitura.
+- Passo campitura.
+- Mostra spigoli nascosti.
+Comandi principali
+- Anteprima 3D
+- Anteprima 2D
+- Mostra ribaltamento
+- Conferma sezione
+- Inserisci in tavola
+- Annulla
+L'interfaccia deve conservare lo stile grafico generale dell'applicazione e utilizzare le caselle di selezione animate già previste.
+
+Non visualizzare nella modalità studente informazioni diagnostiche relative a OCCT, HLR, QA, punteggi geometrici o dati interni della pipeline.
+PARTE XIII — STRUTTURE DATI E ORGANIZZAZIONE DEL CODICE
+36. Nuova struttura dati parametrica
+Introdurre una struttura dati dedicata alle sezioni per piani concorrenti, mantenendo la compatibilità con le sezioni tradizionali.
+export interface ConcurrentSectionDefinitionV2 {
+  id: string;
+  label: string;
+
+  type: 'CONCURRENT_PLANES';
+
+  referenceAxisId: string;
+
+  firstReferenceId: string;
+  secondReferenceId: string;
+
+  axisOrigin: Vec3;
+  axisDirection: Vec3;
+
+  firstPlane: ConcurrentHalfPlane;
+  secondPlane: ConcurrentHalfPlane;
+
+  includedAngleDeg: number;
+  unfoldingAngleDeg: number;
+
+  fixedPlane: 'FIRST' | 'SECOND';
+
+  removedSector: 'MINOR' | 'MAJOR';
+
+  parentViewId: string;
+
+  showTrace: boolean;
+  showArrows: boolean;
+
+  hatchAngleDeg: number;
+  hatchSpacingMm: number;
+
+  valid: boolean;
+}
+
+export interface ConcurrentHalfPlane {
+  id: string;
+
+  origin: Vec3;
+
+  axisDirection: Vec3;
+  radialDirection: Vec3;
+  normal: Vec3;
+
+  observationDirection: Vec3;
+
+  referencePoint: Vec3;
+
+  referenceAxisId: string;
+
+  retainedSide: 'POSITIVE' | 'NEGATIVE';
+
+  outputSide: 'LEFT' | 'RIGHT';
+}
+
+export interface ConcurrentSectionHalfView {
+  id: string;
+
+  sourcePlaneId: string;
+
+  visibleCurves: CurveData[];
+  hiddenCurves: CurveData[];
+
+  sectionContours: CurveData[];
+  backgroundCurves: CurveData[];
+
+  centerlines: CurveData[];
+
+  materialRegions: SectionRegion[];
+
+  artificialBoundaries: CurveData[];
+
+  localFrame: ProjectionFrame;
+}
+
+export interface ConcurrentSectionResult {
+  definition: ConcurrentSectionDefinitionV2;
+
+  firstHalfView: ConcurrentSectionHalfView;
+  secondHalfView: ConcurrentSectionHalfView;
+
+  composedCurves: CurveData[];
+  composedCenterlines: CurveData[];
+
+  materialRegions: SectionRegion[];
+
+  cuttingTrace: CurveData[];
+
+  diagnostics: ConcurrentSectionDiagnostics;
+}
+
+I nomi dei tipi sono indicativi e devono essere adattati alle strutture effettivamente disponibili nella repository.
+37. Organizzazione modulare suggerita
+Organizzare la nuova implementazione in moduli geometrici indipendenti e verificabili.
+server/cad/sectioning/concurrent/
+
+    concurrentSectionBuilder.ts
+    concurrentReferenceResolver.ts
+    concurrentHalfPlane.ts
+    concurrentSectorBuilder.ts
+    concurrentSectionSolver.ts
+    concurrentHalfView.ts
+    concurrentVisibility.ts
+    concurrentUnfolding.ts
+    concurrentComposition.ts
+    concurrentBoundaryResolver.ts
+    concurrentHatching.ts
+    concurrentCenterlines.ts
+    concurrentTrace.ts
+    concurrentValidation.ts
+    concurrentTypes.ts
+
+client/src/components/sectioning/concurrent/
+
+    ConcurrentSectionPanel.tsx
+    ConcurrentReferencePicker.tsx
+    ConcurrentPlaneOverlay.tsx
+    ConcurrentSectorPreview.tsx
+    ConcurrentSectionPreview.tsx
+    ConcurrentUnfoldingAnimation.tsx
+
+Riutilizzare o rifattorizzare i moduli esistenti quando svolgono già correttamente le responsabilità indicate.
+
+Evitare la duplicazione della pipeline di sezione mediante piano singolo.
+38. Pipeline algoritmica di riferimento
+Il seguente pseudocodice rappresenta il comportamento generale richiesto.
+async function generateConcurrentSection(
+  model,
+  definition
+) {
+  const references =
+    resolveConcurrentReferences(model, definition);
+
+  validateConcurrentReferences(references);
+
+  const planes =
+    buildConcurrentHalfPlanes(references);
+
+  const observation =
+    resolveObservationDirections(
+      planes,
+      definition.removedSector
+    );
+
+  const firstSection =
+    await generateExactSinglePlaneSection(
+      model,
+      planes.first,
+      observation.first
+    );
+
+  const secondSection =
+    await generateExactSinglePlaneSection(
+      model,
+      planes.second,
+      observation.second
+    );
+
+  const firstHalf =
+    extractRelevantHalfView(
+      firstSection,
+      planes.first
+    );
+
+  const secondHalf =
+    extractRelevantHalfView(
+      secondSection,
+      planes.second
+    );
+
+  const unfoldedSecondHalf =
+    unfoldHalfView(
+      secondHalf,
+      planes.commonAxis,
+      planes.unfoldingAngle
+    );
+
+  const composed =
+    composeHalfViews(
+      firstHalf,
+      unfoldedSecondHalf
+    );
+
+  removeArtificialBoundaries(composed);
+
+  resolveCoincidentCurves(composed);
+
+  reconstructCenterlines(composed);
+
+  generateUnifiedHatching(composed);
+
+  generateConcurrentCuttingTrace(
+      composed,
+      definition
+  );
+
+  validateConcurrentSection(composed);
+
+  return composed;
+}
+
+Il codice è da considerarsi una specifica logica.
+
+Implementare opportunamente la gestione delle tolleranze, della visibilità, dei riferimenti locali, delle configurazioni inverse e degli errori geometrici.
+PARTE XIV — REGOLE GEOMETRICHE OBBLIGATORIE PC01–PC12
+39. Implementazione delle dodici regole
+Integrare nel motore geometrico le seguenti regole, mantenendole identificabili e verificabili individualmente.
+ID	Regola	Prescrizione
+PC01	Asse comune	I due piani secanti devono intersecarsi lungo una retta comune.
+PC02	Traccia concorrente	La traccia deve essere costituita da due semirette concorrenti nel centro individuato.
+PC03	Piano di rappresentazione	La sezione definitiva deve essere rappresentata parallelamente a uno dei piani secanti.
+PC04	Ribaltamento	Il secondo semipiano deve essere ribaltato attorno all'asse comune fino a raggiungere il prolungamento opposto del primo.
+PC05	Vera grandezza	Le geometrie appartenenti ai semipiani secanti devono mantenere le dimensioni reali alla scala adottata.
+PC06	Traccia tecnica	Le estremità della traccia e il cambio di direzione devono essere evidenziati mediante tratti grossi.
+PC07	Frecce	Le frecce devono indicare il verso di osservazione dei rispettivi semipiani.
+PC08	Identificazione	Le due estremità devono utilizzare la stessa lettera e generare un'unica sezione A–A.
+PC09	Spigoli artificiali	La composizione non deve generare spigoli vivi artificiali lungo l'asse di concorrenza.
+PC10	Campitura	Le regioni appartenenti allo stesso componente devono presentare una campitura coerente e unificata.
+PC11	Assi geometrici	Gli assi delle feature devono seguire il ribaltamento delle rispettive geometrie.
+PC12	Geometria retrostante	Ciascuna semivista deve conservare la geometria retrostante correttamente proiettata secondo la propria direzione di osservazione.
+Queste regole costituiscono requisiti progettuali espliciti del motore di rappresentazione.
+PARTE XV — PRESTAZIONI E GESTIONE PARAMETRICA
+40. Ottimizzazione delle elaborazioni
+Il nuovo sistema deve riutilizzare il modello B-Rep già importato.
+
+Implementare:
+- Cache degli assi geometrici.
+- Cache delle sezioni mediante piano singolo.
+- Cache delle elaborazioni HLR per ciascun semipiano.
+- Cache delle semiviste.
+- Ricalcolo selettivo delle sole geometrie modificate.
+- Cancellazione dei processi obsoleti.
+- Elaborazione mediante worker.
+- Gestione corretta della memoria WASM.
+- Aggiornamento grafico locale durante le anteprime.
+Se l'utilizzatore modifica soltanto il secondo asse periferico, mantenendo invariati il primo semipiano e la sua direzione di osservazione, riutilizzare la prima semivista precedentemente calcolata.
+
+Se l'utilizzatore modifica esclusivamente la campitura, evitare il ricalcolo delle operazioni booleane e HLR.
+
+Se l'utilizzatore modifica il semipiano fisso, riutilizzare le geometrie già calcolate quando le direzioni di osservazione restano compatibili.
+
+Non rigenerare automaticamente tutte le sei proiezioni ortogonali del componente a ogni modifica della sezione.
+41. Modifica e salvataggio delle sezioni
+Ogni sezione per piani concorrenti deve essere modificabile successivamente alla sua creazione.
+
+Conservare:
+- Riferimenti geometrici selezionati.
+- Identificativi delle feature.
+- Asse di concorrenza.
+- Primo semipiano.
+- Secondo semipiano.
+- Angolo geometrico.
+- Angolo di ribaltamento.
+- Settore asportato.
+- Direzioni di osservazione.
+- Semipiano fisso.
+- Identificativo della sezione.
+- Vista madre.
+- Impostazioni di campitura.
+- Posizione nella tavola.
+Integrare queste informazioni nel sistema di salvataggio dei progetti, se disponibile.
+
+Quando vengono riaperti progetti precedenti, garantire la compatibilità con la struttura dati originaria mediante un adattatore o una migrazione controllata.
+
+Evitare la perdita delle sezioni già presenti.
+PARTE XVI — VALIDAZIONE GEOMETRICA E COLLAUDO
+42. Verifiche matematiche obbligatorie
+Implementare controlli automatici per verificare la correttezza della costruzione.
+42.1 Appartenenza dell'asse comune ai piani
+\[
+|\mathbf n_i\cdot\mathbf k|
+\leq\varepsilon_\theta
+\]
+42.2 Appartenenza dei riferimenti periferici
+\[
+|\mathbf n_i\cdot(\mathbf P_i-\mathbf C)|
+\leq\varepsilon_L
+\]
+42.3 Corretta disposizione dopo il ribaltamento
+\[
+\|R_{\mathbf k}(\beta)\mathbf u_2+\mathbf u_1\|
+\leq\varepsilon_\theta
+\]
+42.4 Conservazione delle distanze
+Per ogni coppia di punti appartenenti alla medesima semivista:
+\[
+\|\mathbf P'_a-\mathbf P'_b\|
+\simeq
+\|\mathbf P_a-\mathbf P_b\|
+\]
+42.5 Conservazione della distanza dall'asse centrale
+\[
+\operatorname{dist}(\mathbf P',r_0)
+\simeq
+\operatorname{dist}(\mathbf P,r_0)
+\]
+42.6 Conservazione delle aree sezionate
+Per regioni di materiale appartenenti ai rispettivi semipiani, prive di sovrapposizioni di area dopo la composizione:
+\[
+A_{\text{finale}}
+\simeq
+A_{\text{sinistra}}+
+A_{\text{destra}}
+\]
+42.7 Conservazione delle coordinate assiali
+\[
+(\mathbf P'-\mathbf C)\cdot\mathbf k
+\simeq
+(\mathbf P-\mathbf C)\cdot\mathbf k
+\]
+Verificare inoltre l'assenza di confini artificiali visibili lungo l'asse di concorrenza.
+43. Matrice dei test obbligatori
+ID	Caso di prova	Risultato atteso
+PC-T01	Cilindro pieno con piani a 90°	Sezione rettangolare senza spigolo centrale
+PC-T02	Cilindro cavo	Cavità centrale correttamente rappresentata
+PC-T03	Flangia con due fori a 60°	Entrambi i fori sezionati in vera grandezza
+PC-T04	Flangia con due fori a 90°	Ribaltamento corretto di 90°
+PC-T05	Flangia con due fori a 120°	Ribaltamento corretto di 60°
+PC-T06	Flangia con due fori a 150°	Ribaltamento corretto di 30°
+PC-T07	Fori diametralmente opposti	Equivalenza con sezione mediante piano singolo
+PC-T08	Fori a distanze radiali differenti	Conservazione delle rispettive distanze
+PC-T09	Fori di diametro differente	Conservazione dei diametri
+PC-T10	Fori ciechi	Conservazione delle profondità
+PC-T11	Fori lamati	Corretta rappresentazione dei gradini
+PC-T12	Fori svasati	Corretta rappresentazione delle superfici coniche
+PC-T13	Mozzo con foro centrale	Continuità della cavità centrale
+PC-T14	Componente con nervature radiali	Applicazione delle convenzioni di sezionamento
+PC-T15	Corpo valvola	Corretta rappresentazione dei condotti
+PC-T16	Geometria retrostante asimmetrica	HLR indipendente per ciascuna semivista
+PC-T17	Spigolo reale coincidente con l'asse	Conservazione dello spigolo pertinente
+PC-T18	Inversione settore asportato	Aggiornamento coerente delle semiviste
+PC-T19	Scambio del piano fisso	Corretta ricostruzione dell'orientamento
+PC-T20	Modifica del secondo riferimento	Ricalcolo parametrico selettivo
+PC-T21	Rotazione della telecamera	Invarianza della sezione geometrica
+PC-T22	Selezione di assi incompatibili	Segnalazione e conservazione dell'ultimo stato valido
+PC-T23	Campitura continua	Assenza di discontinuità artificiali centrali
+PC-T24	Esportazione SVG e PDF	Corrispondenza con l'anteprima
+PC-T25	Riapertura del progetto	Ripristino dei riferimenti e della sezione
+44. Test di regressione particolarmente importante
+Generare un modello di prova parametrico costituito da:
+- Flangia di diametro esterno 200 mm.
+- Spessore della flangia 20 mm.
+- Mozzo centrale di diametro 80 mm.
+- Altezza aggiuntiva del mozzo 40 mm.
+- Foro centrale passante di diametro 40 mm.
+- Circonferenza primitiva di diametro 150 mm.
+- Sei fori passanti di diametro 16 mm.
+- Lamature di diametro 26 mm e profondità 8 mm.
+Selezionare due fori periferici aventi una distanza angolare pari a 120°.
+
+La sezione definitiva deve presentare:
+Caratteristica	Valore atteso
+Angolo tra i semipiani	120°
+Angolo di ribaltamento	60°
+Larghezza complessiva della flangia sezionata	200 mm
+Altezza complessiva	60 mm
+Diametro del foro centrale	40 mm
+Larghezza del mozzo	80 mm
+Distanza del primo foro dall'asse centrale	75 mm
+Distanza del secondo foro dall'asse centrale	75 mm
+Distanza apparente tra gli assi ribaltati	150 mm
+Larghezza di ciascun foro	16 mm
+Larghezza di ciascuna lamatura	26 mm
+Profondità delle lamature	8 mm
+Spigoli artificiali centrali	0
+Assi centrali comuni	1
+Questo modello deve essere utilizzato come riferimento geometrico quantitativo per verificare la corretta implementazione dell'algoritmo.

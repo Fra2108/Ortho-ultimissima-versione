@@ -24,7 +24,7 @@ export interface CadPayload {
 }
 
 export type CameraProjectionMode = 'perspective' | 'orthographic';
-export type CameraPreset = 'isometric' | 'front' | 'top' | 'right' | 'left';
+export type CameraPreset = 'isometric' | 'front' | 'rear' | 'top' | 'bottom' | 'right' | 'left';
 
 export type ViewClassification =
   | 'CANONICAL_VIEW'
@@ -237,6 +237,68 @@ export interface SelectedFacePreview {
   inverted: boolean;
 }
 
+export type CadDisplayEdgeKind =
+  | 'SHARP_CONVEX'
+  | 'SHARP_CONCAVE'
+  | 'SHARP_UNCLASSIFIED'
+  | 'FREE_BOUNDARY'
+  | 'TANGENT_G1'
+  | 'SMOOTH_G2'
+  | 'PERIODIC_SEAM'
+  | 'DEGENERATE'
+  | 'INTERNAL_SPLIT'
+  | 'NON_MANIFOLD'
+  | 'UNKNOWN'
+  | 'SECTION_BOUNDARY'
+  | 'SILHOUETTE';
+
+export type CadDisplayEdgeProvenance =
+  | 'OCCT_BREP'
+  | 'ANALYTIC_SILHOUETTE'
+  | 'MESH_SILHOUETTE'
+  | 'MESH_FALLBACK';
+
+export interface CadDisplayEdge3D {
+  id: string;
+  sourceEdgeId: string;
+  sourceFaceIds: number[];
+  sourceSolidId: number;
+  componentId: number;
+  kind: CadDisplayEdgeKind;
+  curveType: 'LINE' | 'CIRCLE' | 'ARC' | 'ELLIPSE' | 'BEZIER' | 'BSPLINE' | 'OTHER';
+  continuity: 'G0' | 'G1' | 'G2' | 'UNKNOWN';
+  parameterRange: [number, number];
+  points: Vec3[];
+  closed: boolean;
+  degenerate: boolean;
+  periodicSeam: boolean;
+  visibleByDefault: boolean;
+  provenance: CadDisplayEdgeProvenance;
+  classificationConfidence: 'CERTIFIED' | 'ESTIMATED' | 'UNCERTAIN';
+  maxNormalAngleDeg?: number;
+  curvatureJumpRel?: number;
+}
+
+export interface DisplayGeometryReport {
+  backend: 'OCCT_BREP' | 'HYBRID' | 'MESH_FALLBACK' | 'UNAVAILABLE';
+  topologicalEdgeCount: number;
+  countsByKind: Partial<Record<CadDisplayEdgeKind, number>>;
+  displayedStaticEdgeCount: number;
+  silhouetteSegmentCount: number;
+  extractMs: number;
+  classifyMs: number;
+  discretizeMs: number;
+  warnings: string[];
+  fallbackReasons: string[];
+}
+
+export type ViewportDisplayMode =
+  | 'shaded'
+  | 'shaded_edges'
+  | 'shaded_edges_tangents'
+  | 'wireframe_cad'
+  | 'diagnostics';
+
 export interface MeshData {
   coordinate_frame: 'TEACHING_FRAME';
   units: 'mm';
@@ -245,6 +307,8 @@ export interface MeshData {
   faces: MeshFaceInfo[];
   bounds: Bounds6;
   deflection_mm: number;
+  display_edges?: CadDisplayEdge3D[];
+  display_geometry_report?: DisplayGeometryReport;
 }
 
 export type CurvePrimitive =
@@ -444,6 +508,12 @@ export interface CuttingAnnotation {
   label: string;
   section_view: ViewKind;
   depth_mm: number;
+  swing_deg?: number;
+  bent_group_id?: string;
+  is_bent_vertex_at_start?: boolean;
+  is_bent_vertex_at_end?: boolean;
+  show_start_arrow?: boolean;
+  show_end_arrow?: boolean;
 }
 
 export interface WireView {
@@ -565,6 +635,8 @@ export interface Stroke {
   primitive?: CurvePrimitive;
   explainId?: string;
   semanticClass?: SemanticCurveClass;
+  geometryRole?: string;
+  renderingStyle?: string;
 }
 
 export interface FaceProjection {
@@ -642,7 +714,10 @@ export interface JobResult {
   bounds: Bounds6;
   mesh?: MeshData;
   section_mesh?: MeshData;
+  removed_section_mesh?: MeshData;
   section_preview?: WireView;
+  reference_axes?: ReferenceAxis3D[];
+  reference_points?: ReferencePoint3D[];
   box?: BoxAnimation;
   preview?: WireView;
   face_projections?: Record<string, FaceProjection>;
@@ -669,6 +744,155 @@ export interface JobResult {
   };
   timings?: Record<string, number>;
 }
+
+export type ReferenceAxisKind =
+  | 'GLOBAL'
+  | 'LOCAL'
+  | 'CYLINDER'
+  | 'CONE'
+  | 'REVOLUTION'
+  | 'HOLE'
+  | 'SHAFT'
+  | 'BOSS'
+  | 'SLOT'
+  | 'CIRCULAR_PATTERN'
+  | 'FILLET'
+  | 'AUXILIARY';
+
+export type ReferenceAxisPriority = 'PRIMARY' | 'FUNCTIONAL' | 'AUXILIARY';
+
+export interface ReferenceAxis3D {
+  id: string;
+  kind: ReferenceAxisKind;
+  priority: ReferenceAxisPriority;
+  origin: Vec3;
+  direction: Vec3;
+  displayStart: Vec3;
+  displayEnd: Vec3;
+  sourceFaceIds: string[];
+  sourceFeatureIds: string[];
+  sourceSolidIds: string[];
+  radius?: number;
+  radii?: number[];
+  lengthMm?: number;
+  sweepRad?: number;
+  isBore?: boolean;
+  referencePoint?: Vec3;
+  label: string;
+  detailLabel?: string;
+  selectable: boolean;
+  visibleByDefault: boolean;
+}
+
+export interface ReferencePoint3D {
+  id: string;
+  kind: 'SPHERE_CENTER';
+  position: Vec3;
+  radius: number;
+  sourceFaceIds: string[];
+  label: string;
+}
+
+export type AxisRelationshipKind =
+  | 'PARALLEL_DISTINCT'
+  | 'INTERSECTING'
+  | 'COINCIDENT'
+  | 'SKEW';
+
+export interface AxisRelationshipResult {
+  kind: AxisRelationshipKind;
+  angleDeg: number;
+  distanceMm: number;
+  intersectionPoint?: Vec3;
+  canDefinePlane: boolean;
+  message: string;
+}
+
+export type SectionDefinitionMode =
+  | 'AXIS_ANGLE'
+  | 'TWO_PARALLEL_AXES'
+  | 'TWO_INTERSECTING_AXES'
+  | 'REFERENCE_PLANE'
+  | 'CUSTOM_PLANE';
+
+export type SectionCutSurfaceStyle = 'COLORED' | 'HATCHED' | 'COLORED_HATCHED';
+
+export interface ParametricSectionDefinition {
+  id: string;
+  label: string;
+  mode: SectionDefinitionMode;
+  firstAxisId?: string;
+  secondAxisId?: string;
+  angleDeg?: number;
+  planeOrigin: Vec3;
+  planeNormal: Vec3;
+  localU: Vec3;
+  localV: Vec3;
+  retainedSide: 'POSITIVE' | 'NEGATIVE';
+  observationDirection: Vec3;
+  parentViewId?: ViewKind;
+  showCuttingTrace: boolean;
+  showArrows: boolean;
+  hatchAngleDeg: number;
+  hatchSpacingMm: number;
+  showHiddenEdges?: boolean;
+  viewRotation2DDeg?: 0 | 90 | 180 | 270;
+  stepOffsetMm?: number;
+  stepPivotU?: number;
+  valid: boolean;
+  validationMessage?: string;
+}
+
+export interface ConcurrentHalfPlane {
+  id: string;
+  origin: Vec3;
+  axisDirection: Vec3;
+  radialDirection: Vec3;
+  normal: Vec3;
+  observationDirection: Vec3;
+  referencePoint: Vec3;
+  referenceAxisId: string;
+  retainedSide: 'POSITIVE' | 'NEGATIVE';
+  outputSide: 'LEFT' | 'RIGHT';
+  radialDistanceMm: number;
+}
+
+export interface ConcurrentSectionDefinitionV2 {
+  id: string;
+  label: string;
+  type: 'CONCURRENT_PLANES';
+  referenceAxisId: string;
+  firstReferenceId: string;
+  secondReferenceId: string;
+  axisOrigin: Vec3;
+  axisDirection: Vec3;
+  firstPlane: ConcurrentHalfPlane;
+  secondPlane: ConcurrentHalfPlane;
+  includedAngleDeg: number;
+  unfoldingAngleDeg: number;
+  fixedPlane: 'FIRST' | 'SECOND';
+  removedSector: 'MINOR' | 'MAJOR';
+  parentViewId: ViewKind;
+  showTrace: boolean;
+  showArrows: boolean;
+  showHiddenEdges?: boolean;
+  hatchAngleDeg: number;
+  hatchSpacingMm: number;
+  valid: boolean;
+  isEquivalentToSinglePlane?: boolean;
+  validationMessage?: string;
+}
+
+export interface UnfoldingAnimState {
+  active: boolean;
+  playing: boolean;
+  phase: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  progress: number; // 0..1 overall timeline
+  speed: 0.5 | 1 | 2;
+  currentUnfoldDeg: number;
+}
+
+export type SectionPanelTab = 'single' | 'stepped' | 'concurrent';
 
 export interface OrientationState {
   plane?: 'XY' | 'XZ' | 'YZ';

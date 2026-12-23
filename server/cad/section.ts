@@ -282,20 +282,23 @@ function generateHatchesForBody(
     let vLine = (k + 0.5) * stepMm;
     let intersections = scanSegsAt(uvSegs, vLine);
 
-    // Odd-parity safety perturbation guard: if numerical coincidence gave odd intersections, nudge scanline
+    // Odd-parity safety perturbation guard: if numerical coincidence gave odd intersections, try tiny nudges within 5% of stepMm
     if (intersections.length % 2 !== 0) {
-      const nudgedPlus = scanSegsAt(uvSegs, vLine + 1.37e-3);
-      if (nudgedPlus.length % 2 === 0) {
-        vLine += 1.37e-3;
-        intersections = nudgedPlus;
-      } else {
-        const nudgedMinus = scanSegsAt(uvSegs, vLine - 1.73e-3);
-        if (nudgedMinus.length % 2 === 0) {
-          vLine -= 1.73e-3;
-          intersections = nudgedMinus;
-        } else {
-          continue; // never emit corrupted odd-parity hatch across voids
+      const nudges = [1.37e-3, -1.73e-3, 3.11e-3, -3.79e-3, 7.19e-3, -7.87e-3, 1.49e-2, -1.61e-2];
+      const maxNudge = stepMm * 0.05;
+      let fixed = false;
+      for (const deltaV of nudges) {
+        if (Math.abs(deltaV) >= maxNudge) continue;
+        const nudged = scanSegsAt(uvSegs, vLine + deltaV);
+        if (nudged.length % 2 === 0) {
+          vLine += deltaV;
+          intersections = nudged;
+          fixed = true;
+          break;
         }
+      }
+      if (!fixed) {
+        continue; // never emit corrupted odd-parity hatch across voids
       }
     }
 

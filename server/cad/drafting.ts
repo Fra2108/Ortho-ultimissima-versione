@@ -677,6 +677,7 @@ export function resolveDraftingCollinearity(
       !AXIS_KINDS.has(e.kind) ||
       e.points.length !== 2 ||
       e.sources.includes('cad:oblique_feature_axis') ||
+      e.sources.includes('cad:oblique_cross_perp') ||
       e.sources.includes('cad:slot_feature_axis')
     ) {
       passthrough.push(e);
@@ -1355,6 +1356,50 @@ export function buildAdaptiveDrafting(params: {
 
   // 4. Certified oblique arm (C_SMALL -> C_BIG exact stop) & horizontal slot (C_BIG -> C_SLOT) feature axes
   const featAxes = buildCertifiedFeatureAxes(positions, curves, tol, delta);
+  // Rule A: Whenever a circular feature's center lies on a detected inclined principal axis,
+  // eliminate the standard H/V centermark cross at that center and align the crosshair with
+  // the inclined axis: the collinear leg is unified with cad:oblique_feature_axis (zero overlap
+  // or dash discontinuity), and the perpendicular leg passes through the center sized to the
+  // outer circumference + delta. Works for ANY inclination angle.
+  const obliqueMergeTol = Math.max(0.35, tol.eps_p * 6);
+  for (const fa of featAxes) {
+    if (!fa.sources.includes('cad:oblique_feature_axis') || !fa.constraints || fa.constraints.length < 2) continue;
+    const cSmall = fa.constraints[0];
+    const [pStart, pEnd] = fa.points;
+    const adx = pEnd[0] - pStart[0];
+    const ady = pEnd[1] - pStart[1];
+    const alen = Math.hypot(adx, ady);
+    if (alen < 1e-5) continue;
+    const ux = adx / alen;
+    const uy = ady / alen;
+    const nx = -uy;
+    const ny = ux;
+    const extR = Math.hypot(cSmall[0] - pStart[0], cSmall[1] - pStart[1]);
+    if (extR < 0.5) continue;
+
+    // Remove standard H/V CENTERMARK segments centered on cSmall
+    for (let k = entities.length - 1; k >= 0; k--) {
+      const e = entities[k];
+      if (e.kind !== 'CENTERMARK' || e.points.length !== 2) continue;
+      const mx = (e.points[0][0] + e.points[1][0]) * 0.5;
+      const my = (e.points[0][1] + e.points[1][1]) * 0.5;
+      if (Math.hypot(mx - cSmall[0], my - cSmall[1]) <= obliqueMergeTol) {
+        entities.splice(k, 1);
+      }
+    }
+
+    // Add single perpendicular leg passing through cSmall sized to outer circumference + delta
+    entities.push({
+      kind: 'CENTERLINE',
+      points: [
+        [cSmall[0] - nx * extR, cSmall[1] - ny * extR],
+        [cSmall[0] + nx * extR, cSmall[1] + ny * extR],
+      ],
+      sources: ['cad:oblique_cross_perp'],
+      scope: 'visible_feature',
+      constraints: [cSmall],
+    });
+  }
   entities.push(...featAxes);
 
   // 5. Global symmetry axes (reusing existing centerlines; skip H/V axis bloat through diagonal_diametral hubs per R022)

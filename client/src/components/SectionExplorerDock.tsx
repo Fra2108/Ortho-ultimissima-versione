@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Eye, Scissors, X } from 'lucide-react';
+import { AnimatedCheckbox } from './AnimatedCheckbox';
 import { FrontPreviewPanel } from './FrontPreviewPanel';
 import type { Bounds6, MeshData, ViewKind, WireView } from '../types';
 
@@ -142,25 +143,25 @@ export function SectionExplorerDock({
             </div>
           )}
 
-          <label className="mt-2.5 flex h-9 cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50">
-            <span>Mostra piano di taglio 3D</span>
-            <input
-              type="checkbox"
+          <div className="mt-2.5 flex h-9 items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50">
+            <AnimatedCheckbox
               checked={showSectionPlane}
-              onChange={(e) => onChangeShowSectionPlane(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+              onChange={onChangeShowSectionPlane}
+              label="Mostra piano di taglio 3D"
+              testId="section-show-plane-checkbox"
+              className="w-full"
             />
-          </label>
+          </div>
 
-          <label className="mt-2 flex h-9 cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50">
-            <span>Sincronizzazione Live 3D+2D</span>
-            <input
-              type="checkbox"
+          <div className="mt-2 flex h-9 items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50">
+            <AnimatedCheckbox
               checked={liveSync}
-              onChange={(e) => onChangeLiveSync(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
+              onChange={onChangeLiveSync}
+              label="Sincronizzazione Live 3D+2D"
+              testId="section-live-sync-checkbox"
+              className="w-full"
             />
-          </label>
+          </div>
 
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <button
@@ -214,7 +215,6 @@ export function SectionExplorerDock({
               <div className="mt-2">
                 <div className="mb-1 flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
                   <span>Sezione 2D Live</span>
-                  <span>{sectionPreview ? `${sectionPreview.curves.length} curve` : 'In attesa'}</span>
                 </div>
                 <FrontPreviewPanel view={sectionPreview} compact />
               </div>

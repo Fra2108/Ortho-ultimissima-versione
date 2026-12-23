@@ -584,8 +584,17 @@ test('IMG1 REAL STEP: Immagine05_R2.step emits certified oblique arm axis, slot 
       const slotStartErr = Math.hypot(slot.points[0][0] - cBig[0], slot.points[0][1] - cBig[1]);
       assert.ok(slotStartErr < 1e-4, `Slot axis must start at C_BIG, got error ${slotStartErr}`);
 
-      // All 4 centermarks (small boss, big hub, two slot arc centers) must remain preserved
-      assert.equal(drafting.filter((d) => d.kind === 'CENTERMARK').length, 8);
+      // Hub + two slot arc centers keep H/V centermarks (6); small boss on inclined arm replaces its H/V cross
+      // with the unified oblique axis + a perpendicular crosshair leg sized to outer circumference + extMm
+      assert.equal(drafting.filter((d) => d.kind === 'CENTERMARK').length, 6);
+      const perp = drafting.find((d) => d.sources.includes('cad:oblique_cross_perp'));
+      assert.ok(perp && perp.points.length === 2, 'Missing aligned perpendicular crosshair leg at small boss');
+      const px = perp.points[1][0] - perp.points[0][0];
+      const py = perp.points[1][1] - perp.points[0][1];
+      const pLen = Math.hypot(px, py);
+      assert.ok(Math.abs(pLen - 2 * (11 + extMm)) < 0.05, `Expected perp leg length ${2 * (11 + extMm)}, got ${pLen}`);
+      const dotPerp = Math.abs((px / pLen) * (dx / span) + (py / pLen) * (dy / span));
+      assert.ok(dotPerp < 1e-4, `Perp crosshair leg must be orthogonal to oblique axis, got dot ${dotPerp}`);
     }
   } finally {
     await backend.shutdown();

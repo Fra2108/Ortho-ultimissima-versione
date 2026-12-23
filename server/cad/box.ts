@@ -215,6 +215,9 @@ export function faceProjection(view: WireView, box: RectangularBox): FaceProject
     points: s.points.map(([x, y]): Vec2 => [x - offset[0], y - offset[1]]),
     kind: s.kind,
     visibility: s.visibility,
+    ...(s.semanticClass ? { semanticClass: s.semanticClass } : {}),
+    ...(s.geometryRole ? { geometryRole: s.geometryRole } : {}),
+    ...(s.renderingStyle ? { renderingStyle: s.renderingStyle } : {}),
   }));
   const allPts = strokes.flatMap((s) => s.points);
   let bounds: [number, number, number, number] | null = null;

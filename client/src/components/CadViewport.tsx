@@ -1,17 +1,47 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { OrientationGizmo, type OrientationGizmoBasis } from './OrientationGizmo';
 import type {
   Bounds6,
   BoxAnimation,
   CameraPreset,
   CameraProjectionMode,
+  ConcurrentSectionDefinitionV2,
+  DisplayGeometryReport,
   FaceProjection,
   MeshData,
+  ParametricSectionDefinition,
+  ReferenceAxis3D,
+  SectionCutSurfaceStyle,
+  SectionPanelTab,
   SelectedFacePreview,
+  UnfoldingAnimState,
   Vec3,
   ViewKind,
+  ViewportDisplayMode,
 } from '../types';
+import {
+  buildConcurrentHalfPlanesOverlay,
+  buildGhostRemovedMeshGroup,
+  buildSingleSectionOverlay,
+  buildTwoPassAxisGroup,
+  pickReferenceAxesScreenSpace,
+  type PlaneRotatorHandleMeta,
+} from '../utils/sectionViewport3d';
+import { cross3, dot3, norm3, sub3 } from '../utils/sectionMath';
+import {
+  CAD_EDGE_COLORS,
+  buildDiagnosticPositionsAndColors,
+  buildSegmentsPositionsFromEdges,
+  buildSilhouetteIndex,
+  evaluateMeshSilhouetteSegments,
+  splitDisplayEdges,
+  type SilhouetteIndex,
+} from '../utils/cadEdges3d';
 import {
   buildAxisTriadGroup,
   buildBoundingAndDimensionsGroup,
@@ -36,6 +66,9 @@ interface CadViewportProps {
   boxProgress: number; // 0..1
   boxFaceOpacity?: number; // 0..0.9
   showProjectionRays?: boolean;
+  boxShowHidden?: boolean;
+  boxShowCenters?: boolean;
+  boxShowTangents?: boolean;
   projectionReady: boolean;
   showGrid: boolean;
   showAxes: boolean;
@@ -57,10 +90,42 @@ interface CadViewportProps {
   cameraMode?: CameraProjectionMode;
   cameraPresetSignal?: { preset: CameraPreset; seq: number } | null;
   resetSignal: number;
+  displayMode?: ViewportDisplayMode;
+  onDisplayReport?: (report: DisplayGeometryReport | null) => void;
+  onSelectCameraPreset?: (preset: CameraPreset) => void;
+  onHomeCamera?: () => void;
+  onResetCamera?: () => void;
   facePickMode?: boolean;
   selectedFacePreview?: SelectedFacePreview | null;
   onPickPlanarFace?: (normal: Vec3) => void;
   onPickFace?: (face: Omit<SelectedFacePreview, 'rotationDeg' | 'inverted'>) => void;
+  // Interactive axis-based & concurrent sectioning props
+  sectionToolOpen?: boolean;
+  sectionTab?: SectionPanelTab;
+  referenceAxes?: ReferenceAxis3D[];
+  showPrimaryAxes?: boolean;
+  showFunctionalAxes?: boolean;
+  showAuxiliaryAxes?: boolean;
+  selectedFirstAxisId?: string | null;
+  selectedSecondAxisId?: string | null;
+  selectedThirdAxisId?: string | null;
+  hoveredAxisId?: string | null;
+  incompatibleAxisId?: string | null;
+  onHoverAxis?: (axisId: string | null) => void;
+  onSelectAxis?: (axis: ReferenceAxis3D) => void;
+  parametricSection?: ParametricSectionDefinition | null;
+  previewParametricSection?: ParametricSectionDefinition | null;
+  concurrentSection?: ConcurrentSectionDefinitionV2 | null;
+  showInteractivePlane?: boolean;
+  showIntersectionTrace?: boolean;
+  showObservationArrow?: boolean;
+  enableLiveClipping?: boolean;
+  showRemovedPart?: boolean;
+  removedSectionMesh?: MeshData | null;
+  cutSurfaceStyle?: SectionCutSurfaceStyle;
+  snap15Deg?: boolean;
+  onRotateSectionAngle?: (angleDeg: number) => void;
+  unfoldingAnim?: UnfoldingAnimState | null;
 }
 
 interface CameraTransitionState {
@@ -85,6 +150,55 @@ const _tmpBasisR = new THREE.Vector3();
 const _tmpBasisU = new THREE.Vector3();
 const _tmpBasisN = new THREE.Vector3();
 const _tmpBasisC = new THREE.Vector3();
+const _tmpCamDir = new THREE.Vector3();
+const _tmpGizmoX = new THREE.Vector3();
+const _tmpGizmoY = new THREE.Vector3();
+const _tmpGizmoZ = new THREE.Vector3();
+
+function detectClosestPreset(back: Vec3): CameraPreset | null {
+  const dirs: Array<{ preset: CameraPreset; dir: Vec3 }> = [
+    { preset: 'front', dir: [0, 0, 1] },
+    { preset: 'rear', dir: [0, 0, -1] },
+    { preset: 'right', dir: [1, 0, 0] },
+    { preset: 'left', dir: [-1, 0, 0] },
+    { preset: 'top', dir: [0, 1, 0] },
+    { preset: 'bottom', dir: [0, -1, 0] },
+  ];
+  for (const d of dirs) {
+    const dot = back[0] * d.dir[0] + back[1] * d.dir[1] + back[2] * d.dir[2];
+    if (dot > 0.992) return d.preset;
+  }
+  const isoLen = Math.hypot(0.76, 0.56, 0.84);
+  const isoDot =
+    (back[0] * 0.76 + back[1] * 0.56 + back[2] * 0.84) / isoLen;
+  if (isoDot > 0.985) return 'isometric';
+  return null;
+}
+
+function makeFatLineSegments(
+  positions: Float32Array,
+  color: number,
+  linewidth: number,
+  resolution: THREE.Vector2,
+  opacity = 1
+): LineSegments2 | null {
+  if (positions.length < 6) return null;
+  const geo = new LineSegmentsGeometry();
+  geo.setPositions(positions);
+  const mat = new LineMaterial({
+    color,
+    linewidth,
+    worldUnits: false,
+    transparent: opacity < 0.999,
+    opacity,
+    resolution: resolution.clone(),
+    depthTest: true,
+    depthWrite: false,
+  });
+  const segs = new LineSegments2(geo, mat);
+  segs.computeLineDistances();
+  return segs;
+}
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -204,6 +318,9 @@ export function CadViewport({
   boxProgress,
   boxFaceOpacity = 0.22,
   showProjectionRays = true,
+  boxShowHidden = true,
+  boxShowCenters = true,
+  boxShowTangents = true,
   projectionReady,
   showGrid,
   showAxes,
@@ -217,12 +334,61 @@ export function CadViewport({
   cameraMode = 'perspective',
   cameraPresetSignal = null,
   resetSignal,
+  displayMode = 'shaded_edges',
+  onDisplayReport,
+  onSelectCameraPreset,
+  onHomeCamera,
+  onResetCamera,
   facePickMode = false,
   selectedFacePreview = null,
   onPickPlanarFace,
   onPickFace,
+  sectionToolOpen = false,
+  sectionTab = 'single',
+  referenceAxes = [],
+  showPrimaryAxes = true,
+  showFunctionalAxes = true,
+  showAuxiliaryAxes = false,
+  selectedFirstAxisId = null,
+  selectedSecondAxisId = null,
+  selectedThirdAxisId = null,
+  hoveredAxisId = null,
+  incompatibleAxisId = null,
+  onHoverAxis,
+  onSelectAxis,
+  parametricSection = null,
+  previewParametricSection = null,
+  concurrentSection = null,
+  showInteractivePlane = true,
+  showIntersectionTrace = true,
+  showObservationArrow = true,
+  enableLiveClipping = false,
+  showRemovedPart = false,
+  removedSectionMesh = null,
+  cutSurfaceStyle = 'COLORED_HATCHED',
+  snap15Deg = false,
+  onRotateSectionAngle,
+  unfoldingAnim = null,
 }: CadViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [gizmoState, setGizmoState] = useState<{
+    basis: OrientationGizmoBasis;
+    activePreset: CameraPreset | null;
+  }>({
+    basis: { right: [0.74, 0, -0.67], up: [-0.29, 0.9, -0.32], back: [0.6, 0.44, 0.67] },
+    activePreset: 'isometric',
+  });
+  const [axisTooltip, setAxisTooltip] = useState<{
+    axis: ReferenceAxis3D;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [overlapMenu, setOverlapMenu] = useState<{
+    candidates: ReferenceAxis3D[];
+    x: number;
+    y: number;
+  } | null>(null);
+
   const sceneRef = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
@@ -234,11 +400,29 @@ export function CadViewport({
     fillLight: THREE.DirectionalLight;
     rimLight: THREE.DirectionalLight;
     cadGroup: THREE.Group;
+    cadSurfaceGroup: THREE.Group;
+    cadSharpEdgesGroup: THREE.Group;
+    cadTangentEdgesGroup: THREE.Group;
+    cadSectionEdgesGroup: THREE.Group;
+    cadDiagEdgesGroup: THREE.Group;
+    cadSilhouetteGroup: THREE.Group;
+    cadFallbackEdgesGroup: THREE.Group;
+    lineMaterials: LineMaterial[];
+    overlayLineMaterials: LineMaterial[];
+    silhouetteIndex: SilhouetteIndex | null;
+    silhouetteLine: THREE.LineSegments | null;
+    lastSilhouetteCount: number;
+    baseDisplayReport: DisplayGeometryReport | null;
     floorGroup: THREE.Group;
     axesGroup: THREE.Group;
     dimsGroup: THREE.Group;
     planesGroup: THREE.Group;
     sectionPlaneGroup: THREE.Group;
+    refAxesGroup: THREE.Group;
+    interactiveSectionGroup: THREE.Group;
+    previewSectionGroup: THREE.Group;
+    removedGhostGroup: THREE.Group;
+    rotatorHandle: PlaneRotatorHandleMeta | null;
     faceHoverGroup: THREE.Group;
     faceSelectGroup: THREE.Group;
     boxGroup: THREE.Group;
@@ -255,9 +439,13 @@ export function CadViewport({
     isSoftwareGl: boolean;
     maxAnisotropy: number;
     transition: CameraTransitionState;
+    lastGizmoHash: string;
+    lastReportEmitAt: number;
+    viewportSize: THREE.Vector2;
     requestRender: () => void;
     updateOrthoFrustum: (w: number, h: number, halfH: number) => void;
     applyCameraImmediate: (pos: Vec3, target: Vec3, up: Vec3, orthoHalfH: number) => void;
+    refreshSilhouettes: () => void;
   } | null>(null);
 
   const onPickRef = useRef(onPickPlanarFace);
@@ -266,6 +454,25 @@ export function CadViewport({
   onPickFaceRef.current = onPickFace;
   const facePickModeRef = useRef(facePickMode);
   facePickModeRef.current = facePickMode;
+  const displayModeRef = useRef<ViewportDisplayMode>(displayMode);
+  displayModeRef.current = displayMode;
+  const onDisplayReportRef = useRef(onDisplayReport);
+  onDisplayReportRef.current = onDisplayReport;
+  const sectionToolOpenRef = useRef(sectionToolOpen);
+  sectionToolOpenRef.current = sectionToolOpen;
+  const visibleAxesRef = useRef<ReferenceAxis3D[]>([]);
+  const onHoverAxisRef = useRef(onHoverAxis);
+  onHoverAxisRef.current = onHoverAxis;
+  const onSelectAxisRef = useRef(onSelectAxis);
+  onSelectAxisRef.current = onSelectAxis;
+  const onRotateAngleRef = useRef(onRotateSectionAngle);
+  onRotateAngleRef.current = onRotateSectionAngle;
+  const snap15Ref = useRef(snap15Deg);
+  snap15Ref.current = snap15Deg;
+  const localHoverAxisRef = useRef<string | null>(null);
+  const draggingRotatorRef = useRef(false);
+  const cutStyleRef = useRef<SectionCutSurfaceStyle>(cutSurfaceStyle);
+  cutStyleRef.current = cutSurfaceStyle;
 
   // Initialize Three.js once
   useEffect(() => {
@@ -284,6 +491,7 @@ export function CadViewport({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.03;
     renderer.shadowMap.enabled = false;
+    renderer.localClippingEnabled = true;
 
     const initW = el.clientWidth || 800;
     const initH = el.clientHeight || 600;
@@ -342,21 +550,44 @@ export function CadViewport({
     scene.add(rimLight);
 
     const cadGroup = new THREE.Group();
+    const cadSurfaceGroup = new THREE.Group();
+    const cadSharpEdgesGroup = new THREE.Group();
+    const cadTangentEdgesGroup = new THREE.Group();
+    const cadSectionEdgesGroup = new THREE.Group();
+    const cadDiagEdgesGroup = new THREE.Group();
+    const cadSilhouetteGroup = new THREE.Group();
+    const cadFallbackEdgesGroup = new THREE.Group();
+    cadGroup.add(cadSurfaceGroup);
+    cadGroup.add(cadSharpEdgesGroup);
+    cadGroup.add(cadTangentEdgesGroup);
+    cadGroup.add(cadSectionEdgesGroup);
+    cadGroup.add(cadSilhouetteGroup);
+    cadGroup.add(cadFallbackEdgesGroup);
+    cadGroup.add(cadDiagEdgesGroup);
+
     const floorGroup = new THREE.Group();
     const axesGroup = new THREE.Group();
     const dimsGroup = new THREE.Group();
     const planesGroup = new THREE.Group();
     const sectionPlaneGroup = new THREE.Group();
+    const refAxesGroup = new THREE.Group();
+    const interactiveSectionGroup = new THREE.Group();
+    const previewSectionGroup = new THREE.Group();
+    const removedGhostGroup = new THREE.Group();
     const faceHoverGroup = new THREE.Group();
     const faceSelectGroup = new THREE.Group();
     const boxGroup = new THREE.Group();
 
     scene.add(floorGroup);
     scene.add(cadGroup);
+    scene.add(removedGhostGroup);
     scene.add(axesGroup);
     scene.add(dimsGroup);
     scene.add(planesGroup);
     scene.add(sectionPlaneGroup);
+    scene.add(refAxesGroup);
+    scene.add(previewSectionGroup);
+    scene.add(interactiveSectionGroup);
     scene.add(faceHoverGroup);
     scene.add(faceSelectGroup);
     scene.add(boxGroup);
@@ -460,6 +691,38 @@ export function CadViewport({
         }
       }
 
+      const ctxSil = sceneRef.current;
+      if (ctxSil) {
+        ctxSil.activeCam.updateMatrixWorld();
+        ctxSil.activeCam.matrixWorld.extractBasis(_tmpGizmoX, _tmpGizmoY, _tmpGizmoZ);
+        const r: Vec3 = [
+          Math.round(_tmpGizmoX.x * 100) / 100,
+          Math.round(_tmpGizmoX.y * 100) / 100,
+          Math.round(_tmpGizmoX.z * 100) / 100,
+        ];
+        const u: Vec3 = [
+          Math.round(_tmpGizmoY.x * 100) / 100,
+          Math.round(_tmpGizmoY.y * 100) / 100,
+          Math.round(_tmpGizmoY.z * 100) / 100,
+        ];
+        const bk: Vec3 = [
+          Math.round(_tmpGizmoZ.x * 100) / 100,
+          Math.round(_tmpGizmoZ.y * 100) / 100,
+          Math.round(_tmpGizmoZ.z * 100) / 100,
+        ];
+        const hash = `${r[0]},${r[1]},${r[2]}|${u[0]},${u[1]},${u[2]}|${bk[0]},${bk[1]},${bk[2]}`;
+        if (hash !== ctxSil.lastGizmoHash) {
+          ctxSil.lastGizmoHash = hash;
+          setGizmoState({
+            basis: { right: r, up: u, back: bk },
+            activePreset: detectClosestPreset(bk),
+          });
+        }
+        if (ctxSil.cadSilhouetteGroup.visible) {
+          ctxSil.refreshSilhouettes();
+        }
+      }
+
       const t0 = performance.now();
       renderer.render(scene, ctx.activeCam);
       const frameMs = performance.now() - t0;
@@ -482,6 +745,39 @@ export function CadViewport({
 
       if (needsMoreFrames) {
         scheduleNext(drawLoop);
+      }
+    };
+
+    const refreshSilhouettes = () => {
+      const ctx = sceneRef.current;
+      if (!ctx || !ctx.silhouetteIndex || !ctx.silhouetteLine) return;
+      ctx.activeCam.getWorldDirection(_tmpCamDir);
+      const isOrtho = ctx.activeCam === ctx.orthoCam;
+      const segs = evaluateMeshSilhouetteSegments(
+        ctx.silhouetteIndex,
+        ctx.activeCam.position,
+        _tmpCamDir,
+        isOrtho
+      );
+      const geo = ctx.silhouetteLine.geometry;
+      const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+      posAttr.needsUpdate = true;
+      geo.setDrawRange(0, segs * 2);
+
+      if (segs !== ctx.lastSilhouetteCount) {
+        ctx.lastSilhouetteCount = segs;
+        const now = performance.now();
+        if (
+          ctx.baseDisplayReport &&
+          onDisplayReportRef.current &&
+          now - ctx.lastReportEmitAt > 250
+        ) {
+          ctx.lastReportEmitAt = now;
+          onDisplayReportRef.current({
+            ...ctx.baseDisplayReport,
+            silhouetteSegmentCount: segs,
+          });
+        }
       }
     };
 
@@ -551,6 +847,15 @@ export function CadViewport({
       const halfH = ctx ? ctx.orthoHalfHeight : 95;
       updateOrthoFrustum(w, h, halfH);
       renderer.setSize(w, h);
+      if (ctx) {
+        ctx.viewportSize.set(w, h);
+        for (const lm of ctx.lineMaterials) {
+          lm.resolution.set(w, h);
+        }
+        for (const lm of ctx.overlayLineMaterials) {
+          lm.resolution.set(w, h);
+        }
+      }
       requestRender();
     });
     ro.observe(el);
@@ -589,9 +894,99 @@ export function CadViewport({
       return { hit, face, faceIdx, meshData: ctx.activeMeshData };
     };
 
+    const projectPointerToRotatorAngle = (ev: PointerEvent, handle: PlaneRotatorHandleMeta): number | null => {
+      const ctx = sceneRef.current;
+      if (!ctx) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((ev.clientX - rect.left) / rect.width) * 2 - 1,
+        -((ev.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, ctx.activeCam);
+      const axisOriginV = new THREE.Vector3(...handle.axisOrigin);
+      const axisDirV = new THREE.Vector3(...handle.axisDirection).normalize();
+      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(axisDirV, axisOriginV);
+      const hitPt = new THREE.Vector3();
+      if (!raycaster.ray.intersectPlane(plane, hitPt)) return null;
+      const vec: Vec3 = sub3([hitPt.x, hitPt.y, hitPt.z], handle.axisOrigin);
+      const u0 = norm3(handle.refNormal0);
+      const v0 = norm3(cross3(handle.axisDirection, u0));
+      let deg = (Math.atan2(dot3(vec, v0), dot3(vec, u0)) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+      if (deg > 180) deg -= 360;
+      if (snap15Ref.current) {
+        deg = Math.round(deg / 15) * 15;
+      }
+      return Math.round(deg * 10) / 10;
+    };
+
     const handlePointerMove = (ev: PointerEvent) => {
       const ctx = sceneRef.current;
       if (!ctx) return;
+
+      // Active drag of 3D circular plane rotator knob
+      if (draggingRotatorRef.current && ctx.rotatorHandle) {
+        const nextDeg = projectPointerToRotatorAngle(ev, ctx.rotatorHandle);
+        if (nextDeg !== null) {
+          onRotateAngleRef.current?.(nextDeg);
+        }
+        return;
+      }
+
+      // Hover detection on circular rotator knob
+      if (ctx.rotatorHandle && sectionToolOpenRef.current) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((ev.clientX - rect.left) / rect.width) * 2 - 1,
+          -((ev.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        raycaster.setFromCamera(ndc, ctx.activeCam);
+        const hitsKnob = raycaster.intersectObject(ctx.rotatorHandle.knobMesh, false);
+        if (hitsKnob.length > 0) {
+          renderer.domElement.style.cursor = 'grab';
+          setAxisTooltip(null);
+          return;
+        }
+      }
+
+      // Interactive 3D reference axis hover (8–9px constant screen-space tolerance)
+      if (sectionToolOpenRef.current && !facePickModeRef.current && visibleAxesRef.current.length > 0) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const hits = pickReferenceAxesScreenSpace(
+          visibleAxesRef.current,
+          ev.clientX,
+          ev.clientY,
+          rect,
+          ctx.activeCam,
+          9
+        );
+        if (hits.length > 0) {
+          const top = hits[0].axis;
+          renderer.domElement.style.cursor = 'pointer';
+          if (localHoverAxisRef.current !== top.id) {
+            localHoverAxisRef.current = top.id;
+            onHoverAxisRef.current?.(top.id);
+          }
+          setAxisTooltip({
+            axis: top,
+            x: ev.clientX - rect.left,
+            y: ev.clientY - rect.top,
+          });
+          return;
+        } else {
+          renderer.domElement.style.cursor = '';
+          if (localHoverAxisRef.current !== null) {
+            localHoverAxisRef.current = null;
+            onHoverAxisRef.current?.(null);
+            setAxisTooltip(null);
+          }
+        }
+      } else if (localHoverAxisRef.current !== null) {
+        localHoverAxisRef.current = null;
+        renderer.domElement.style.cursor = '';
+        setAxisTooltip(null);
+      }
+
       if (!facePickModeRef.current) {
         if (ctx.hoveredFaceId !== null) {
           ctx.hoveredFaceId = null;
@@ -619,13 +1014,71 @@ export function CadViewport({
     };
 
     const handlePointerDown = (ev: PointerEvent) => {
+      const ctx = sceneRef.current;
       downPos = { x: ev.clientX, y: ev.clientY };
+      if (ctx && ctx.rotatorHandle && sectionToolOpenRef.current) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((ev.clientX - rect.left) / rect.width) * 2 - 1,
+          -((ev.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        raycaster.setFromCamera(ndc, ctx.activeCam);
+        const hitsKnob = raycaster.intersectObject(ctx.rotatorHandle.knobMesh, false);
+        if (hitsKnob.length > 0) {
+          draggingRotatorRef.current = true;
+          ctx.controls.enabled = false;
+          renderer.domElement.style.cursor = 'grabbing';
+          ev.stopPropagation();
+        }
+      }
     };
     const handlePointerUp = (ev: PointerEvent) => {
+      const ctx = sceneRef.current;
+      if (draggingRotatorRef.current) {
+        draggingRotatorRef.current = false;
+        if (ctx) ctx.controls.enabled = true;
+        renderer.domElement.style.cursor = '';
+        downPos = null;
+        return;
+      }
       if (!downPos) return;
       const moved = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
       downPos = null;
       if (moved > 5) return;
+
+      // Priority 1: Reference axis picking when section panel is open
+      if (ctx && sectionToolOpenRef.current && !facePickModeRef.current && visibleAxesRef.current.length > 0) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const hits = pickReferenceAxesScreenSpace(
+          visibleAxesRef.current,
+          ev.clientX,
+          ev.clientY,
+          rect,
+          ctx.activeCam,
+          9
+        );
+        if (hits.length === 1) {
+          setOverlapMenu(null);
+          onSelectAxisRef.current?.(hits[0].axis);
+          return;
+        }
+        if (hits.length >= 2) {
+          // Only show disambiguation popup if top two are genuinely close on screen
+          if (hits[1].distPx - hits[0].distPx <= 4.5) {
+            setOverlapMenu({
+              candidates: hits.slice(0, 5).map((h) => h.axis),
+              x: Math.min(rect.width - 210, Math.max(12, ev.clientX - rect.left)),
+              y: Math.min(rect.height - 160, Math.max(12, ev.clientY - rect.top)),
+            });
+          } else {
+            setOverlapMenu(null);
+            onSelectAxisRef.current?.(hits[0].axis);
+          }
+          return;
+        }
+        setOverlapMenu(null);
+      }
+
       const res = resolveHitFace(ev);
       if (!res) return;
       const { hit, face } = res;
@@ -678,11 +1131,29 @@ export function CadViewport({
       fillLight,
       rimLight,
       cadGroup,
+      cadSurfaceGroup,
+      cadSharpEdgesGroup,
+      cadTangentEdgesGroup,
+      cadSectionEdgesGroup,
+      cadDiagEdgesGroup,
+      cadSilhouetteGroup,
+      cadFallbackEdgesGroup,
+      lineMaterials: [],
+      overlayLineMaterials: [],
+      silhouetteIndex: null,
+      silhouetteLine: null,
+      lastSilhouetteCount: -1,
+      baseDisplayReport: null,
       floorGroup,
       axesGroup,
       dimsGroup,
       planesGroup,
       sectionPlaneGroup,
+      refAxesGroup,
+      interactiveSectionGroup,
+      previewSectionGroup,
+      removedGhostGroup,
+      rotatorHandle: null,
       faceHoverGroup,
       faceSelectGroup,
       boxGroup,
@@ -699,9 +1170,13 @@ export function CadViewport({
       isSoftwareGl,
       maxAnisotropy,
       transition,
+      lastGizmoHash: '',
+      lastReportEmitAt: 0,
+      viewportSize: new THREE.Vector2(initW, initH),
       requestRender,
       updateOrthoFrustum,
       applyCameraImmediate,
+      refreshSilhouettes,
     };
 
     requestRender();
@@ -718,12 +1193,22 @@ export function CadViewport({
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
-      disposeGroupChildren(cadGroup);
+      disposeGroupChildren(cadSurfaceGroup);
+      disposeGroupChildren(cadSharpEdgesGroup);
+      disposeGroupChildren(cadTangentEdgesGroup);
+      disposeGroupChildren(cadSectionEdgesGroup);
+      disposeGroupChildren(cadDiagEdgesGroup);
+      disposeGroupChildren(cadSilhouetteGroup);
+      disposeGroupChildren(cadFallbackEdgesGroup);
       disposeGroupChildren(floorGroup);
       disposeGroupChildren(axesGroup);
       disposeGroupChildren(dimsGroup);
       disposeGroupChildren(planesGroup);
       disposeGroupChildren(sectionPlaneGroup);
+      disposeGroupChildren(refAxesGroup);
+      disposeGroupChildren(interactiveSectionGroup);
+      disposeGroupChildren(previewSectionGroup);
+      disposeGroupChildren(removedGhostGroup);
       disposeGroupChildren(faceHoverGroup);
       disposeGroupChildren(faceSelectGroup);
       disposeGroupChildren(boxGroup);
@@ -766,16 +1251,27 @@ export function CadViewport({
     ctx.requestRender();
   }, [cameraMode]);
 
-  // 1) Build CAD solid geometry & static bounds helpers ONLY when active mesh geometry changes
+  // 1) Build CAD solid geometry, real OCCT B-Rep display edges & silhouette index ONLY when active mesh changes
   useEffect(() => {
     const ctx = sceneRef.current;
     if (!ctx) return;
 
-    disposeGroupChildren(ctx.cadGroup);
+    disposeGroupChildren(ctx.cadSurfaceGroup);
+    disposeGroupChildren(ctx.cadSharpEdgesGroup);
+    disposeGroupChildren(ctx.cadTangentEdgesGroup);
+    disposeGroupChildren(ctx.cadSectionEdgesGroup);
+    disposeGroupChildren(ctx.cadDiagEdgesGroup);
+    disposeGroupChildren(ctx.cadSilhouetteGroup);
+    disposeGroupChildren(ctx.cadFallbackEdgesGroup);
     disposeGroupChildren(ctx.floorGroup);
     disposeGroupChildren(ctx.axesGroup);
     disposeGroupChildren(ctx.dimsGroup);
     disposeGroupChildren(ctx.planesGroup);
+    ctx.lineMaterials = [];
+    ctx.silhouetteIndex = null;
+    ctx.silhouetteLine = null;
+    ctx.lastSilhouetteCount = -1;
+    ctx.baseDisplayReport = null;
     ctx.pickTargets = [];
 
     const usingSection = Boolean(showSectionMesh && sectionMesh);
@@ -784,8 +1280,9 @@ export function CadViewport({
 
     if (active && active.positions.length > 0 && active.indices.length > 0) {
       const hasCap = usingSection && active.faces.some((f) => f.is_cap && f.triangle_count > 0);
+      const hasBRepEdges = Boolean(active.display_edges && active.display_edges.length > 0);
 
-      // Lightweight Phong CAD finish: crisp planar/cylindrical contrast with ~3x lower fragment cost than GGX PBR
+      // Lightweight Phong CAD finish: crisp planar/cylindrical contrast
       const bodyMaterial = new THREE.MeshPhongMaterial({
         color: 0xcce2fa,
         specular: 0x355d86,
@@ -795,14 +1292,13 @@ export function CadViewport({
         polygonOffsetUnits: 1,
       });
 
-      const edgeMaterial = new THREE.LineBasicMaterial({
-        color: 0x1b3654,
-        transparent: true,
-        opacity: 0.88,
-      });
+      const registerFatLines = (segs: LineSegments2 | null, group: THREE.Group) => {
+        if (!segs) return;
+        group.add(segs);
+        ctx.lineMaterials.push(segs.material as LineMaterial);
+      };
 
       if (hasCap) {
-        // Merge ALL non-cap faces into 1 single draw call + 1 EdgesGeometry pass (instead of hundreds of meshes)
         const bodyIndices: number[] = [];
         const bodyTriToFace: number[] = [];
         const capIndices: number[] = [];
@@ -833,11 +1329,18 @@ export function CadViewport({
           bodyGeo.computeVertexNormals();
 
           const bodyMesh = new THREE.Mesh(bodyGeo, bodyMaterial);
-          ctx.cadGroup.add(bodyMesh);
+          ctx.cadSurfaceGroup.add(bodyMesh);
           ctx.pickTargets.push({ mesh: bodyMesh, triToFaceIndex: new Int32Array(bodyTriToFace) });
 
-          const bodyEdges = new THREE.EdgesGeometry(bodyGeo, 22);
-          ctx.cadGroup.add(new THREE.LineSegments(bodyEdges, edgeMaterial));
+          if (!hasBRepEdges) {
+            const bodyEdges = new THREE.EdgesGeometry(bodyGeo, 22);
+            ctx.cadFallbackEdgesGroup.add(
+              new THREE.LineSegments(
+                bodyEdges,
+                new THREE.LineBasicMaterial({ color: CAD_EDGE_COLORS.SHARP, transparent: true, opacity: 0.9 })
+              )
+            );
+          }
         }
 
         if (capIndices.length > 0) {
@@ -848,29 +1351,33 @@ export function CadViewport({
           capGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
           capGeo.computeVertexNormals();
 
-          const capTex = createCapHatchTexture();
-          capTex.anisotropy = ctx.maxAnisotropy;
+          const style = cutStyleRef.current;
+          const capTex = style !== 'COLORED' ? createCapHatchTexture() : null;
+          if (capTex) capTex.anisotropy = ctx.maxAnisotropy;
           const capMat = new THREE.MeshPhongMaterial({
-            map: capTex,
-            color: 0xffffff,
+            map: capTex ?? undefined,
+            color: style === 'COLORED' ? 0xfbbf24 : style === 'COLORED_HATCHED' ? 0xfef3c7 : 0xffffff,
             specular: 0x1d3f63,
             shininess: 8,
-            side: THREE.FrontSide,
+            side: THREE.DoubleSide,
             polygonOffset: true,
             polygonOffsetFactor: 0.5,
             polygonOffsetUnits: 0.5,
           });
+          capMat.userData.isCapMaterial = true;
           const capMesh = new THREE.Mesh(capGeo, capMat);
-          ctx.cadGroup.add(capMesh);
+          ctx.cadSurfaceGroup.add(capMesh);
           ctx.pickTargets.push({ mesh: capMesh, triToFaceIndex: new Int32Array(capTriToFace) });
 
-          const capEdges = new THREE.EdgesGeometry(capGeo, 8);
-          ctx.cadGroup.add(
-            new THREE.LineSegments(
-              capEdges,
-              new THREE.LineBasicMaterial({ color: 0x0f2744, transparent: true, opacity: 0.94 })
-            )
-          );
+          if (!hasBRepEdges) {
+            const capEdges = new THREE.EdgesGeometry(capGeo, 8);
+            ctx.cadFallbackEdgesGroup.add(
+              new THREE.LineSegments(
+                capEdges,
+                new THREE.LineBasicMaterial({ color: CAD_EDGE_COLORS.SECTION, transparent: true, opacity: 0.95 })
+              )
+            );
+          }
         }
       } else {
         const geo = new THREE.BufferGeometry();
@@ -879,11 +1386,105 @@ export function CadViewport({
         geo.computeVertexNormals();
 
         const solidMesh = new THREE.Mesh(geo, bodyMaterial);
-        ctx.cadGroup.add(solidMesh);
+        ctx.cadSurfaceGroup.add(solidMesh);
         ctx.pickTargets.push({ mesh: solidMesh, triToFaceIndex: null });
 
-        const edgesGeo = new THREE.EdgesGeometry(geo, 22);
-        ctx.cadGroup.add(new THREE.LineSegments(edgesGeo, edgeMaterial));
+        if (!hasBRepEdges) {
+          const edgesGeo = new THREE.EdgesGeometry(geo, 22);
+          ctx.cadFallbackEdgesGroup.add(
+            new THREE.LineSegments(
+              edgesGeo,
+              new THREE.LineBasicMaterial({ color: CAD_EDGE_COLORS.SHARP, transparent: true, opacity: 0.9 })
+            )
+          );
+        }
+      }
+
+      if (hasBRepEdges && active.display_edges) {
+        const split = splitDisplayEdges(active.display_edges);
+        const sharpPos = buildSegmentsPositionsFromEdges(split.sharp);
+        const tanPos = buildSegmentsPositionsFromEdges(split.tangents);
+        const secPos = buildSegmentsPositionsFromEdges(split.section);
+
+        registerFatLines(
+          makeFatLineSegments(sharpPos, CAD_EDGE_COLORS.SHARP, 1.2, ctx.viewportSize, 0.96),
+          ctx.cadSharpEdgesGroup
+        );
+        registerFatLines(
+          makeFatLineSegments(tanPos, CAD_EDGE_COLORS.TANGENT, 0.85, ctx.viewportSize, 0.72),
+          ctx.cadTangentEdgesGroup
+        );
+        registerFatLines(
+          makeFatLineSegments(secPos, CAD_EDGE_COLORS.SECTION, 1.5, ctx.viewportSize, 0.98),
+          ctx.cadSectionEdgesGroup
+        );
+
+        const diag = buildDiagnosticPositionsAndColors(split.allValid);
+        if (diag.positions.length >= 6) {
+          const dGeo = new THREE.BufferGeometry();
+          dGeo.setAttribute('position', new THREE.BufferAttribute(diag.positions, 3));
+          dGeo.setAttribute('color', new THREE.BufferAttribute(diag.colors, 3));
+          const dMat = new THREE.LineBasicMaterial({ vertexColors: true });
+          ctx.cadDiagEdgesGroup.add(new THREE.LineSegments(dGeo, dMat));
+        }
+
+        const baseReport: DisplayGeometryReport = active.display_geometry_report
+          ? { ...active.display_geometry_report }
+          : {
+              backend: 'OCCT_BREP',
+              topologicalEdgeCount: active.display_edges.length,
+              countsByKind: {
+                SHARP_UNCLASSIFIED: split.sharp.length,
+                TANGENT_G1: split.tangents.length,
+                SECTION_BOUNDARY: split.section.length,
+              },
+              displayedStaticEdgeCount: split.sharp.length + split.section.length,
+              silhouetteSegmentCount: 0,
+              extractMs: 0,
+              classifyMs: 0,
+              discretizeMs: 0,
+              warnings: [],
+              fallbackReasons: [],
+            };
+        ctx.baseDisplayReport = baseReport;
+        onDisplayReportRef.current?.(baseReport);
+      } else {
+        const fallbackReport: DisplayGeometryReport = {
+          backend: 'MESH_FALLBACK',
+          topologicalEdgeCount: 0,
+          countsByKind: {},
+          displayedStaticEdgeCount: 0,
+          silhouetteSegmentCount: 0,
+          extractMs: 0,
+          classifyMs: 0,
+          discretizeMs: 0,
+          warnings: ['Modalità fallback mesh attiva'],
+          fallbackReasons: ['Spigoli B-Rep OCCT non disponibili; uso fallback su mesh (EdgesGeometry).'],
+        };
+        ctx.baseDisplayReport = fallbackReport;
+        onDisplayReportRef.current?.(fallbackReport);
+      }
+
+      // Dynamic camera-dependent silhouette index (zero HTTP calls per frame)
+      const silIndex = buildSilhouetteIndex(active);
+      ctx.silhouetteIndex = silIndex;
+      if (silIndex.entries.length > 0) {
+        const silGeo = new THREE.BufferGeometry();
+        const silAttr = new THREE.BufferAttribute(silIndex.buffer, 3);
+        silAttr.setUsage(THREE.DynamicDrawUsage);
+        silGeo.setAttribute('position', silAttr);
+        silGeo.setDrawRange(0, 0);
+        const silLine = new THREE.LineSegments(
+          silGeo,
+          new THREE.LineBasicMaterial({
+            color: CAD_EDGE_COLORS.SILHOUETTE,
+            transparent: true,
+            opacity: 0.92,
+          })
+        );
+        silLine.frustumCulled = false;
+        ctx.silhouetteLine = silLine;
+        ctx.cadSilhouetteGroup.add(silLine);
       }
 
       ctx.activeBounds = active.bounds;
@@ -909,6 +1510,8 @@ export function CadViewport({
         metrics.center[1] + lightSpan * 1.2,
         metrics.center[2] - lightSpan * 1.6
       );
+    } else {
+      onDisplayReportRef.current?.(null);
     }
 
     // Build static bounds helpers once per geometry change
@@ -955,20 +1558,50 @@ export function CadViewport({
       ctx.planesGroup.add(edgeLine);
     }
 
-    ctx.requestRender();
-  }, [mesh, sectionMesh, showSectionMesh]);
+    // Apply current displayMode visibility right after rebuilding
+    const dm = displayModeRef.current;
+    const hasBRep = Boolean(ctx.baseDisplayReport && ctx.baseDisplayReport.backend !== 'MESH_FALLBACK');
+    ctx.cadSurfaceGroup.visible = dm !== 'wireframe_cad';
+    ctx.cadSharpEdgesGroup.visible =
+      hasBRep && (dm === 'shaded_edges' || dm === 'shaded_edges_tangents' || dm === 'wireframe_cad');
+    ctx.cadSectionEdgesGroup.visible =
+      hasBRep && (dm === 'shaded_edges' || dm === 'shaded_edges_tangents' || dm === 'wireframe_cad');
+    ctx.cadTangentEdgesGroup.visible =
+      hasBRep && (dm === 'shaded_edges_tangents' || dm === 'wireframe_cad');
+    ctx.cadSilhouetteGroup.visible =
+      dm === 'shaded_edges' || dm === 'shaded_edges_tangents' || dm === 'wireframe_cad';
+    ctx.cadDiagEdgesGroup.visible = hasBRep && dm === 'diagnostics';
+    ctx.cadFallbackEdgesGroup.visible = !hasBRep && dm !== 'shaded';
 
-  // 2) O(1) Visibility toggles without touching any BufferGeometry
+    ctx.refreshSilhouettes();
+    ctx.requestRender();
+  }, [mesh, sectionMesh, showSectionMesh, cutSurfaceStyle]);
+
+  // 2) O(1) Visibility toggles & ViewportDisplayMode switch without touching BufferGeometry
   useEffect(() => {
     const ctx = sceneRef.current;
     if (!ctx) return;
     ctx.cadGroup.visible = showObject;
+    const hasBRep = Boolean(ctx.baseDisplayReport && ctx.baseDisplayReport.backend !== 'MESH_FALLBACK');
+    ctx.cadSurfaceGroup.visible = displayMode !== 'wireframe_cad';
+    ctx.cadSharpEdgesGroup.visible =
+      hasBRep && (displayMode === 'shaded_edges' || displayMode === 'shaded_edges_tangents' || displayMode === 'wireframe_cad');
+    ctx.cadSectionEdgesGroup.visible =
+      hasBRep && (displayMode === 'shaded_edges' || displayMode === 'shaded_edges_tangents' || displayMode === 'wireframe_cad');
+    ctx.cadTangentEdgesGroup.visible =
+      hasBRep && (displayMode === 'shaded_edges_tangents' || displayMode === 'wireframe_cad');
+    ctx.cadSilhouetteGroup.visible =
+      displayMode === 'shaded_edges' || displayMode === 'shaded_edges_tangents' || displayMode === 'wireframe_cad';
+    ctx.cadDiagEdgesGroup.visible = hasBRep && displayMode === 'diagnostics';
+    ctx.cadFallbackEdgesGroup.visible = !hasBRep && displayMode !== 'shaded';
+
     ctx.floorGroup.visible = showGrid;
     ctx.axesGroup.visible = showAxes;
     ctx.dimsGroup.visible = mode === 'model3d' && showDimensions;
     ctx.planesGroup.visible = showPlanes;
+    if (ctx.cadSilhouetteGroup.visible) ctx.refreshSilhouettes();
     ctx.requestRender();
-  }, [mode, showObject, showGrid, showAxes, showDimensions, showPlanes]);
+  }, [mode, showObject, showGrid, showAxes, showDimensions, showPlanes, displayMode]);
 
   // 2b) Selected face highlight & 3D normal ArrowHelper preview
   useEffect(() => {
@@ -1254,6 +1887,184 @@ export function CadViewport({
     auxiliaryPlanePreview,
   ]);
 
+  // 3b) Interactive 3D reference axes, single-plane manipulator, concurrent radial half-planes, live clipping & removed ghost
+  useEffect(() => {
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+
+    disposeGroupChildren(ctx.refAxesGroup);
+    disposeGroupChildren(ctx.interactiveSectionGroup);
+    disposeGroupChildren(ctx.previewSectionGroup);
+    disposeGroupChildren(ctx.removedGhostGroup);
+    ctx.overlayLineMaterials = [];
+    ctx.rotatorHandle = null;
+
+    const applyClipPlanes = (planes: THREE.Plane[]) => {
+      const targetGroups = [
+        ctx.cadSurfaceGroup,
+        ctx.cadSharpEdgesGroup,
+        ctx.cadTangentEdgesGroup,
+        ctx.cadSectionEdgesGroup,
+        ctx.cadSilhouetteGroup,
+        ctx.cadFallbackEdgesGroup,
+      ];
+      for (const g of targetGroups) {
+        g.traverse((obj) => {
+          const mat = (obj as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+          if (!mat) return;
+          const mats = Array.isArray(mat) ? mat : [mat];
+          for (const m of mats) {
+            if ((m as THREE.Material & { clippingPlanes?: THREE.Plane[] }).clippingPlanes !== undefined) {
+              (m as THREE.Material & { clippingPlanes: THREE.Plane[] }).clippingPlanes = planes;
+              m.needsUpdate = true;
+            }
+          }
+        });
+      }
+    };
+
+    if (mode !== 'model3d' || !mesh || !sectionToolOpen) {
+      visibleAxesRef.current = [];
+      applyClipPlanes([]);
+      ctx.requestRender();
+      return;
+    }
+
+    const filteredAxes = referenceAxes.filter((ax) => {
+      if (ax.priority === 'PRIMARY') return showPrimaryAxes;
+      if (ax.priority === 'FUNCTIONAL') return showFunctionalAxes;
+      return showAuxiliaryAxes;
+    });
+    visibleAxesRef.current = filteredAxes;
+
+    if (filteredAxes.length > 0) {
+      const axesGroup = buildTwoPassAxisGroup(
+        filteredAxes,
+        mesh.bounds,
+        ctx.viewportSize,
+        {
+          selectedFirstId: selectedFirstAxisId,
+          selectedSecondId: selectedSecondAxisId,
+          selectedThirdId: selectedThirdAxisId,
+          hoveredId: hoveredAxisId,
+          incompatibleId: incompatibleAxisId,
+          sectionTab,
+        },
+        ctx.overlayLineMaterials
+      );
+      ctx.refAxesGroup.add(axesGroup);
+    }
+
+    let liveClipPlane: THREE.Plane | null = null;
+    let ghostOppositeClipPlane: THREE.Plane | null = null;
+
+    if (sectionTab === 'concurrent' && concurrentSection && concurrentSection.valid) {
+      const concGroup = buildConcurrentHalfPlanesOverlay({
+        def: concurrentSection,
+        mesh,
+        bounds: mesh.bounds,
+        viewportSize: ctx.viewportSize,
+        showPlanes: showInteractivePlane,
+        showTrace: showIntersectionTrace,
+        showArrows: showObservationArrow,
+        unfoldingAnim,
+        lineMaterialsOut: ctx.overlayLineMaterials,
+      });
+      ctx.interactiveSectionGroup.add(concGroup);
+    } else if (sectionTab !== 'concurrent') {
+      if (previewParametricSection && previewParametricSection.valid) {
+        const prevBuilt = buildSingleSectionOverlay({
+          def: previewParametricSection,
+          mesh,
+          bounds: mesh.bounds,
+          viewportSize: ctx.viewportSize,
+          showPlane: showInteractivePlane,
+          showTrace: showIntersectionTrace,
+          showArrow: false,
+          isPreview: true,
+          enableRotator: false,
+          lineMaterialsOut: ctx.overlayLineMaterials,
+        });
+        ctx.previewSectionGroup.add(prevBuilt.group);
+      }
+
+      if (parametricSection && parametricSection.valid) {
+        const rotatorAxis =
+          parametricSection.mode === 'AXIS_ANGLE' && parametricSection.firstAxisId
+            ? referenceAxes.find((a) => a.id === parametricSection.firstAxisId) ?? null
+            : null;
+        const built = buildSingleSectionOverlay({
+          def: parametricSection,
+          mesh,
+          bounds: mesh.bounds,
+          viewportSize: ctx.viewportSize,
+          showPlane: showInteractivePlane,
+          showTrace: showIntersectionTrace,
+          showArrow: showObservationArrow,
+          enableRotator: true,
+          rotatorAxis,
+          lineMaterialsOut: ctx.overlayLineMaterials,
+        });
+        ctx.interactiveSectionGroup.add(built.group);
+        ctx.rotatorHandle = built.rotatorHandle;
+
+        // Compute fast local Three.js clipping plane (keeps retained side visible)
+        const nVec = new THREE.Vector3(...parametricSection.planeNormal).normalize();
+        const oVec = new THREE.Vector3(...parametricSection.planeOrigin);
+        // Three.js keeps points where normal·p + constant >= 0
+        const keepNormal =
+          parametricSection.retainedSide === 'POSITIVE' ? nVec.clone() : nVec.clone().negate();
+        liveClipPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(keepNormal, oVec);
+        ghostOppositeClipPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(
+          keepNormal.clone().negate(),
+          oVec
+        );
+      }
+    }
+
+    if (enableLiveClipping && !showSectionMesh && liveClipPlane) {
+      applyClipPlanes([liveClipPlane]);
+    } else {
+      applyClipPlanes([]);
+    }
+
+    if (showRemovedPart && (removedSectionMesh || (ghostOppositeClipPlane && showSectionMesh))) {
+      const ghost = buildGhostRemovedMeshGroup(
+        removedSectionMesh,
+        mesh,
+        removedSectionMesh ? null : ghostOppositeClipPlane
+      );
+      ctx.removedGhostGroup.add(ghost);
+    }
+
+    ctx.requestRender();
+  }, [
+    mode,
+    mesh,
+    sectionToolOpen,
+    sectionTab,
+    referenceAxes,
+    showPrimaryAxes,
+    showFunctionalAxes,
+    showAuxiliaryAxes,
+    selectedFirstAxisId,
+    selectedSecondAxisId,
+    selectedThirdAxisId,
+    hoveredAxisId,
+    incompatibleAxisId,
+    parametricSection,
+    previewParametricSection,
+    concurrentSection,
+    showInteractivePlane,
+    showIntersectionTrace,
+    showObservationArrow,
+    enableLiveClipping,
+    showSectionMesh,
+    showRemovedPart,
+    removedSectionMesh,
+    unfoldingAnim,
+  ]);
+
   // 4) Fit camera cleanly on modelId, resetSignal, or mode changes
   useEffect(() => {
     const ctx = sceneRef.current;
@@ -1364,6 +2175,7 @@ export function CadViewport({
         const visibleVerts: number[] = [];
         const hiddenVerts: number[] = [];
         const centerVerts: number[] = [];
+        const tangentVerts: number[] = [];
 
         for (const s of proj.strokes) {
           if (s.points.length < 2) continue;
@@ -1372,6 +2184,10 @@ export function CadViewport({
             s.kind === 'CENTERMARK' ||
             s.kind === 'PITCH_CIRCLE' ||
             s.kind === 'SYMMETRY_AXIS';
+          const isTangent =
+            s.kind === 'TANGENT_FILLET' ||
+            s.geometryRole === 'TANGENT_EDGE' ||
+            s.geometryRole === 'SEAM_EDGE';
           if (isCenter) {
             const segs = buildChainLineSegments3D(s.points, {
               zOffset: 0.25,
@@ -1385,6 +2201,12 @@ export function CadViewport({
               diag: metrics.diag,
             });
             for (let i = 0; i < segs.length; i++) hiddenVerts.push(segs[i]);
+          } else if (isTangent) {
+            for (let i = 0; i < s.points.length - 1; i++) {
+              const [x0, y0] = s.points[i];
+              const [x1, y1] = s.points[i + 1];
+              tangentVerts.push(x0, y0, 0.25, x1, y1, 0.25);
+            }
           } else {
             for (let i = 0; i < s.points.length - 1; i++) {
               const [x0, y0] = s.points[i];
@@ -1397,17 +2219,33 @@ export function CadViewport({
         if (visibleVerts.length > 0) {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.Float32BufferAttribute(visibleVerts, 3));
-          faceGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+          const ln = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0f172a }));
+          ln.userData.lineCategory = 'visible';
+          faceGroup.add(ln);
+        }
+        if (tangentVerts.length > 0) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(tangentVerts, 3));
+          const ln = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x637c93 }));
+          ln.userData.lineCategory = 'tangent';
+          ln.visible = boxShowTangents;
+          faceGroup.add(ln);
         }
         if (hiddenVerts.length > 0) {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.Float32BufferAttribute(hiddenVerts, 3));
-          faceGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x475569 })));
+          const ln = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x475569 }));
+          ln.userData.lineCategory = 'hidden';
+          ln.visible = boxShowHidden;
+          faceGroup.add(ln);
         }
         if (centerVerts.length > 0) {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.Float32BufferAttribute(centerVerts, 3));
-          faceGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0284c7 })));
+          const ln = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0284c7 }));
+          ln.userData.lineCategory = 'center';
+          ln.visible = boxShowCenters;
+          faceGroup.add(ln);
         }
       }
 
@@ -1492,18 +2330,92 @@ export function CadViewport({
       }
     }
 
+    for (const [, faceGroup] of ctx.boxFaceGroups) {
+      for (const child of faceGroup.children) {
+        const cat = child.userData.lineCategory as string | undefined;
+        if (cat === 'hidden') child.visible = boxShowHidden;
+        else if (cat === 'center') child.visible = boxShowCenters;
+        else if (cat === 'tangent') child.visible = boxShowTangents;
+      }
+    }
+
     ctx.requestRender();
-  }, [mode, box, boxProgress, boxFaceOpacity, showProjectionRays]);
+  }, [mode, box, boxProgress, boxFaceOpacity, showProjectionRays, boxShowHidden, boxShowCenters, boxShowTangents]);
 
   return (
-    <div
-      ref={containerRef}
-      data-testid="cad-viewport"
-      data-model-id={modelId ?? ''}
-      data-projection-ready={String(projectionReady)}
-      data-box-ready={String(mode === 'box' && Boolean(box && box.frames.length > 0))}
-      data-face-pick-mode={String(facePickMode)}
-      className={`relative h-full w-full overflow-hidden select-none ${facePickMode ? 'cursor-crosshair' : ''}`}
-    />
+    <div className="relative h-full w-full overflow-hidden select-none">
+      <div
+        ref={containerRef}
+        data-testid="cad-viewport"
+        data-model-id={modelId ?? ''}
+        data-display-mode={displayMode}
+        data-projection-ready={String(projectionReady)}
+        data-box-ready={String(mode === 'box' && Boolean(box && box.frames.length > 0))}
+        data-face-pick-mode={String(facePickMode)}
+        className={`h-full w-full ${facePickMode ? 'cursor-crosshair' : ''}`}
+      />
+      {onSelectCameraPreset && (
+        <div className="pointer-events-none absolute top-3 right-3 z-20">
+          <OrientationGizmo
+            basis={gizmoState.basis}
+            activePreset={gizmoState.activePreset}
+            mesh={showSectionMesh && sectionMesh ? sectionMesh : mesh}
+            onSelectPreset={(preset) => onSelectCameraPreset(preset)}
+          />
+        </div>
+      )}
+      {axisTooltip && !overlapMenu && sectionToolOpen && (
+        <div
+          className="pointer-events-none absolute z-30 rounded-lg border border-slate-300 bg-white/95 px-2.5 py-1.5 text-[11px] leading-snug text-slate-800 shadow-lg"
+          style={{
+            left: Math.min(axisTooltip.x + 14, (containerRef.current?.clientWidth || 800) - 210),
+            top: Math.max(12, axisTooltip.y - 12),
+          }}
+        >
+          <div className="font-semibold text-slate-900">{axisTooltip.axis.label}</div>
+          {axisTooltip.axis.radius !== undefined && (
+            <div className="text-slate-600">
+              Ø {(axisTooltip.axis.radius * 2).toFixed(1)} mm
+              {axisTooltip.axis.radii && axisTooltip.axis.radii.length > 1
+                ? ` (${axisTooltip.axis.radii.map((r) => `Ø${(r * 2).toFixed(0)}`).join(', ')})`
+                : ''}
+            </div>
+          )}
+          {axisTooltip.axis.detailLabel && (
+            <div className="text-slate-500">{axisTooltip.axis.detailLabel}</div>
+          )}
+          <div className="mt-0.5 text-[10px] font-medium text-sky-700">Clicca per selezionare</div>
+        </div>
+      )}
+      {overlapMenu && sectionToolOpen && (
+        <div
+          className="absolute z-40 min-w-[196px] rounded-lg border border-slate-300 bg-white/95 p-1.5 shadow-xl"
+          style={{ left: overlapMenu.x, top: overlapMenu.y }}
+          data-testid="axis-overlap-picker"
+        >
+          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+            Scegli asse sovrapposto
+          </div>
+          {overlapMenu.candidates.map((cand) => (
+            <button
+              key={cand.id}
+              type="button"
+              onClick={() => {
+                setOverlapMenu(null);
+                onSelectAxis?.(cand);
+              }}
+              className="flex w-full items-center justify-between rounded px-2 py-1 text-left text-[11px] text-slate-800 hover:bg-sky-50 hover:text-sky-900"
+            >
+              <span className="truncate font-medium">{cand.label}</span>
+              {cand.radius !== undefined && (
+                <span className="ml-2 shrink-0 text-[10px] text-slate-500">
+                  Ø{(cand.radius * 2).toFixed(0)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

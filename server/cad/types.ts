@@ -515,6 +515,68 @@ export interface OrientationCandidate {
   tags: string[];
 }
 
+export type CadDisplayEdgeKind =
+  | 'SHARP_CONVEX'
+  | 'SHARP_CONCAVE'
+  | 'SHARP_UNCLASSIFIED'
+  | 'FREE_BOUNDARY'
+  | 'TANGENT_G1'
+  | 'SMOOTH_G2'
+  | 'PERIODIC_SEAM'
+  | 'DEGENERATE'
+  | 'INTERNAL_SPLIT'
+  | 'NON_MANIFOLD'
+  | 'UNKNOWN'
+  | 'SECTION_BOUNDARY'
+  | 'SILHOUETTE';
+
+export type CadDisplayEdgeProvenance =
+  | 'OCCT_BREP'
+  | 'ANALYTIC_SILHOUETTE'
+  | 'MESH_SILHOUETTE'
+  | 'MESH_FALLBACK';
+
+export interface CadDisplayEdge3D {
+  id: string;
+  sourceEdgeId: string;
+  sourceFaceIds: number[];
+  sourceSolidId: number;
+  componentId: number;
+  kind: CadDisplayEdgeKind;
+  curveType: 'LINE' | 'CIRCLE' | 'ARC' | 'ELLIPSE' | 'BEZIER' | 'BSPLINE' | 'OTHER';
+  continuity: 'G0' | 'G1' | 'G2' | 'UNKNOWN';
+  parameterRange: [number, number];
+  points: Vec3[];
+  closed: boolean;
+  degenerate: boolean;
+  periodicSeam: boolean;
+  visibleByDefault: boolean;
+  provenance: CadDisplayEdgeProvenance;
+  classificationConfidence: 'CERTIFIED' | 'ESTIMATED' | 'UNCERTAIN';
+  maxNormalAngleDeg?: number;
+  curvatureJumpRel?: number;
+}
+
+export interface DisplayGeometryReport {
+  backend: 'OCCT_BREP' | 'HYBRID' | 'MESH_FALLBACK' | 'UNAVAILABLE';
+  topologicalEdgeCount: number;
+  countsByKind: Partial<Record<CadDisplayEdgeKind, number>>;
+  displayedStaticEdgeCount: number;
+  silhouetteSegmentCount: number;
+  extractMs: number;
+  classifyMs: number;
+  discretizeMs: number;
+  warnings: string[];
+  fallbackReasons: string[];
+}
+
+export type ViewportDisplayMode =
+  | 'shaded'
+  | 'shaded_edges'
+  | 'shaded_edges_tangents'
+  | 'wireframe_cad'
+  | 'diagnostics';
+
 export interface MeshData {
   coordinate_frame: 'TEACHING_FRAME';
   units: 'mm';
@@ -523,6 +585,8 @@ export interface MeshData {
   faces: MeshFaceInfo[];
   bounds: Bounds6;
   deflection_mm: number;
+  display_edges?: CadDisplayEdge3D[];
+  display_geometry_report?: DisplayGeometryReport;
 }
 
 export type CurvePrimitive =

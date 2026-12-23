@@ -1361,6 +1361,17 @@ export function filterDraftingByRetainedCurves(
         }
       }
 
+      if (d.sources.includes('cad:oblique_cross_perp') && d.constraints && d.constraints.length >= 1) {
+        const cSmall = d.constraints[0];
+        const hasSmall = retainedCircles.some(
+          (rc) => isAllowedVis(rc) && Math.hypot(rc.cx - cSmall[0], rc.cy - cSmall[1]) <= 0.5
+        );
+        if (hasSmall) {
+          filteredOther.push(d);
+          continue;
+        }
+      }
+
       // Certified slot bridge axis (C_BIG -> C_SLOT); preserve it when hub circle and opposing slot arcs remain retained.
       if (d.sources.includes('cad:slot_feature_axis') && d.constraints && d.constraints.length >= 2) {
         const [cBig, cSlot] = d.constraints;

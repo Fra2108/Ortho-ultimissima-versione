@@ -126,9 +126,20 @@ export function computePresetPose(
       projW = dx;
       projH = dy;
       break;
+    case 'rear':
+      dir = [0, 0, -1];
+      projW = dx;
+      projH = dy;
+      break;
     case 'top':
       dir = [0, 1, 0.0001];
       up = [0, 0, -1];
+      projW = dx;
+      projH = dz;
+      break;
+    case 'bottom':
+      dir = [0, -1, 0.0001];
+      up = [0, 0, 1];
       projW = dx;
       projH = dz;
       break;

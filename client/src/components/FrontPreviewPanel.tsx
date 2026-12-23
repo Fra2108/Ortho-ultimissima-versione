@@ -63,7 +63,7 @@ function renderCurveSvg(
   c: CurveData,
   idx: number,
   sw: number,
-  renderProfile: RenderProfile = 'diagnostic',
+  renderProfile: RenderProfile = 'technical',
   viewName = 'FRONT',
   onSelectCurve?: (explainId: string) => void
 ) {
@@ -235,27 +235,11 @@ function renderCurveSvg(
   );
 }
 
-function derivePreviewStatusLabel(view: WireView): { label: string; toneClass: string } {
-  const qr = view.quality_report;
-  const vs = view.validation_status ?? qr?.validationStatus;
-  const isFallback = qr?.mode === 'FALLBACK' || (qr && qr.backend !== 'OCCT' && view.quality === 'exact');
-  if (view.quality === 'preview') {
-    return { label: 'PREVIEW · MESH', toneClass: 'text-amber-600' };
-  }
-  if (isFallback) {
-    return { label: 'FALLBACK · MESH', toneClass: 'text-amber-700' };
-  }
-  if (vs === 'FAIL' || vs === 'INCONCLUSIVE') {
-    return { label: `ESATTA · OCCT (${vs})`, toneClass: 'text-amber-700' };
-  }
-  return { label: 'ESATTA · OCCT', toneClass: 'text-emerald-600' };
-}
-
 export function FrontPreviewPanel({
   view,
   title,
   compact = false,
-  renderProfile = 'diagnostic',
+  renderProfile = 'technical',
   onSelectCurve,
 }: FrontPreviewPanelProps & { compact?: boolean }) {
   if (!view || view.curves.length === 0) {
@@ -266,7 +250,6 @@ export function FrontPreviewPanel({
     );
   }
 
-  const statusInfo = derivePreviewStatusLabel(view);
   const pts = [
     ...view.curves.flatMap((c) => c.points),
     ...view.drafting.flatMap((d) => d.points),
@@ -290,7 +273,6 @@ export function FrontPreviewPanel({
       {!compact && (
         <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
           <span>{title ?? (view.quality === 'preview' ? 'Anteprima FRONT' : 'Proiezione FRONT Esatta')}</span>
-          <span className={statusInfo.toneClass}>{statusInfo.label}</span>
         </div>
       )}
       {view.section_topology && !view.section_topology.valid && (

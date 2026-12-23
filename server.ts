@@ -116,15 +116,18 @@ export function createOrthoLearnApp(rootDir = ROOT) {
     next(err);
   });
 
+  const maxUploadBytes = Math.floor((MAX_BASE64_BYTES * 3) / 4);
+
   app.get('/api/v2/health', async (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try {
       const health = await getCadBackendHealth();
-      res.status(health.status === 'UNAVAILABLE' ? 503 : 200).json(health);
+      res.status(health.status === 'UNAVAILABLE' ? 503 : 200).json({ ...health, max_upload_bytes: maxUploadBytes });
     } catch (err) {
       res.status(503).json({
         api_version: 'v2',
         status: 'UNAVAILABLE',
+        max_upload_bytes: maxUploadBytes,
         message: err instanceof Error ? err.message : 'Health probe failed',
       });
     }
@@ -132,6 +135,7 @@ export function createOrthoLearnApp(rootDir = ROOT) {
 
   app.get('/api/v2/samples', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Max-Upload-Bytes', String(maxUploadBytes));
     try {
       const manifestPath = path.join(rootDir, 'validation', 'manifest.json');
       const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

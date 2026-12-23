@@ -1,17 +1,38 @@
-import type { CuttingAnnotation, Vec2, ViewKind, WireView } from './types.ts';
-import { dot3, sub3, rotateVecAroundAxis } from './frames.ts';
+import type { CuttingAnnotation, TeachingFrame, Vec2, Vec3, ViewKind, WireView } from './types.ts';
+import { add3, dot3, rotateVecAroundAxis, sub3 } from './frames.ts';
+import { computeSectionTrace } from './sectioning/sectionPlaneBuilder.ts';
+import { computeConcurrentTraceOnView } from './sectioning/concurrentEngine.ts';
+import type {
+  ConcurrentSectionDefinitionV2,
+  ParametricSectionDefinition,
+} from './sectioning/referenceTypes.ts';
 
 export interface SectionSpecInput {
   view: ViewKind;
   offset_mm?: number;
   swing_deg?: number;
   label?: string;
+  parametric?: ParametricSectionDefinition;
+  concurrent?: ConcurrentSectionDefinitionV2;
+}
+
+function dirTeachingToWorld(v: Vec3, teaching: TeachingFrame): Vec3 {
+  return [
+    v[0] * teaching.x_axis[0] + v[1] * teaching.y_axis[0] + v[2] * teaching.z_axis[0],
+    v[0] * teaching.x_axis[1] + v[1] * teaching.y_axis[1] + v[2] * teaching.z_axis[1],
+    v[0] * teaching.x_axis[2] + v[1] * teaching.y_axis[2] + v[2] * teaching.z_axis[2],
+  ];
+}
+
+function ptTeachingToWorld(p: Vec3, teaching: TeachingFrame): Vec3 {
+  return add3(teaching.origin, dirTeachingToWorld(p, teaching));
 }
 
 export function cuttingAnnotations(
   views: WireView[],
   sections: SectionSpecInput[],
-  targetNames?: string[]
+  targetNames?: string[],
+  teaching?: TeachingFrame
 ): Record<string, CuttingAnnotation[]> {
   const byName = new Map<string, WireView>();
   for (const v of views) byName.set(v.name, v);
@@ -20,6 +41,82 @@ export function cuttingAnnotations(
   for (const v of views) annotations[v.name] = [];
 
   for (const section of sections) {
+    // 1) Concurrent V2 (3-reference two-ray trace on compatible parent view)
+    if (section.concurrent && teaching) {
+      const cDef = section.concurrent;
+      const parentName = cDef.parentViewId;
+      if (targetNames && !targetNames.includes(parentName)) continue;
+      const target = byName.get(parentName);
+      if (!target) continue;
+      const worldDef: ConcurrentSectionDefinitionV2 = {
+        ...cDef,
+        axisOrigin: ptTeachingToWorld(cDef.axisOrigin, teaching),
+        axisDirection: dirTeachingToWorld(cDef.axisDirection, teaching),
+        firstPlane: {
+          ...cDef.firstPlane,
+          origin: ptTeachingToWorld(cDef.firstPlane.origin, teaching),
+          axisDirection: dirTeachingToWorld(cDef.firstPlane.axisDirection, teaching),
+          radialDirection: dirTeachingToWorld(cDef.firstPlane.radialDirection, teaching),
+          normal: dirTeachingToWorld(cDef.firstPlane.normal, teaching),
+          observationDirection: dirTeachingToWorld(cDef.firstPlane.observationDirection, teaching),
+          referencePoint: ptTeachingToWorld(cDef.firstPlane.referencePoint, teaching),
+        },
+        secondPlane: {
+          ...cDef.secondPlane,
+          origin: ptTeachingToWorld(cDef.secondPlane.origin, teaching),
+          axisDirection: dirTeachingToWorld(cDef.secondPlane.axisDirection, teaching),
+          radialDirection: dirTeachingToWorld(cDef.secondPlane.radialDirection, teaching),
+          normal: dirTeachingToWorld(cDef.secondPlane.normal, teaching),
+          observationDirection: dirTeachingToWorld(cDef.secondPlane.observationDirection, teaching),
+          referencePoint: ptTeachingToWorld(cDef.secondPlane.referencePoint, teaching),
+        },
+      };
+      const legs = computeConcurrentTraceOnView(worldDef, target);
+      for (const leg of legs) {
+        annotations[parentName].push({
+          kind: 'CUTTING_PLANE',
+          points: leg.points,
+          direction: leg.direction,
+          label: section.label ?? cDef.label,
+          section_view: parentName,
+          depth_mm: 0,
+          bent_group_id: leg.bentGroupId,
+          is_bent_vertex_at_start: leg.isVertexAtStart,
+          is_bent_vertex_at_end: false,
+          show_start_arrow: false,
+          show_end_arrow: leg.showEndArrow,
+        });
+      }
+      continue;
+    }
+
+    // 2) Parametric single-plane section trace
+    if (section.parametric && teaching) {
+      const pDef = section.parametric;
+      const trace = computeSectionTrace({
+        views: targetNames ? views.filter((v) => targetNames.includes(v.name)) : views,
+        planeOriginWorld: ptTeachingToWorld(pDef.planeOrigin, teaching),
+        planeNormalWorld: dirTeachingToWorld(pDef.planeNormal, teaching),
+        observationDirectionWorld: dirTeachingToWorld(pDef.observationDirection, teaching),
+        label: section.label ?? pDef.label,
+        preferredParentView: pDef.parentViewId ?? section.view,
+      });
+      if (trace.parentView && trace.points && trace.direction) {
+        annotations[trace.parentView].push({
+          kind: 'CUTTING_PLANE',
+          points: trace.points,
+          direction: trace.direction,
+          label: section.label ?? pDef.label,
+          section_view: trace.parentView,
+          depth_mm: 0,
+          show_start_arrow: pDef.showArrows,
+          show_end_arrow: pDef.showArrows,
+        });
+      }
+      continue;
+    }
+
+    // 3) Legacy canonical view + offset / swing_deg trace
     const source = byName.get(section.view);
     if (!source) continue;
     const frame = source.frame;
@@ -31,7 +128,7 @@ export function cuttingAnnotations(
       if (targetNames && !targetNames.includes(name)) continue;
       const target = byName.get(name);
       if (!target || Math.abs(dot3(normal, target.frame.view_direction)) > 1e-8) continue;
-      if(section.swing_deg && Math.abs(dot3(frame.up,target.frame.view_direction))<.99999) continue;
+      if (section.swing_deg && Math.abs(dot3(frame.up, target.frame.view_direction)) < 0.99999) continue;
       const points = target.curves.flatMap((c) => c.points);
       if (points.length === 0) continue;
 

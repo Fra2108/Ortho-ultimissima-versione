@@ -3,7 +3,10 @@ import initOC from 'replicad-opencascadejs';
 import type {
   Accuracy,
   Bounds6,
+  CadDisplayEdge3D,
+  CadDisplayEdgeKind,
   Curve2D,
+  DisplayGeometryReport,
   FeatureRecord,
   MeshData,
   MeshFaceInfo,
@@ -2030,7 +2033,40 @@ async function handleSection(payload: {
     false
   );
 
-  // Release temporary cutShape immediately after extracting mesh/loops/HLR
+  const secDisplay =
+    secPositions.length > 0
+      ? extractDisplayEdges3D(oc, cutShape, teaching, Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1))
+      : null;
+  if (secDisplay) {
+    const capFaceIds = new Set(secFaces.filter((f) => f.is_cap).map((f) => f.id));
+    if (capFaceIds.size > 0) {
+      let delta = 0;
+      const counts = { ...secDisplay.report.countsByKind };
+      for (const e of secDisplay.edges) {
+        if (
+          e.sourceFaceIds.some((fid) => capFaceIds.has(fid)) &&
+          e.kind !== 'DEGENERATE' &&
+          e.kind !== 'INTERNAL_SPLIT' &&
+          e.kind !== 'PERIODIC_SEAM'
+        ) {
+          counts[e.kind] = Math.max(0, (counts[e.kind] ?? 0) - 1);
+          if (counts[e.kind] === 0) delete counts[e.kind];
+          e.kind = 'SECTION_BOUNDARY';
+          e.visibleByDefault = true;
+          counts.SECTION_BOUNDARY = (counts.SECTION_BOUNDARY ?? 0) + 1;
+          delta++;
+        }
+      }
+      if (delta > 0) {
+        secDisplay.report.countsByKind = counts;
+        secDisplay.report.displayedStaticEdgeCount = secDisplay.edges.filter(
+          (e) => e.visibleByDefault && e.points.length >= 2
+        ).length;
+      }
+    }
+  }
+
+  // Release temporary cutShape immediately after extracting mesh/loops/HLR/display edges
   safeDelete(cutShape);
 
   const sectionMesh: MeshData =
@@ -2052,6 +2088,9 @@ async function handleSection(payload: {
           faces: secFaces,
           bounds: [minX, minY, minZ, maxX, maxY, maxZ],
           deflection_mm: cutExtracted.rawMesh.deflectionMm ?? 0.12,
+          ...(secDisplay
+            ? { display_edges: secDisplay.edges, display_geometry_report: secDisplay.report }
+            : {}),
         };
 
   if (capFacesCount === 0) {
@@ -2642,6 +2681,19 @@ async function handleDisplayMesh(payload: { handleId: string; teaching: Teaching
     });
   }
 
+  const maxDim = Math.max(
+    raw.bounds[3] - raw.bounds[0],
+    raw.bounds[4] - raw.bounds[1],
+    raw.bounds[5] - raw.bounds[2],
+    1
+  );
+  const { edges: displayEdges, report: displayReport } = extractDisplayEdges3D(
+    oc,
+    entry.shape,
+    payload.teaching,
+    maxDim
+  );
+
   return {
     coordinate_frame: 'TEACHING_FRAME',
     units: 'mm',
@@ -2650,6 +2702,698 @@ async function handleDisplayMesh(payload: { handleId: string; teaching: Teaching
     faces,
     bounds: [minX, minY, minZ, maxX, maxY, maxZ],
     deflection_mm: raw.deflectionMm ?? 0.12,
+    display_edges: displayEdges,
+    display_geometry_report: displayReport,
+  };
+}
+
+/**
+ * Extracts unique topological TopoDS_Edge entries from an OCCT shape,
+ * classifies each edge into an exclusive primary CadDisplayEdgeKind
+ * (sharp convex/concave/unclassified, free boundary, G1 tangent, G2 smooth,
+ * periodic seam, degenerate, internal split, non-manifold, unknown),
+ * and discretizes each curve analytically into the active TeachingFrame.
+ */
+function extractDisplayEdges3D(
+  oc: any,
+  shape: any,
+  teaching: TeachingFrame,
+  maxDim: number
+): { edges: CadDisplayEdge3D[]; report: DisplayGeometryReport } {
+  const tExtract0 = performance.now();
+  const warnings: string[] = [];
+  const fallbackReasons: string[] = [];
+
+  interface DisplayFaceRec {
+    fid: number;
+    solidId: number;
+    face: any;
+    surfType: string;
+    surfObj: any | null;
+  }
+  interface DisplayEdgeAccum {
+    edgeShape: any;
+    curveType: CadDisplayEdge3D['curveType'];
+    adjFaces: Array<{ fid: number; face: any; surfType: string; reversed: boolean }>;
+    solidIds: Set<number>;
+  }
+
+  const seenFaces: DisplayFaceRec[] = [];
+  const edgeAccum: DisplayEdgeAccum[] = [];
+  const safeSurfType = (f: any): string => {
+    const s = new oc.BRepAdaptor_Surface(f, true);
+    try {
+      const st = s.GetType();
+      const S = oc.GeomAbs_SurfaceType;
+      if (st === S.GeomAbs_Plane) return 'PLANE';
+      if (st === S.GeomAbs_Cylinder) return 'CYLINDER';
+      if (st === S.GeomAbs_Cone) return 'CONE';
+      if (st === S.GeomAbs_Sphere) return 'SPHERE';
+      if (st === S.GeomAbs_Torus) return 'TORUS';
+      if (st === S.GeomAbs_BezierSurface) return 'BEZIER_SURFACE';
+      if (st === S.GeomAbs_BSplineSurface) return 'BSPLINE_SURFACE';
+      return 'OTHER';
+    } catch {
+      return 'OTHER';
+    } finally {
+      safeDelete(s);
+    }
+  };
+
+  const mapCurveKind = (ct: any): CadDisplayEdge3D['curveType'] => {
+    const C = oc.GeomAbs_CurveType;
+    if (ct === C.GeomAbs_Line) return 'LINE';
+    if (ct === C.GeomAbs_Circle) return 'CIRCLE';
+    if (ct === C.GeomAbs_Ellipse) return 'ELLIPSE';
+    if (ct === C.GeomAbs_BezierCurve) return 'BEZIER';
+    if (ct === C.GeomAbs_BSplineCurve) return 'BSPLINE';
+    return 'OTHER';
+  };
+
+  // Traverse solids (or fallback to shape itself as solid 0) to keep component/solid provenance distinct
+  const solidShapes: Array<{ solidId: number; shape: any; owned: boolean }> = [];
+  const solExp = new oc.TopExp_Explorer(
+    shape,
+    oc.TopAbs_ShapeEnum.TopAbs_SOLID,
+    oc.TopAbs_ShapeEnum.TopAbs_SHAPE
+  );
+  try {
+    let sid = 0;
+    while (solExp.More()) {
+      solidShapes.push({ solidId: sid++, shape: oc.TopoDS.Solid(solExp.Current()), owned: true });
+      solExp.Next();
+    }
+  } finally {
+    safeDelete(solExp);
+  }
+  if (solidShapes.length === 0) {
+    solidShapes.push({ solidId: 0, shape, owned: false });
+  }
+
+  try {
+    for (const sol of solidShapes) {
+      const fExp = new oc.TopExp_Explorer(
+        sol.shape,
+        oc.TopAbs_ShapeEnum.TopAbs_FACE,
+        oc.TopAbs_ShapeEnum.TopAbs_SHAPE
+      );
+      try {
+        while (fExp.More()) {
+          const f = oc.TopoDS.Face(fExp.Current());
+          let fDup = false;
+          for (const prev of seenFaces) {
+            if (f.IsSame(prev.face)) {
+              fDup = true;
+              break;
+            }
+          }
+          if (fDup) {
+            safeDelete(f);
+            fExp.Next();
+            continue;
+          }
+          const fid = seenFaces.length;
+          const surfType = safeSurfType(f);
+          seenFaces.push({ fid, solidId: sol.solidId, face: f, surfType, surfObj: null });
+
+          const eExp = new oc.TopExp_Explorer(
+            f,
+            oc.TopAbs_ShapeEnum.TopAbs_EDGE,
+            oc.TopAbs_ShapeEnum.TopAbs_SHAPE
+          );
+          try {
+            while (eExp.More()) {
+              const e = oc.TopoDS.Edge(eExp.Current());
+              let found: DisplayEdgeAccum | null = null;
+              for (const acc of edgeAccum) {
+                if (e.IsSame(acc.edgeShape)) {
+                  found = acc;
+                  break;
+                }
+              }
+              if (!found) {
+                let cType: CadDisplayEdge3D['curveType'] = 'OTHER';
+                try {
+                  const cur = new oc.BRepAdaptor_Curve(e);
+                  try {
+                    cType = mapCurveKind(cur.GetType());
+                  } finally {
+                    safeDelete(cur);
+                  }
+                } catch {
+                  // leave OTHER
+                }
+                found = { edgeShape: e, curveType: cType, adjFaces: [], solidIds: new Set([sol.solidId]) };
+                edgeAccum.push(found);
+              } else {
+                found.solidIds.add(sol.solidId);
+              }
+              // Keep unique face entries (seam edges appear twice with opposite orientations on the same face)
+              let alreadyFace = false;
+              let faceOccurrences = 0;
+              for (const af of found.adjFaces) {
+                if (af.fid === fid) {
+                  alreadyFace = true;
+                  faceOccurrences++;
+                }
+              }
+              const isRev = e.Orientation() === oc.TopAbs_Orientation.TopAbs_REVERSED;
+              if (!alreadyFace) {
+                found.adjFaces.push({ fid, face: f, surfType, reversed: isRev });
+              } else if (faceOccurrences === 1) {
+                // Record duplicate face occurrence so we can detect parametric seams reliably
+                found.adjFaces.push({ fid, face: f, surfType, reversed: isRev });
+              }
+              if (found.edgeShape !== e) safeDelete(e);
+              eExp.Next();
+            }
+          } finally {
+            safeDelete(eExp);
+          }
+          fExp.Next();
+        }
+      } finally {
+        safeDelete(fExp);
+      }
+    }
+  } finally {
+    for (const s of solidShapes) {
+      if (s.owned) safeDelete(s.shape);
+    }
+  }
+
+  const extractMs = Number((performance.now() - tExtract0).toFixed(2));
+  const tClassify0 = performance.now();
+
+  const countsByKind: Partial<Record<CadDisplayEdgeKind, number>> = {};
+  const bump = (k: CadDisplayEdgeKind) => {
+    countsByKind[k] = (countsByKind[k] ?? 0) + 1;
+  };
+
+  // Helper to evaluate outward oriented face normal & across-edge normal curvature at parameter t
+  const evalFaceNormalAndCurv = (
+    edgeShape: any,
+    face: any,
+    t: number,
+    edgeTangent: Vec3 | null
+  ): { normal: Vec3; curvAcross: number | null } | null => {
+    let c2d: any = null;
+    let gf: any = null;
+    let sAdapt: any = null;
+    try {
+      c2d = new oc.BRepAdaptor_Curve2d(edgeShape, face);
+      const uv = c2d.Value(t);
+      const u = Number(uv.X());
+      const v = Number(uv.Y());
+      safeDelete(uv);
+      if (!Number.isFinite(u) || !Number.isFinite(v)) return null;
+
+      gf = new oc.BRepGProp_Face(face);
+      const gp = new oc.gp_Pnt();
+      const gn = new oc.gp_Vec();
+      gf.Normal(u, v, gp, gn);
+      const nx = gn.X(), ny = gn.Y(), nz = gn.Z();
+      const nLen = Math.hypot(nx, ny, nz);
+      safeDelete(gp);
+      safeDelete(gn);
+      if (!(nLen > 1e-10) || !Number.isFinite(nLen)) return null;
+      const normal: Vec3 = [nx / nLen, ny / nLen, nz / nLen];
+
+      let curvAcross: number | null = null;
+      if (edgeTangent) {
+        const acRaw = cross3(normal, edgeTangent);
+        const acLen = norm3(acRaw);
+        if (acLen > 1e-6) {
+          const across: Vec3 = [acRaw[0] / acLen, acRaw[1] / acLen, acRaw[2] / acLen];
+          sAdapt = new oc.BRepAdaptor_Surface(face, true);
+          const uMin = Number(sAdapt.FirstUParameter());
+          const uMax = Number(sAdapt.LastUParameter());
+          const vMin = Number(sAdapt.FirstVParameter());
+          const vMax = Number(sAdapt.LastVParameter());
+          const du = Math.max(1e-5, Math.min(1e-3, (Number.isFinite(uMax - uMin) ? Math.abs(uMax - uMin) : 1) * 1e-3));
+          const dv = Math.max(1e-5, Math.min(1e-3, (Number.isFinite(vMax - vMin) ? Math.abs(vMax - vMin) : 1) * 1e-3));
+          const uP = Math.max(Number.isFinite(uMin) ? uMin : u - du, Math.min(Number.isFinite(uMax) ? uMax : u + du, u + du));
+          const vP = Math.max(Number.isFinite(vMin) ? vMin : v - dv, Math.min(Number.isFinite(vMax) ? vMax : v + dv, v + dv));
+          const pC = sAdapt.Value(u, v);
+          const pU = sAdapt.Value(uP, v);
+          const pV = sAdapt.Value(u, vP);
+          const dnu = uP - u || du;
+          const dnv = vP - v || dv;
+          const su: Vec3 = [(pU.X() - pC.X()) / dnu, (pU.Y() - pC.Y()) / dnu, (pU.Z() - pC.Z()) / dnu];
+          const sv: Vec3 = [(pV.X() - pC.X()) / dnv, (pV.Y() - pC.Y()) / dnv, (pV.Z() - pC.Z()) / dnv];
+          safeDelete(pC); safeDelete(pU); safeDelete(pV);
+          const gp1 = new oc.gp_Pnt(); const gnU = new oc.gp_Vec();
+          gf.Normal(uP, v, gp1, gnU);
+          const lU = Math.hypot(gnU.X(), gnU.Y(), gnU.Z());
+          const nU: Vec3 = lU > 1e-10 ? [gnU.X() / lU, gnU.Y() / lU, gnU.Z() / lU] : normal;
+          safeDelete(gp1); safeDelete(gnU);
+          const gp2 = new oc.gp_Pnt(); const gnV = new oc.gp_Vec();
+          gf.Normal(u, vP, gp2, gnV);
+          const lV = Math.hypot(gnV.X(), gnV.Y(), gnV.Z());
+          const nV: Vec3 = lV > 1e-10 ? [gnV.X() / lV, gnV.Y() / lV, gnV.Z() / lV] : normal;
+          safeDelete(gp2); safeDelete(gnV);
+          const g11 = dot3(su, su), g12 = dot3(su, sv), g22 = dot3(sv, sv);
+          const det = g11 * g22 - g12 * g12;
+          if (Math.abs(det) > 1e-12) {
+            const b1 = dot3(across, su), b2 = dot3(across, sv);
+            const au = (b1 * g22 - b2 * g12) / det;
+            const av = (g11 * b2 - g12 * b1) / det;
+            const dnU = sub3(nU, normal), dnV = sub3(nV, normal);
+            const dnAcross: Vec3 = [
+              (dnU[0] / dnu) * au + (dnV[0] / dnv) * av,
+              (dnU[1] / dnu) * au + (dnV[1] / dnv) * av,
+              (dnU[2] / dnu) * au + (dnV[2] / dnv) * av,
+            ];
+            curvAcross = -dot3(dnAcross, across);
+          }
+        }
+      }
+      return { normal, curvAcross };
+    } catch {
+      return null;
+    } finally {
+      safeDelete(c2d);
+      safeDelete(gf);
+      safeDelete(sAdapt);
+    }
+  };
+
+  const eMax = Math.max(0.015, maxDim * 0.0008);
+  const edges: CadDisplayEdge3D[] = [];
+  let classifyMsAcc = 0;
+  let discretizeMsAcc = 0;
+
+  try {
+    for (let idx = 0; idx < edgeAccum.length; idx++) {
+      const acc = edgeAccum[idx];
+      const tc0 = performance.now();
+
+      let isDegenerate = false;
+      try {
+        if (typeof oc.BRep_Tool.Degenerated === 'function') {
+          isDegenerate = Boolean(oc.BRep_Tool.Degenerated(acc.edgeShape));
+        }
+      } catch {
+        // continue
+      }
+
+      const uniqueFaceIds = Array.from(new Set(acc.adjFaces.map((a) => a.fid))).sort((a, b) => a - b);
+      const uniqueFaces = uniqueFaceIds.map((fid) => acc.adjFaces.find((a) => a.fid === fid)!);
+      const solidId = Math.min(...Array.from(acc.solidIds));
+
+      let isSeam = false;
+      if (uniqueFaces.length === 1) {
+        if (acc.adjFaces.length >= 2) {
+          isSeam = true;
+        } else {
+          try {
+            if (typeof oc.BRep_Tool.IsClosed === 'function') {
+              isSeam = Boolean(oc.BRep_Tool.IsClosed(acc.edgeShape, uniqueFaces[0].face));
+            }
+          } catch {
+            isSeam = false;
+          }
+        }
+      }
+
+      let cur: any = null;
+      let u0 = 0, u1 = 1;
+      let curveType: CadDisplayEdge3D['curveType'] = acc.curveType;
+      let closed = false;
+      let kind: CadDisplayEdgeKind = 'UNKNOWN';
+      let continuity: CadDisplayEdge3D['continuity'] = 'UNKNOWN';
+      let confidence: CadDisplayEdge3D['classificationConfidence'] = 'UNCERTAIN';
+      let maxNormalAngleDeg: number | undefined;
+      let curvatureJumpRel: number | undefined;
+
+      try {
+        cur = new oc.BRepAdaptor_Curve(acc.edgeShape);
+        u0 = Number(cur.FirstParameter());
+        u1 = Number(cur.LastParameter());
+        if (!Number.isFinite(u0) || !Number.isFinite(u1) || Math.abs(u1 - u0) <= 1e-9) {
+          isDegenerate = true;
+        }
+
+        if (isDegenerate) {
+          kind = 'DEGENERATE';
+          continuity = 'UNKNOWN';
+          confidence = 'CERTIFIED';
+        } else if (isSeam) {
+          kind = 'PERIODIC_SEAM';
+          continuity = 'G2';
+          confidence = 'CERTIFIED';
+          maxNormalAngleDeg = 0;
+          curvatureJumpRel = 0;
+        } else if (uniqueFaces.length > 2) {
+          kind = 'NON_MANIFOLD';
+          continuity = 'UNKNOWN';
+          confidence = 'UNCERTAIN';
+          warnings.push(`Spigolo non-manifold e_${idx} condiviso da ${uniqueFaces.length} facce.`);
+        } else if (uniqueFaces.length === 1) {
+          kind = 'FREE_BOUNDARY';
+          continuity = 'G0';
+          confidence = 'CERTIFIED';
+        } else if (uniqueFaces.length === 2) {
+          const fA = uniqueFaces[0];
+          const fB = uniqueFaces[1];
+          const stations =
+            fA.surfType === 'BSPLINE_SURFACE' || fB.surfType === 'BSPLINE_SURFACE' || curveType === 'BSPLINE'
+              ? [0.08, 0.25, 0.5, 0.75, 0.92]
+              : [0.15, 0.5, 0.85];
+
+          let maxAng = 0;
+          let maxJump = 0;
+          let validSt = 0;
+          let curvSt = 0;
+          let convVotes = 0;
+          let concVotes = 0;
+
+          for (const frac of stations) {
+            const t = u0 + (u1 - u0) * frac;
+            let eTan: Vec3 | null = null;
+            try {
+              const gp = new oc.gp_Pnt();
+              const gv = new oc.gp_Vec();
+              cur.D1(t, gp, gv);
+              const vl = Math.hypot(gv.X(), gv.Y(), gv.Z());
+              if (vl > 1e-9) eTan = [gv.X() / vl, gv.Y() / vl, gv.Z() / vl];
+              safeDelete(gp); safeDelete(gv);
+            } catch {
+              eTan = null;
+            }
+            const rA = evalFaceNormalAndCurv(acc.edgeShape, fA.face, t, eTan);
+            const rB = evalFaceNormalAndCurv(acc.edgeShape, fB.face, t, eTan);
+            if (!rA || !rB) {
+              validSt = 0;
+              break;
+            }
+            validSt++;
+            // Exact atan2 normal angle formula: theta(t) = atan2(||n1 x n2||, n1 . n2)
+            const cr = cross3(rA.normal, rB.normal);
+            const angDeg = (Math.atan2(norm3(cr), dot3(rA.normal, rB.normal)) * 180) / Math.PI;
+            if (angDeg > maxAng) maxAng = angDeg;
+
+            if (eTan && angDeg > 1.5) {
+              // Oriented convexity indicator along fA's coedge tangent:
+              // In OCCT, TopExp_Explorer(fA, TopAbs_EDGE) yields the edge with composed orientation
+              // keeping fA's interior to the left of (nA x tA), so (nA x nB) . tA > 0 is convex.
+              const edgeDirSign = fA.reversed ? -1 : 1;
+              const sVal = dot3(cr, eTan) * edgeDirSign;
+              if (sVal > 1e-3) convVotes++;
+              else if (sVal < -1e-3) concVotes++;
+            }
+
+            if (rA.curvAcross !== null && rB.curvAcross !== null) {
+              curvSt++;
+              const denom = Math.max(0.05, Math.abs(rA.curvAcross), Math.abs(rB.curvAcross));
+              const jump = Math.abs(rA.curvAcross - rB.curvAcross) / denom;
+              if (jump > maxJump) maxJump = jump;
+            }
+          }
+
+          if (validSt === 0) {
+            kind = 'UNKNOWN';
+            continuity = 'UNKNOWN';
+            confidence = 'UNCERTAIN';
+          } else {
+            maxNormalAngleDeg = Number(maxAng.toFixed(4));
+            if (curvSt > 0) curvatureJumpRel = Number(maxJump.toFixed(4));
+
+            if (fA.surfType === 'PLANE' && fB.surfType === 'PLANE' && maxAng <= 0.5) {
+              kind = 'INTERNAL_SPLIT';
+              continuity = 'G2';
+              confidence = 'CERTIFIED';
+            } else if (
+              maxAng <= 0.5 &&
+              fA.surfType === fB.surfType &&
+              (fA.surfType === 'CYLINDER' || fA.surfType === 'SPHERE' || fA.surfType === 'CONE') &&
+              (() => {
+                let sA: any = null;
+                let sB: any = null;
+                try {
+                  sA = new oc.BRepAdaptor_Surface(fA.face, false);
+                  sB = new oc.BRepAdaptor_Surface(fB.face, false);
+                  if (fA.surfType === 'CYLINDER') {
+                    const cA = sA.Cylinder();
+                    const cB = sB.Cylinder();
+                    const rA = Number(cA.Radius());
+                    const rB = Number(cB.Radius());
+                    const axA = cA.Axis();
+                    const axB = cB.Axis();
+                    const dA = axA.Direction();
+                    const dB = axB.Direction();
+                    const pA = axA.Location();
+                    const pB = axB.Location();
+                    const dirA: Vec3 = [dA.X(), dA.Y(), dA.Z()];
+                    const dirB: Vec3 = [dB.X(), dB.Y(), dB.Z()];
+                    const dp: Vec3 = [pB.X() - pA.X(), pB.Y() - pA.Y(), pB.Z() - pA.Z()];
+                    const perpDist = norm3(cross3(dp, dirA));
+                    const aligned = Math.abs(dot3(dirA, dirB)) > 0.9999;
+                    const same = Math.abs(rA - rB) <= Math.max(1e-3, Math.abs(rA) * 1e-4) && aligned && perpDist <= Math.max(1e-3, maxDim * 1e-4);
+                    safeDelete(cA); safeDelete(cB); safeDelete(axA); safeDelete(axB); safeDelete(dA); safeDelete(dB); safeDelete(pA); safeDelete(pB);
+                    return same;
+                  }
+                  if (fA.surfType === 'SPHERE') {
+                    const spA = sA.Sphere();
+                    const spB = sB.Sphere();
+                    const rA = Number(spA.Radius());
+                    const rB = Number(spB.Radius());
+                    const locA = spA.Location();
+                    const locB = spB.Location();
+                    const dist = Math.hypot(locB.X() - locA.X(), locB.Y() - locA.Y(), locB.Z() - locA.Z());
+                    safeDelete(spA); safeDelete(spB); safeDelete(locA); safeDelete(locB);
+                    return Math.abs(rA - rB) <= Math.max(1e-3, Math.abs(rA) * 1e-4) && dist <= Math.max(1e-3, maxDim * 1e-4);
+                  }
+                  if (fA.surfType === 'CONE') {
+                    const cnA = sA.Cone();
+                    const cnB = sB.Cone();
+                    const angA = Number(cnA.SemiAngle());
+                    const angB = Number(cnB.SemiAngle());
+                    const apA = cnA.Apex();
+                    const apB = cnB.Apex();
+                    const axA = cnA.Axis();
+                    const axB = cnB.Axis();
+                    const dA = axA.Direction();
+                    const dB = axB.Direction();
+                    const dist = Math.hypot(apB.X() - apA.X(), apB.Y() - apA.Y(), apB.Z() - apA.Z());
+                    const aligned = Math.abs(dA.X() * dB.X() + dA.Y() * dB.Y() + dA.Z() * dB.Z()) > 0.9999;
+                    safeDelete(cnA); safeDelete(cnB); safeDelete(apA); safeDelete(apB); safeDelete(axA); safeDelete(axB); safeDelete(dA); safeDelete(dB);
+                    return Math.abs(angA - angB) <= 1e-4 && aligned && dist <= Math.max(1e-3, maxDim * 1e-4);
+                  }
+                  return false;
+                } catch {
+                  return false;
+                } finally {
+                  safeDelete(sA);
+                  safeDelete(sB);
+                }
+              })()
+            ) {
+              kind = 'INTERNAL_SPLIT';
+              continuity = 'G2';
+              confidence = 'CERTIFIED';
+            } else if (maxAng > 1.5) {
+              // Sharp crease (preserves chamfers even well below 22 deg!)
+              continuity = 'G0';
+              confidence = 'CERTIFIED';
+              if (convVotes > 0 && concVotes === 0) kind = 'SHARP_CONVEX';
+              else if (concVotes > 0 && convVotes === 0) kind = 'SHARP_CONCAVE';
+              else kind = 'SHARP_UNCLASSIFIED';
+            } else if (maxAng > 0.75) {
+              kind = 'UNKNOWN';
+              continuity = 'UNKNOWN';
+              confidence = 'UNCERTAIN';
+            } else if (
+              curvSt >= Math.ceil(validSt * 0.6) &&
+              maxJump <= 0.08
+            ) {
+              const sameAnalyticSplit =
+                fA.surfType === fB.surfType &&
+                (fA.surfType === 'CYLINDER' || fA.surfType === 'CONE' || fA.surfType === 'SPHERE' || fA.surfType === 'TORUS');
+              kind = sameAnalyticSplit ? 'INTERNAL_SPLIT' : 'SMOOTH_G2';
+              continuity = 'G2';
+              confidence = 'CERTIFIED';
+            } else {
+              kind = 'TANGENT_G1';
+              continuity = 'G1';
+              confidence = curvSt > 0 ? 'CERTIFIED' : 'ESTIMATED';
+            }
+          }
+        }
+
+        classifyMsAcc += performance.now() - tc0;
+        const td0 = performance.now();
+
+        // Adaptive analytic discretization into TEACHING_FRAME
+        const pts: Vec3[] = [];
+        const pushParam = (u: number) => {
+          const gp = cur.Value(u);
+          pts.push(worldToTeaching([gp.X(), gp.Y(), gp.Z()], teaching));
+          safeDelete(gp);
+        };
+
+        if (!isDegenerate) {
+          if (curveType === 'LINE') {
+            pushParam(u0);
+            pushParam(u1);
+          } else if (curveType === 'CIRCLE') {
+            let rad = 10;
+            try {
+              const circ = cur.Circle();
+              rad = Math.max(0.05, Number(circ.Radius()));
+              safeDelete(circ);
+            } catch {
+              rad = 10;
+            }
+            const span = Math.abs(u1 - u0);
+            closed = Math.abs(span - Math.PI * 2) < 1e-3;
+            if (!closed) curveType = 'ARC';
+            const ratio = Math.min(0.5, Math.max(1e-5, eMax / rad));
+            const dTheta = 2 * Math.acos(1 - ratio);
+            const minSeg = closed ? 24 : 6;
+            const n = Math.min(96, Math.max(minSeg, Math.ceil(span / Math.max(0.03, dTheta))));
+            for (let s = 0; s <= n; s++) {
+              pushParam(u0 + ((u1 - u0) * s) / n);
+            }
+          } else if (curveType === 'ELLIPSE') {
+            const span = Math.abs(u1 - u0);
+            closed = Math.abs(span - Math.PI * 2) < 1e-3;
+            const n = Math.min(96, Math.max(closed ? 32 : 12, Math.ceil((span / (Math.PI * 2)) * 64)));
+            for (let s = 0; s <= n; s++) {
+              pushParam(u0 + ((u1 - u0) * s) / n);
+            }
+          } else {
+            // Adaptive recursive subdivision by chord error & tangent angle for BEZIER/BSPLINE/OTHER
+            const evalP = (u: number): Vec3 => {
+              const gp = cur.Value(u);
+              const p = worldToTeaching([gp.X(), gp.Y(), gp.Z()], teaching);
+              safeDelete(gp);
+              return p;
+            };
+            const baseN = 8;
+            const maxDepth = 4;
+            const maxPts = 128;
+            const subdiv = (ua: number, pa: Vec3, ub: number, pb: Vec3, depth: number) => {
+              if (depth >= maxDepth || pts.length >= maxPts) {
+                pts.push(pb);
+                return;
+              }
+              const um = 0.5 * (ua + ub);
+              const pm = evalP(um);
+              const ab = sub3(pb, pa);
+              const abLen = norm3(ab);
+              let err = 0;
+              if (abLen > 1e-6) {
+                const am = sub3(pm, pa);
+                err = norm3(cross3(am, ab)) / abLen;
+              }
+              if (err > eMax * 1.25) {
+                subdiv(ua, pa, um, pm, depth + 1);
+                subdiv(um, pm, ub, pb, depth + 1);
+              } else {
+                pts.push(pm, pb);
+              }
+            };
+            let prevU = u0;
+            let prevP = evalP(u0);
+            pts.push(prevP);
+            for (let s = 1; s <= baseN; s++) {
+              const u = u0 + ((u1 - u0) * s) / baseN;
+              const p = evalP(u);
+              subdiv(prevU, prevP, u, p, 0);
+              prevU = u;
+              prevP = p;
+            }
+            if (pts.length >= 2) {
+              const first = pts[0];
+              const last = pts[pts.length - 1];
+              if (norm3(sub3(last, first)) < Math.max(0.02, maxDim * 1e-4)) closed = true;
+            }
+          }
+        }
+
+        discretizeMsAcc += performance.now() - td0;
+
+        if (!closed && pts.length >= 2) {
+          const first = pts[0];
+          const last = pts[pts.length - 1];
+          if (norm3(sub3(last, first)) < 1e-4 && pts.length > 2) closed = true;
+        }
+
+        const visibleByDefault =
+          kind === 'SHARP_CONVEX' ||
+          kind === 'SHARP_CONCAVE' ||
+          kind === 'SHARP_UNCLASSIFIED' ||
+          kind === 'FREE_BOUNDARY' ||
+          kind === 'NON_MANIFOLD' ||
+          kind === 'UNKNOWN';
+
+        bump(kind);
+        edges.push({
+          id: `e_${solidId}_${idx}`,
+          sourceEdgeId: `edge:${idx}`,
+          sourceFaceIds: uniqueFaceIds,
+          sourceSolidId: solidId,
+          componentId: solidId,
+          kind,
+          curveType,
+          continuity,
+          parameterRange: [Number(u0.toFixed(6)), Number(u1.toFixed(6))],
+          points: pts,
+          closed,
+          degenerate: isDegenerate,
+          periodicSeam: isSeam,
+          visibleByDefault,
+          provenance: 'OCCT_BREP',
+          classificationConfidence: confidence,
+          ...(maxNormalAngleDeg !== undefined ? { maxNormalAngleDeg } : {}),
+          ...(curvatureJumpRel !== undefined ? { curvatureJumpRel } : {}),
+        });
+      } catch {
+        bump('UNKNOWN');
+        warnings.push(`Impossibile valutare la curva dello spigolo e_${idx}.`);
+        edges.push({
+          id: `e_${solidId}_${idx}`,
+          sourceEdgeId: `edge:${idx}`,
+          sourceFaceIds: uniqueFaceIds,
+          sourceSolidId: solidId,
+          componentId: solidId,
+          kind: 'UNKNOWN',
+          curveType: acc.curveType,
+          continuity: 'UNKNOWN',
+          parameterRange: [0, 0],
+          points: [],
+          closed: false,
+          degenerate: true,
+          periodicSeam: false,
+          visibleByDefault: false,
+          provenance: 'OCCT_BREP',
+          classificationConfidence: 'UNCERTAIN',
+        });
+      } finally {
+        safeDelete(cur);
+      }
+    }
+  } finally {
+    for (const acc of edgeAccum) safeDelete(acc.edgeShape);
+    for (const f of seenFaces) safeDelete(f.face);
+  }
+
+  const displayedStaticEdgeCount = edges.filter((e) => e.visibleByDefault && e.points.length >= 2).length;
+  return {
+    edges,
+    report: {
+      backend: 'OCCT_BREP',
+      topologicalEdgeCount: edges.length,
+      countsByKind,
+      displayedStaticEdgeCount,
+      silhouetteSegmentCount: 0,
+      extractMs,
+      classifyMs: Number(classifyMsAcc.toFixed(2)),
+      discretizeMs: Number(discretizeMsAcc.toFixed(2)),
+      warnings,
+      fallbackReasons,
+    },
   };
 }
 
