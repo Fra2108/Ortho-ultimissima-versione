@@ -2355,7 +2355,11 @@ export function CadViewport({
         className={`h-full w-full ${facePickMode ? 'cursor-crosshair' : ''}`}
       />
       {onSelectCameraPreset && (
-        <div className="pointer-events-none absolute top-3 right-3 z-20">
+        <div
+          className={`pointer-events-none absolute top-3 z-20 transition-[right] duration-200 ${
+            sectionToolOpen ? 'right-[356px]' : 'right-3'
+          }`}
+        >
           <OrientationGizmo
             basis={gizmoState.basis}
             activePreset={gizmoState.activePreset}

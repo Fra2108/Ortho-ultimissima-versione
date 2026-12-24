@@ -9,6 +9,12 @@ import type {
   Vec3,
   ViewKind,
 } from '../types';
+import {
+  deriveSectionTolerances,
+  resolveConcurrentPlanes,
+  v3Dot,
+  type SimpleViewFrame,
+} from '../../../shared/sectionCore';
 
 export const EPS_NORM = 1e-12;
 export const ANGLE_TOL_RAD = (0.35 * Math.PI) / 180; // ~0.35 deg
@@ -211,7 +217,8 @@ export function buildPlaneFromAxisAndAngle(opts: {
   hatchSpacingMm?: number;
   showHiddenEdges?: boolean;
   viewRotation2DDeg?: 0 | 90 | 180 | 270;
-  stepOffsetMm?: number;
+  offsetMm?: number;
+  offsetAsBaseConfirmed?: boolean;
 }): ParametricSectionDefinition {
   const k = norm3(opts.axis.direction);
   const n0 = computeDeterministicInitialNormal(k);
@@ -221,7 +228,7 @@ export function buildPlaneFromAxisAndAngle(opts: {
   const obsDir = retainedSide === 'POSITIVE' ? nRot : negate3(nRot);
   const localV = k;
   const localU = norm3(cross3(localV, nRot));
-  const offset = opts.stepOffsetMm ?? 0;
+  const offset = opts.offsetMm ?? 0;
   const planeOrigin = offset !== 0 ? add3(opts.axis.origin, scale3(nRot, offset)) : [...opts.axis.origin] as Vec3;
 
   return {
@@ -243,7 +250,8 @@ export function buildPlaneFromAxisAndAngle(opts: {
     hatchSpacingMm: opts.hatchSpacingMm ?? 3,
     showHiddenEdges: opts.showHiddenEdges ?? false,
     viewRotation2DDeg: opts.viewRotation2DDeg ?? 0,
-    stepOffsetMm: offset !== 0 ? offset : undefined,
+    offsetMm: offset !== 0 ? offset : undefined,
+    offsetAsBaseConfirmed: opts.offsetAsBaseConfirmed,
     valid: true,
   };
 }
@@ -339,35 +347,14 @@ export function computeUnfoldingAngleDeg(u1: Vec3, u2: Vec3, axisDir: Vec3): num
   return (Math.atan2(dot3(k, cross3(a, b)), dot3(a, b)) * 180) / Math.PI;
 }
 
-function getRadialFromReference(
-  axisOrigin: Vec3,
-  axisDir: Vec3,
-  ref: ReferenceAxis3D,
-  epsL: number
-): { ok: boolean; radial: Vec3; refPoint: Vec3; radialDist: number; message?: string } {
-  const k = norm3(axisDir);
-  const refPt = ref.referencePoint
-    ? [...ref.referencePoint] as Vec3
-    : ([
-        (ref.displayStart[0] + ref.displayEnd[0]) * 0.5,
-        (ref.displayStart[1] + ref.displayEnd[1]) * 0.5,
-        (ref.displayStart[2] + ref.displayEnd[2]) * 0.5,
-      ] as Vec3);
-
-  const v = sub3(refPt, axisOrigin);
-  const perp = sub3(v, scale3(k, dot3(v, k)));
-  const dist = len3(perp);
-  if (dist <= epsL) {
-    return {
-      ok: false,
-      radial: [1, 0, 0],
-      refPoint: refPt,
-      radialDist: dist,
-      message: 'Il riferimento scelto è coincidente con l’asse comune. Scegli un foro o un asse periferico distinto.',
-    };
-  }
-  return { ok: true, radial: scale3(perp, 1 / dist), refPoint: refPt, radialDist: dist };
-}
+const CANONICAL_VIEW_FRAMES: Array<{ id: ViewKind; frame: SimpleViewFrame }> = [
+  { id: 'TOP', frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, -1], view_direction: [0, -1, 0] } },
+  { id: 'FRONT', frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], view_direction: [0, 0, -1] } },
+  { id: 'RIGHT', frame: { origin: [0, 0, 0], right: [0, 0, -1], up: [0, 1, 0], view_direction: [-1, 0, 0] } },
+  { id: 'LEFT', frame: { origin: [0, 0, 0], right: [0, 0, 1], up: [0, 1, 0], view_direction: [1, 0, 0] } },
+  { id: 'REAR', frame: { origin: [0, 0, 0], right: [-1, 0, 0], up: [0, 1, 0], view_direction: [0, 0, 1] } },
+  { id: 'BOTTOM', frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], view_direction: [0, 1, 0] } },
+];
 
 export function buildConcurrentSectionFromAxes(opts: {
   id: string;
@@ -376,25 +363,30 @@ export function buildConcurrentSectionFromAxes(opts: {
   firstRef: ReferenceAxis3D;
   secondRef: ReferenceAxis3D;
   bounds: Bounds6;
-  fixedPlane?: 'FIRST' | 'SECOND';
+  fixedPlane?: 'AUTO' | 'FIRST' | 'SECOND';
+  prevFixedId?: 'FIRST' | 'SECOND' | null;
   removedSector?: 'MINOR' | 'MAJOR';
+  parentViewId?: ViewKind;
+  parentViewFrame?: SimpleViewFrame | null;
   hatchAngleDeg?: number;
   hatchSpacingMm?: number;
   showHiddenEdges?: boolean;
-}): { definition: ConcurrentSectionDefinitionV2 | null; error?: string } {
-  const epsL = deriveLinearTolMm(opts.bounds);
+}): { definition: ConcurrentSectionDefinitionV2 | null; error?: string; errorCode?: string } {
+  const tol = deriveSectionTolerances(opts.bounds);
   const axisOrigin = [...opts.commonAxis.origin] as Vec3;
   const k = norm3(opts.commonAxis.direction);
 
   if (opts.firstRef.id === opts.commonAxis.id || opts.secondRef.id === opts.commonAxis.id) {
     return {
       definition: null,
+      errorCode: 'COINCIDENT_AXIS',
       error: 'I riferimenti periferici devono essere distinti dall’asse comune di concorrenza.',
     };
   }
   if (opts.firstRef.id === opts.secondRef.id) {
     return {
       definition: null,
+      errorCode: 'DUPLICATE_REF',
       error: 'Scegli due riferimenti periferici distinti per definire i due semipiani.',
     };
   }
@@ -402,86 +394,81 @@ export function buildConcurrentSectionFromAxes(opts: {
   const fixedPlane = opts.fixedPlane ?? 'FIRST';
   const removedSector = opts.removedSector ?? 'MINOR';
 
-  const leftRef = fixedPlane === 'FIRST' ? opts.firstRef : opts.secondRef;
-  const rightRef = fixedPlane === 'FIRST' ? opts.secondRef : opts.firstRef;
+  // Never use displayStart/displayEnd overhang midpoint as geometric reference!
+  const toPeripheral = (ref: ReferenceAxis3D) => ({
+    kind: 'AXIS' as const,
+    axis: {
+      id: ref.id,
+      origin: ref.origin,
+      direction: ref.direction,
+      ...(ref.referencePoint ? { sidePoint: ref.referencePoint } : {}),
+    },
+  });
 
-  const r1 = getRadialFromReference(axisOrigin, k, leftRef, epsL);
-  if (!r1.ok) return { definition: null, error: r1.message };
-  const r2 = getRadialFromReference(axisOrigin, k, rightRef, epsL);
-  if (!r2.ok) return { definition: null, error: r2.message };
+  // Strict view compatibility: prefer requested parent view, else first strictly compatible canonical view
+  const requestedView = opts.parentViewId
+    ? CANONICAL_VIEW_FRAMES.find((v) => v.id === opts.parentViewId)
+    : undefined;
+  const parentArg = opts.parentViewFrame && opts.parentViewId
+    ? { id: opts.parentViewId, frame: opts.parentViewFrame }
+    : requestedView ?? null;
 
-  const u1 = r1.radial;
-  const u2 = r2.radial;
-
-  const ccwAngle = orientedAngleDegAroundAxis(u1, u2, k);
-  const isEquivalentToSinglePlane =
-    ccwAngle < 1.5 || Math.abs(ccwAngle - 180) < 1.5 || ccwAngle > 358.5;
-
-  // Choose included angle based on removedSector
-  const includedAngleDeg =
-    removedSector === 'MINOR'
-      ? Math.min(ccwAngle, 360 - ccwAngle)
-      : Math.max(ccwAngle, 360 - ccwAngle);
-
-  // Orientation normals: for each half-plane Σi = { C + s·ui + t·k | s >= 0 },
-  // ni = k × ui (pointing CCW around k).
-  const ccwIsMinor = ccwAngle <= 180;
-  const removeCCW = removedSector === 'MINOR' ? ccwIsMinor : !ccwIsMinor;
-
-  const n1Raw = norm3(cross3(k, u1));
-  const n2Raw = norm3(cross3(k, u2));
-  const obs1 = removeCCW ? negate3(n1Raw) : n1Raw;
-  const obs2 = removeCCW ? n2Raw : negate3(n2Raw);
-
-  // Ensure half-plane 1 is LEFT (x <= 0) and half-plane 2 is RIGHT (x >= 0)
-  const firstPlane: ConcurrentHalfPlane = {
-    id: `${opts.id}_HP1`,
+  const res = resolveConcurrentPlanes({
     origin: axisOrigin,
-    axisDirection: k,
-    radialDirection: u1,
-    normal: n1Raw,
-    observationDirection: obs1,
-    referencePoint: r1.refPoint,
-    referenceAxisId: leftRef.id,
-    retainedSide: dot3(obs1, n1Raw) >= 0 ? 'POSITIVE' : 'NEGATIVE',
-    outputSide: 'LEFT',
-    radialDistanceMm: r1.radialDist,
+    axisDir: k,
+    p1: toPeripheral(opts.firstRef),
+    p2: toPeripheral(opts.secondRef),
+    fixed: fixedPlane,
+    sector: removedSector,
+    tolerances: tol,
+    parentView: parentArg,
+    allViews: CANONICAL_VIEW_FRAMES,
+    prevFixedId: opts.prevFixedId ?? null,
+  });
+
+  if (!res.valid) {
+    return {
+      definition: null,
+      errorCode: res.status,
+      error: res.error ?? 'Costruzione dei piani concorrenti non valida.',
+    };
+  }
+
+  const firstPlane: ConcurrentHalfPlane = {
+    id: `${opts.id}_P1`,
+    origin: res.origin,
+    axisDirection: res.axisDir,
+    radialDirection: res.u1,
+    normal: res.n1,
+    inwardSectorNormal: res.h1,
+    observationDirection: res.obs1,
+    referencePoint: opts.firstRef.referencePoint ?? opts.firstRef.origin,
+    referenceAxisId: opts.firstRef.id,
+    retainedSide: v3Dot(res.obs1, res.n1) >= 0 ? 'POSITIVE' : 'NEGATIVE',
+    outputSide: res.outputSide1,
+    sheetSign: res.sheetSign1,
+    radialDistanceMm: Number(res.r1Mm.toFixed(4)),
   };
 
   const secondPlane: ConcurrentHalfPlane = {
-    id: `${opts.id}_HP2`,
-    origin: axisOrigin,
-    axisDirection: k,
-    radialDirection: u2,
-    normal: n2Raw,
-    observationDirection: obs2,
-    referencePoint: r2.refPoint,
-    referenceAxisId: rightRef.id,
-    retainedSide: dot3(obs2, n2Raw) >= 0 ? 'POSITIVE' : 'NEGATIVE',
-    outputSide: 'RIGHT',
-    radialDistanceMm: r2.radialDist,
+    id: `${opts.id}_P2`,
+    origin: res.origin,
+    axisDirection: res.axisDir,
+    radialDirection: res.u2,
+    normal: res.n2,
+    inwardSectorNormal: res.h2,
+    observationDirection: res.obs2,
+    referencePoint: opts.secondRef.referencePoint ?? opts.secondRef.origin,
+    referenceAxisId: opts.secondRef.id,
+    retainedSide: v3Dot(res.obs2, res.n2) >= 0 ? 'POSITIVE' : 'NEGATIVE',
+    outputSide: res.outputSide2,
+    sheetSign: res.sheetSign2,
+    radialDistanceMm: Number(res.r2Mm.toFixed(4)),
   };
 
-  const unfoldingAngleDeg = computeUnfoldingAngleDeg(u1, u2, k);
-  const parentViewId = inferCompatibleParentView(u1) ?? 'TOP';
-  // Prefer the view whose viewing direction is parallel to the concurrence axis k
-  const viewDirs: Array<{ view: ViewKind; dir: Vec3 }> = [
-    { view: 'TOP', dir: [0, -1, 0] },
-    { view: 'FRONT', dir: [0, 0, -1] },
-    { view: 'RIGHT', dir: [-1, 0, 0] },
-    { view: 'LEFT', dir: [1, 0, 0] },
-    { view: 'REAR', dir: [0, 0, 1] },
-    { view: 'BOTTOM', dir: [0, 1, 0] },
-  ];
-  let bestParent: ViewKind = parentViewId;
-  let bestAlign = -1;
-  for (const vd of viewDirs) {
-    const align = Math.abs(dot3(k, vd.dir));
-    if (align > bestAlign) {
-      bestAlign = align;
-      bestParent = vd.view;
-    }
-  }
+  const chosenParent: ViewKind = res.parentViewCompatible && opts.parentViewId
+    ? opts.parentViewId
+    : (res.compatibleParentViews[0] as ViewKind | undefined) ?? opts.parentViewId ?? 'TOP';
 
   return {
     definition: {
@@ -491,25 +478,31 @@ export function buildConcurrentSectionFromAxes(opts: {
       referenceAxisId: opts.commonAxis.id,
       firstReferenceId: opts.firstRef.id,
       secondReferenceId: opts.secondRef.id,
-      axisOrigin,
-      axisDirection: k,
+      axisOrigin: res.origin,
+      axisDirection: res.axisDir,
       firstPlane,
       secondPlane,
-      includedAngleDeg,
-      unfoldingAngleDeg,
+      includedAngleDeg: res.includedAngleDeg,
+      minorAngleDeg: res.minorAngleDeg,
+      unfoldingAngleDeg: res.unfoldingAngleDeg,
       fixedPlane,
+      fixedId: res.fixedId,
+      movingId: res.movingId,
       removedSector,
-      parentViewId: bestParent,
+      parentViewId: chosenParent,
+      parentViewCompatible: res.compatibleParentViews.includes(chosenParent) || res.parentViewCompatible,
+      compatibleParentViews: res.compatibleParentViews as ViewKind[],
+      requiresAuxiliaryView: res.requiresAuxiliaryView,
       showTrace: true,
       showArrows: true,
       showHiddenEdges: opts.showHiddenEdges ?? false,
       hatchAngleDeg: opts.hatchAngleDeg ?? 45,
       hatchSpacingMm: opts.hatchSpacingMm ?? 3,
       valid: true,
-      isEquivalentToSinglePlane,
-      validationMessage: isEquivalentToSinglePlane
-        ? 'I due semipiani risultano quasi complanari: la sezione equivale a un piano singolo.'
-        : undefined,
+      isEquivalentToSinglePlane: res.equivalentToSinglePlane,
+      validationMessage: res.equivalentToSinglePlane
+        ? 'I due semiraggi risultano opposti (180°): equivalenza con sezione a piano singolo.'
+        : res.warning,
     },
   };
 }

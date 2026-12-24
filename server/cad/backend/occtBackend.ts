@@ -1874,6 +1874,49 @@ export class OcctBackend implements ProjectionBackend {
     };
   }
 
+  async concurrentSectorCut(
+    handleId: string,
+    teaching: TeachingFrame,
+    params: {
+      originWorld: Vec3;
+      axisDirWorld: Vec3;
+      h1World: Vec3;
+      h2World: Vec3;
+      removedSector: 'MINOR' | 'MAJOR';
+      includeRemovedMesh?: boolean;
+      deflectionMm?: number;
+    },
+    opts?: { signal?: AbortSignal; timeoutMs?: number }
+  ): Promise<{
+    keptMesh: MeshData;
+    removedMesh?: MeshData;
+    totalVolumeMm3: number;
+    keptVolumeMm3: number;
+    removedVolumeMm3: number;
+    volumeResidualMm3: number;
+    isSolidValid: boolean;
+    method: 'BREP_GPROP' | 'SIGNED_TETRA';
+    warnings: string[];
+  }> {
+    const rec = this.handles.get(handleId);
+    if (!rec) throw new ApiV2Error('NOT_FOUND', `Unknown OCCT handle ${handleId}`, 404);
+    return this.enqueue(
+      'CONCURRENT_SECTOR_CUT',
+      () => ({
+        handleId,
+        teaching,
+        originWorld: params.originWorld,
+        axisDirWorld: params.axisDirWorld,
+        h1World: params.h1World,
+        h2World: params.h2World,
+        removedSector: params.removedSector,
+        includeRemovedMesh: params.includeRemovedMesh,
+        deflectionMm: params.deflectionMm ?? 0.14,
+      }),
+      { requiresHandleId: handleId, signal: opts?.signal, timeoutMs: opts?.timeoutMs }
+    );
+  }
+
   async displayMesh(
     handleId: string,
     teaching: TeachingFrame,

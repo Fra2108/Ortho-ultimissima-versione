@@ -41,6 +41,15 @@ import { ExportModal } from './components/ExportModal';
 import { FrontPreviewPanel } from './components/FrontPreviewPanel';
 import { SectionControlPanel } from './components/sectioning/SectionControlPanel';
 import { ConcurrentUnfoldingAnimation } from './components/sectioning/ConcurrentUnfoldingAnimation';
+import { Section2DPickerOverlay, type Picked2DPoint } from './components/sectioning/Section2DPickerOverlay';
+import { DEFAULT_SNAP_FILTERS, type SnapFilterState } from '../../shared/snapEngine';
+import {
+  deriveSectionTolerances,
+  resolveConcurrentPlanes,
+  v3Dot,
+  viewPointToWorld,
+  type SimpleViewFrame,
+} from '../../shared/sectionCore';
 import { SheetPreview } from './components/SheetPreview';
 import { StepImportScreen } from './components/StepImportScreen';
 import {
@@ -272,7 +281,14 @@ export default function App() {
   const [snap15Deg, setSnap15Deg] = useState(false);
   const [retainedSide, setRetainedSide] = useState<'POSITIVE' | 'NEGATIVE'>('POSITIVE');
   const [useManualOrientation, setUseManualOrientation] = useState(false);
-  const [fixedPlane, setFixedPlane] = useState<'FIRST' | 'SECOND'>('FIRST');
+  const [sectionEnvironment, setSectionEnvironment] = useState<'3d' | '2d'>('3d');
+  const [pickerParentViewId, setPickerParentViewId] = useState<ViewKind>('TOP');
+  const [snapEnabled, setSnapEnabled] = useState(true);
+  const [snapFilters, setSnapFilters] = useState<SnapFilterState>(() => ({ ...DEFAULT_SNAP_FILTERS }));
+  const [single2DPts, setSingle2DPts] = useState<{ a: Picked2DPoint | null; b: Picked2DPoint | null }>({ a: null, b: null });
+  const [single2DFlipped, setSingle2DFlipped] = useState(false);
+  const [concurrent2DPts, setConcurrent2DPts] = useState<{ c: Picked2DPoint | null; p1: Picked2DPoint | null; p2: Picked2DPoint | null }>({ c: null, p1: null, p2: null });
+  const [fixedPlane, setFixedPlane] = useState<'AUTO' | 'FIRST' | 'SECOND'>('FIRST');
   const [removedSector, setRemovedSector] = useState<'MINOR' | 'MAJOR'>('MINOR');
   const [showSectionPlane, setShowSectionPlane] = useState(true);
   const [showPrimaryAxes, setShowPrimaryAxes] = useState(true);
@@ -873,6 +889,57 @@ export default function App() {
 
   const parametricSection = useMemo<ParametricSectionDefinition | null>(() => {
     if (!result || sectionTab === 'concurrent') return null;
+
+    // 2D Picker construction path for Piano singolo (A, B on parent view)
+    if (sectionEnvironment === '2d' && single2DPts.a && single2DPts.b) {
+      const parentView = (result.views ?? []).find((v) => v.name === pickerParentViewId) ?? (result.views ?? [])[0];
+      if (parentView) {
+        const tf = parentView.frame as unknown as SimpleViewFrame;
+        const aW = viewPointToWorld(single2DPts.a.viewPt, tf);
+        const bW = viewPointToWorld(single2DPts.b.viewPt, tf);
+        const ab: Vec3 = [bW[0] - aW[0], bW[1] - aW[1], bW[2] - aW[2]];
+        const abLen = Math.hypot(ab[0], ab[1], ab[2]);
+        if (abLen > 1e-4) {
+          const u: Vec3 = [ab[0] / abLen, ab[1] / abLen, ab[2] / abLen];
+          const vDir: Vec3 = [-tf.view_direction[0], -tf.view_direction[1], -tf.view_direction[2]];
+          const nRaw: Vec3 = [
+            u[1] * vDir[2] - u[2] * vDir[1],
+            u[2] * vDir[0] - u[0] * vDir[2],
+            u[0] * vDir[1] - u[1] * vDir[0],
+          ];
+          const nLen = Math.hypot(nRaw[0], nRaw[1], nRaw[2]) || 1;
+          const nUnit: Vec3 = [nRaw[0] / nLen, nRaw[1] / nLen, nRaw[2] / nLen];
+          const flip = single2DFlipped || retainedSide === 'NEGATIVE';
+          const obsDir: Vec3 = flip ? [-nUnit[0], -nUnit[1], -nUnit[2]] : nUnit;
+          const origin: Vec3 = [
+            (aW[0] + bW[0]) * 0.5 + nUnit[0] * sectionOffsetMm,
+            (aW[1] + bW[1]) * 0.5 + nUnit[1] * sectionOffsetMm,
+            (aW[2] + bW[2]) * 0.5 + nUnit[2] * sectionOffsetMm,
+          ];
+          return {
+            id: `SEC_${sectionLabel || 'A-A'}`,
+            label: sectionLabel || 'A-A',
+            mode: 'TWO_PARALLEL_AXES',
+            planeOrigin: origin,
+            planeNormal: nUnit,
+            localU: u,
+            localV: vDir,
+            retainedSide: flip ? 'NEGATIVE' : 'POSITIVE',
+            observationDirection: obsDir,
+            parentViewId: parentView.name as ViewKind,
+            showCuttingTrace: true,
+            showArrows: true,
+            hatchAngleDeg,
+            hatchSpacingMm,
+            showHiddenEdges: showHiddenEdges2D,
+            viewRotation2DDeg,
+            offsetMm: sectionOffsetMm !== 0 ? sectionOffsetMm : undefined,
+            valid: true,
+          };
+        }
+      }
+    }
+
     if (sectionTab === 'single' && !useManualOrientation) {
       if (!firstAxisObj) return null;
       if (secondAxisObj) {
@@ -901,12 +968,18 @@ export default function App() {
         hatchSpacingMm,
         showHiddenEdges: showHiddenEdges2D,
         viewRotation2DDeg,
+        offsetMm: sectionOffsetMm,
       });
     }
     return null;
   }, [
     result,
     sectionTab,
+    sectionEnvironment,
+    single2DPts,
+    single2DFlipped,
+    pickerParentViewId,
+    sectionOffsetMm,
     useManualOrientation,
     firstAxisObj,
     secondAxisObj,
@@ -950,7 +1023,104 @@ export default function App() {
   ]);
 
   const concurrentBuild = useMemo(() => {
-    if (!result || sectionTab !== 'concurrent' || !firstAxisObj || !secondAxisObj || !thirdAxisObj) {
+    if (!result || sectionTab !== 'concurrent') {
+      return { definition: null, error: null };
+    }
+
+    // 2D Picker construction path (shared core, works identically on holeless prismatic parts!)
+    if (sectionEnvironment === '2d' && concurrent2DPts.c && concurrent2DPts.p1 && concurrent2DPts.p2) {
+      const parentView = (result.views ?? []).find((v) => v.name === pickerParentViewId) ?? (result.views ?? [])[0];
+      if (parentView) {
+        const tf = parentView.frame as unknown as SimpleViewFrame;
+        const cW = viewPointToWorld(concurrent2DPts.c.viewPt, tf);
+        const p1W = viewPointToWorld(concurrent2DPts.p1.viewPt, tf);
+        const p2W = viewPointToWorld(concurrent2DPts.p2.viewPt, tf);
+        // Common axis normal to parent view (positive out of view plane)
+        const k: Vec3 = [-tf.view_direction[0], -tf.view_direction[1], -tf.view_direction[2]];
+        const tol = deriveSectionTolerances(result.bounds);
+        const allViews = (result.views ?? [])
+          .filter((v) => !v.section)
+          .map((v) => ({ id: v.name as ViewKind, frame: v.frame as unknown as SimpleViewFrame }));
+        const res = resolveConcurrentPlanes({
+          origin: cW,
+          axisDir: k,
+          p1: { kind: 'POINT', xyz: p1W },
+          p2: { kind: 'POINT', xyz: p2W },
+          fixed: fixedPlane,
+          sector: removedSector,
+          tolerances: tol,
+          parentView: { id: parentView.name, frame: tf },
+          allViews,
+        });
+        if (!res.valid) {
+          return { definition: null, error: res.error ?? 'Costruzione concorrente 2D non valida.' };
+        }
+        const def: ConcurrentSectionDefinitionV2 = {
+          id: `CONC_${sectionLabel || 'A-A'}`,
+          label: sectionLabel || 'A-A',
+          type: 'CONCURRENT_PLANES',
+          referenceAxisId: 'axis_2d_c',
+          firstReferenceId: 'pt_2d_p1',
+          secondReferenceId: 'pt_2d_p2',
+          axisOrigin: res.origin,
+          axisDirection: res.axisDir,
+          firstPlane: {
+            id: `CONC_${sectionLabel || 'A-A'}_P1`,
+            origin: res.origin,
+            axisDirection: res.axisDir,
+            radialDirection: res.u1,
+            normal: res.n1,
+            inwardSectorNormal: res.h1,
+            observationDirection: res.obs1,
+            referencePoint: p1W,
+            referenceAxisId: 'pt_2d_p1',
+            retainedSide: v3Dot(res.obs1, res.n1) >= 0 ? 'POSITIVE' : 'NEGATIVE',
+            outputSide: res.outputSide1,
+            sheetSign: res.sheetSign1,
+            radialDistanceMm: Number(res.r1Mm.toFixed(4)),
+          },
+          secondPlane: {
+            id: `CONC_${sectionLabel || 'A-A'}_P2`,
+            origin: res.origin,
+            axisDirection: res.axisDir,
+            radialDirection: res.u2,
+            normal: res.n2,
+            inwardSectorNormal: res.h2,
+            observationDirection: res.obs2,
+            referencePoint: p2W,
+            referenceAxisId: 'pt_2d_p2',
+            retainedSide: v3Dot(res.obs2, res.n2) >= 0 ? 'POSITIVE' : 'NEGATIVE',
+            outputSide: res.outputSide2,
+            sheetSign: res.sheetSign2,
+            radialDistanceMm: Number(res.r2Mm.toFixed(4)),
+          },
+          includedAngleDeg: res.includedAngleDeg,
+          minorAngleDeg: res.minorAngleDeg,
+          unfoldingAngleDeg: res.unfoldingAngleDeg,
+          fixedPlane,
+          fixedId: res.fixedId,
+          movingId: res.movingId,
+          removedSector,
+          parentViewId: parentView.name as ViewKind,
+          parentViewCompatible: res.parentViewCompatible,
+          compatibleParentViews: res.compatibleParentViews as ViewKind[],
+          requiresAuxiliaryView: res.requiresAuxiliaryView,
+          showTrace: true,
+          showArrows: true,
+          showHiddenEdges: showHiddenEdges2D,
+          hatchAngleDeg,
+          hatchSpacingMm,
+          valid: true,
+          isEquivalentToSinglePlane: res.equivalentToSinglePlane,
+          validationMessage: res.equivalentToSinglePlane
+            ? 'I due semiraggi risultano opposti (180°): equivalenza con sezione a piano singolo.'
+            : res.warning,
+        };
+        return { definition: def, error: null };
+      }
+    }
+
+    if (!firstAxisObj || !secondAxisObj || !thirdAxisObj) {
       return { definition: null, error: null };
     }
     const res = buildConcurrentSectionFromAxes({
@@ -970,6 +1140,9 @@ export default function App() {
   }, [
     result,
     sectionTab,
+    sectionEnvironment,
+    concurrent2DPts,
+    pickerParentViewId,
     firstAxisObj,
     secondAxisObj,
     thirdAxisObj,
@@ -1142,7 +1315,7 @@ export default function App() {
         view: sectionViewKind,
         offset_mm: sectionOffsetMm,
         label,
-        kindLabel: sectionTab === 'stepped' ? 'Piani sfalsati' : 'Manuale',
+        kindLabel: 'Manuale',
       };
     }
     const nextList = [...addedSections.filter((s) => s.label !== label), spec];
@@ -1681,7 +1854,7 @@ export default function App() {
               showDimensions={false}
               showPlanes={showPlanes}
               showObject={showObject}
-              showSectionPlane={showSectionPlane && (useManualOrientation || sectionTab === 'stepped')}
+              showSectionPlane={showSectionPlane && useManualOrientation}
               sectionViewKind={sectionViewKind}
               sectionOffsetMm={sectionOffsetMm}
               auxiliaryPlanePreview={
@@ -2619,11 +2792,75 @@ export default function App() {
                   </div>
                 )}
 
+                {/* Interactive Vista 2D Snap Picker Overlay */}
+                {sectionExplorerOpen && sectionEnvironment === '2d' && (
+                  result && (result.views ?? []).length > 0 ? (
+                    <Section2DPickerOverlay
+                      open={sectionExplorerOpen && sectionEnvironment === '2d'}
+                      tab={sectionTab}
+                      parentViewId={pickerParentViewId}
+                      parentViews={(result.views ?? []).filter((v) => !v.section)}
+                      onChangeParentViewId={setPickerParentViewId}
+                      snapEnabled={snapEnabled}
+                      snapFilters={snapFilters}
+                      singlePts={single2DPts}
+                      onChangeSinglePts={setSingle2DPts}
+                      singleFlipped={single2DFlipped}
+                      onToggleSingleFlipped={() => setSingle2DFlipped((f) => !f)}
+                      singleOffsetMm={sectionOffsetMm}
+                      concurrentPts={concurrent2DPts}
+                      onChangeConcurrentPts={setConcurrent2DPts}
+                      removedSector={removedSector}
+                      fixedId={concurrentSection?.fixedId ?? (fixedPlane === 'SECOND' ? 'SECOND' : 'FIRST')}
+                      unfoldingAngleDeg={concurrentSection?.unfoldingAngleDeg ?? null}
+                      onConvertOppositeToSingle={(a, b) => {
+                        setSingle2DPts({ a, b });
+                        setSectionTab('single');
+                      }}
+                      onClose={() => setSectionEnvironment('3d')}
+                    />
+                  ) : (
+                    <div
+                      data-testid="section-2d-picker-loading"
+                      className="pointer-events-auto absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#f8fafc]/95 px-6 text-center backdrop-blur-xs lg:pr-[348px]"
+                    >
+                      <div className="max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-lg">
+                        <p className="text-sm font-bold text-slate-900">Costruzione su Vista 2D</p>
+                        <p className="mt-1.5 text-xs text-slate-600">
+                          {isBusy
+                            ? 'Generazione delle viste ortogonali di riferimento in corso…'
+                            : 'Per agganciare punti e tracciare la sezione sulla vista madre è necessario prima generare le proiezioni ortogonali.'}
+                        </p>
+                        <div className="mt-4 flex items-center justify-center gap-2">
+                          {!isBusy && (
+                            <button
+                              type="button"
+                              onClick={handleConfirmProject}
+                              disabled={!cadPayload}
+                              className="rounded-xl bg-[#0284c7] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0369a1] disabled:opacity-50"
+                            >
+                              Genera viste 2D
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSectionEnvironment('3d')}
+                            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            Torna al 3D
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                )}
+
                 {/* Bottom-Center 8-Phase Concurrent Unfolding Animation Bar */}
                 {unfoldingAnim.active && concurrentSection && (
                   <ConcurrentUnfoldingAnimation
                     anim={unfoldingAnim}
                     targetUnfoldDeg={concurrentSection.unfoldingAngleDeg}
+                    fixedLabel={`Fisso ${concurrentSection.fixedId === 'SECOND' ? '2 (arancio)' : '1 (azzurro)'}`}
                     onTogglePlay={() =>
                       setUnfoldingAnim((u) => {
                         if (u.progress >= 1) {
@@ -2685,7 +2922,7 @@ export default function App() {
                   />
                 )}
 
-                {/* Bottom-Right Redesigned 3-Tab Sezione CAD Dock */}
+                {/* Bottom-Right Redesigned 2-Tab Sezione CAD Dock */}
                 <SectionControlPanel
                   open={sectionExplorerOpen}
                   onToggleOpen={() =>
@@ -2710,6 +2947,18 @@ export default function App() {
                       setShowSectionMesh(false);
                     }
                   }}
+                  environment={sectionEnvironment}
+                  onChangeEnvironment={(nextEnv) => {
+                    setSectionEnvironment(nextEnv);
+                    if (nextEnv === '2d' && cadPayload && (!result || (result.views ?? []).length === 0) && !isBusy) {
+                      void handleConfirmProject();
+                    }
+                  }}
+                  snapEnabled={snapEnabled}
+                  onChangeSnapEnabled={setSnapEnabled}
+                  snapFilters={snapFilters}
+                  onChangeSnapFilters={setSnapFilters}
+                  onResetSnapFilters={() => setSnapFilters({ ...DEFAULT_SNAP_FILTERS })}
                   referenceAxes={referenceAxes}
                   firstAxisId={firstAxisId}
                   secondAxisId={secondAxisId}
@@ -2723,8 +2972,8 @@ export default function App() {
                   onChangeAngleDeg={setSectionAngleDeg}
                   snap15Deg={snap15Deg}
                   onChangeSnap15Deg={setSnap15Deg}
-                  stepOffsetMm={sectionOffsetMm}
-                  onChangeStepOffsetMm={setSectionOffsetMm}
+                  offsetMm={sectionOffsetMm}
+                  onChangeOffsetMm={setSectionOffsetMm}
                   manualViewKind={sectionViewKind}
                   onChangeManualViewKind={setSectionViewKind}
                   useManualOrientation={useManualOrientation}
@@ -2735,10 +2984,11 @@ export default function App() {
                   onChangeFixedPlane={setFixedPlane}
                   removedSector={removedSector}
                   onChangeRemovedSector={setRemovedSector}
-                  onSwapHalfPlanes={() => {
-                    const tmp = secondAxisId;
-                    setSecondAxisId(thirdAxisId);
-                    setThirdAxisId(tmp);
+                  onConvertOppositeToSingle={() => {
+                    if (concurrent2DPts.p1 && concurrent2DPts.p2) {
+                      setSingle2DPts({ a: concurrent2DPts.p1, b: concurrent2DPts.p2 });
+                    }
+                    setSectionTab('single');
                   }}
                   onOpenUnfoldingAnim={() =>
                     setUnfoldingAnim({

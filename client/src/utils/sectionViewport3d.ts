@@ -42,7 +42,7 @@ export function resolveAxisVisualStyle(
     selectedThirdId?: string | null;
     hoveredId?: string | null;
     incompatibleId?: string | null;
-    sectionTab?: 'single' | 'stepped' | 'concurrent';
+    sectionTab?: 'single' | 'concurrent';
   }
 ): AxisStyleSpec {
   if (state.incompatibleId && axis.id === state.incompatibleId) {
@@ -129,7 +129,7 @@ export function buildTwoPassAxisGroup(
     selectedThirdId?: string | null;
     hoveredId?: string | null;
     incompatibleId?: string | null;
-    sectionTab?: 'single' | 'stepped' | 'concurrent';
+    sectionTab?: 'single' | 'concurrent';
   },
   lineMaterialsOut: LineMaterial[]
 ): THREE.Group {
@@ -591,8 +591,10 @@ export function buildConcurrentHalfPlanesOverlay(opts: {
     return sub;
   };
 
-  const firstIsMobile = def.fixedPlane === 'SECOND';
-  const secondIsMobile = def.fixedPlane === 'FIRST';
+  const resolvedFixedId =
+    def.fixedId ?? (def.fixedPlane === 'SECOND' ? 'SECOND' : 'FIRST');
+  const firstIsMobile = resolvedFixedId === 'SECOND';
+  const secondIsMobile = resolvedFixedId === 'FIRST';
 
   group.add(
     buildOneHalfPlane(hp1.radialDirection, hp1.normal, hp1.observationDirection, 0x38bdf8, 0x0284c7, firstIsMobile)

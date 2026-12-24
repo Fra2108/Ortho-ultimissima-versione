@@ -837,23 +837,34 @@ export interface ParametricSectionDefinition {
   hatchSpacingMm: number;
   showHiddenEdges?: boolean;
   viewRotation2DDeg?: 0 | 90 | 180 | 270;
-  stepOffsetMm?: number;
-  stepPivotU?: number;
+  offsetMm?: number;
+  offsetAsBaseConfirmed?: boolean;
   valid: boolean;
   validationMessage?: string;
 }
 
+export interface ConcurrentSectorVolumes {
+  totalVolumeMm3: number;
+  keptVolumeMm3: number;
+  removedVolumeMm3: number;
+  volumeResidualMm3: number;
+  isSolidValid: boolean;
+  method: 'OCC_EXACT_SECTOR' | 'MESH_APPROX';
+}
+
 export interface ConcurrentHalfPlane {
-  id: string;
+  id: 'FIRST' | 'SECOND' | string;
   origin: Vec3;
   axisDirection: Vec3;
   radialDirection: Vec3;
   normal: Vec3;
+  inwardSectorNormal?: Vec3;
   observationDirection: Vec3;
   referencePoint: Vec3;
   referenceAxisId: string;
   retainedSide: 'POSITIVE' | 'NEGATIVE';
   outputSide: 'LEFT' | 'RIGHT';
+  sheetSign?: -1 | 1;
   radialDistanceMm: number;
 }
 
@@ -869,10 +880,16 @@ export interface ConcurrentSectionDefinitionV2 {
   firstPlane: ConcurrentHalfPlane;
   secondPlane: ConcurrentHalfPlane;
   includedAngleDeg: number;
+  minorAngleDeg?: number;
   unfoldingAngleDeg: number;
-  fixedPlane: 'FIRST' | 'SECOND';
+  fixedPlane: 'AUTO' | 'FIRST' | 'SECOND';
+  fixedId?: 'FIRST' | 'SECOND';
+  movingId?: 'FIRST' | 'SECOND';
   removedSector: 'MINOR' | 'MAJOR';
   parentViewId: ViewKind;
+  parentViewCompatible?: boolean;
+  compatibleParentViews?: ViewKind[];
+  requiresAuxiliaryView?: boolean;
   showTrace: boolean;
   showArrows: boolean;
   showHiddenEdges?: boolean;
@@ -880,6 +897,7 @@ export interface ConcurrentSectionDefinitionV2 {
   hatchSpacingMm: number;
   valid: boolean;
   isEquivalentToSinglePlane?: boolean;
+  sectorVolumes?: ConcurrentSectorVolumes;
   validationMessage?: string;
 }
 
@@ -892,7 +910,7 @@ export interface UnfoldingAnimState {
   currentUnfoldDeg: number;
 }
 
-export type SectionPanelTab = 'single' | 'stepped' | 'concurrent';
+export type SectionPanelTab = 'single' | 'concurrent';
 
 export interface OrientationState {
   plane?: 'XY' | 'XZ' | 'YZ';

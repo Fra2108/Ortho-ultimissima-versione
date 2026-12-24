@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
-  ArrowLeftRight,
   ChevronDown,
   ChevronUp,
   Compass,
   Eye,
   Film,
   Layers,
+  Magnet,
   RotateCcw,
   Scissors,
   SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
+import type { SnapFilterState } from '../../../../shared/snapEngine';
 import { AnimatedCheckbox } from '../AnimatedCheckbox';
 import { FrontPreviewPanel } from '../FrontPreviewPanel';
 import type {
@@ -36,6 +37,13 @@ interface SectionControlPanelProps {
   bounds?: Bounds6;
   tab: SectionPanelTab;
   onChangeTab: (tab: SectionPanelTab) => void;
+  environment?: '3d' | '2d';
+  onChangeEnvironment?: (env: '3d' | '2d') => void;
+  snapEnabled?: boolean;
+  onChangeSnapEnabled?: (v: boolean) => void;
+  snapFilters?: SnapFilterState;
+  onChangeSnapFilters?: (next: SnapFilterState) => void;
+  onResetSnapFilters?: () => void;
   // Reference axes
   referenceAxes: ReferenceAxis3D[];
   firstAxisId: string | null;
@@ -51,9 +59,9 @@ interface SectionControlPanelProps {
   onChangeAngleDeg: (deg: number) => void;
   snap15Deg: boolean;
   onChangeSnap15Deg: (v: boolean) => void;
-  // Stepped/manual offset controls
-  stepOffsetMm: number;
-  onChangeStepOffsetMm: (v: number) => void;
+  // Single plane parallel offset controls
+  offsetMm: number;
+  onChangeOffsetMm: (v: number) => void;
   manualViewKind: ViewKind;
   onChangeManualViewKind: (v: ViewKind) => void;
   useManualOrientation: boolean;
@@ -61,11 +69,11 @@ interface SectionControlPanelProps {
   // Concurrent plane controls
   concurrentSection: ConcurrentSectionDefinitionV2 | null;
   concurrentError: string | null;
-  fixedPlane: 'FIRST' | 'SECOND';
-  onChangeFixedPlane: (v: 'FIRST' | 'SECOND') => void;
+  fixedPlane: 'AUTO' | 'FIRST' | 'SECOND';
+  onChangeFixedPlane: (v: 'AUTO' | 'FIRST' | 'SECOND') => void;
   removedSector: 'MINOR' | 'MAJOR';
   onChangeRemovedSector: (v: 'MINOR' | 'MAJOR') => void;
-  onSwapHalfPlanes: () => void;
+  onConvertOppositeToSingle?: () => void;
   onOpenUnfoldingAnim: () => void;
   // Observation & visual options
   retainedSide: 'POSITIVE' | 'NEGATIVE';
@@ -146,6 +154,7 @@ function CollapsibleHeader({
 
 export function SectionControlPanel(props: SectionControlPanelProps) {
   const [secRefsOpen, setSecRefsOpen] = useState(true);
+  const [secSnapOpen, setSecSnapOpen] = useState(false);
   const [secObsOpen, setSecObsOpen] = useState(false);
   const [secVisOpen, setSecVisOpen] = useState(false);
   const [sec2DOpen, setSec2DOpen] = useState(false);
@@ -182,7 +191,19 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
     !props.disabled &&
     (props.tab === 'concurrent'
       ? Boolean(props.concurrentSection?.valid && !props.concurrentError)
-      : props.useManualOrientation || Boolean(props.parametricSection?.valid) && !isInvalidSingle);
+      : props.useManualOrientation || (Boolean(props.parametricSection?.valid) && !isInvalidSingle));
+
+  const disabledReason = props.disabled
+    ? 'Attendi il completamento dell’elaborazione CAD.'
+    : props.tab === 'concurrent' && props.concurrentError
+      ? props.concurrentError
+      : props.tab === 'concurrent' && !props.concurrentSection?.valid
+        ? 'Scegli l’asse comune e due riferimenti periferici distinti.'
+        : isInvalidSingle
+          ? 'Gli assi selezionati sono sghembi: scegli assi paralleli o incidenti.'
+          : !canConfirm
+            ? 'Completa la definizione del piano di sezione per confermare.'
+            : null;
 
   const formatAxisOption = (ax: ReferenceAxis3D) =>
     ax.radius !== undefined ? `${ax.label} (Ø${(ax.radius * 2).toFixed(0)})` : ax.label;
@@ -211,12 +232,11 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
             </button>
           </div>
 
-          {/* 3-Tab Switcher */}
-          <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-0.5">
+          {/* 2-Tab Switcher (ONLY Single Plane and Concurrent Planes) */}
+          <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-0.5">
             {(
               [
                 { id: 'single', label: 'Piano singolo' },
-                { id: 'stepped', label: 'Piani sfalsati' },
                 { id: 'concurrent', label: 'Piani concorrenti' },
               ] as const
             ).map((t) => (
@@ -225,7 +245,7 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
                 type="button"
                 data-testid={`section-tab-${t.id}`}
                 onClick={() => props.onChangeTab(t.id)}
-                className={`rounded-lg px-1.5 py-1.5 text-[10.5px] font-semibold leading-tight transition-colors ${
+                className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold leading-tight transition-colors ${
                   props.tab === t.id
                     ? 'bg-white text-[#0284c7] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -236,15 +256,39 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
             ))}
           </div>
 
+          {/* Environment Toggle: Modello 3D | Vista 2D */}
+          {props.onChangeEnvironment && (
+            <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+              {(
+                [
+                  { id: '3d', label: 'Modello 3D' },
+                  { id: '2d', label: 'Vista 2D' },
+                ] as const
+              ).map((env) => (
+                <button
+                  key={env.id}
+                  type="button"
+                  data-testid={`section-env-${env.id}`}
+                  onClick={() => props.onChangeEnvironment?.(env.id)}
+                  className={`rounded-lg px-2 py-1 text-[10.5px] font-semibold transition-colors ${
+                    (props.environment ?? '3d') === env.id
+                      ? 'bg-[#0f172a] text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {env.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Section 1: References & Guided Status */}
           <div className="mt-1.5 border-t border-slate-100 pt-1">
             <CollapsibleHeader
               title={
                 props.tab === 'concurrent'
-                  ? 'Riferimenti (3 assi)'
-                  : props.tab === 'stepped'
-                    ? 'Piano sfalsato'
-                    : 'Piano passante per assi'
+                  ? 'Riferimenti concorrenti (C, P1, P2)'
+                  : 'Piano singolo e offset'
               }
               icon={<Compass className="h-3.5 w-3.5 text-[#0284c7]" />}
               open={secRefsOpen}
@@ -428,82 +472,59 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
                         </div>
                       )}
 
-                    {/* Compact fallback: manual canonical orientation */}
-                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 py-1.5">
+                    {/* Single plane parallel offset (manual or explicit translation) */}
+                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 py-2 space-y-1.5">
                       <AnimatedCheckbox
                         checked={props.useManualOrientation}
                         onChange={props.onChangeUseManualOrientation}
                         label="Usa orientamento manuale (vista + offset)"
                       />
-                      {props.useManualOrientation && (
-                        <div className="mt-2 grid grid-cols-2 gap-2">
-                          <select
-                            aria-label="Vista manuale"
-                            value={props.manualViewKind}
-                            onChange={(e) => props.onChangeManualViewKind(e.target.value as ViewKind)}
-                            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px]"
-                          >
-                            {VIEW_OPTIONS.map((v) => (
-                              <option key={v} value={v}>
-                                {v}
-                              </option>
-                            ))}
-                          </select>
+                      <div className="grid grid-cols-2 gap-2 pt-0.5">
+                        {props.useManualOrientation ? (
+                          <label className="flex flex-col gap-0.5">
+                            <span className="text-[10px] text-slate-500">Vista di taglio</span>
+                            <select
+                              aria-label="Vista manuale"
+                              value={props.manualViewKind}
+                              onChange={(e) => props.onChangeManualViewKind(e.target.value as ViewKind)}
+                              className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-[11px]"
+                            >
+                              {VIEW_OPTIONS.map((v) => (
+                                <option key={v} value={v}>
+                                  {v}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ) : (
+                          <div className="flex flex-col justify-center text-[10px] text-slate-500">
+                            Offset parallelo dal piano
+                          </div>
+                        )}
+                        <label className="flex flex-col gap-0.5">
+                          <span className="text-[10px] text-slate-500">Offset (mm)</span>
                           <input
                             type="number"
                             step={1}
-                            aria-label="Offset manuale (mm)"
-                            value={props.stepOffsetMm}
-                            onChange={(e) => props.onChangeStepOffsetMm(Number(e.target.value) || 0)}
-                            className="h-8 rounded-lg border border-slate-200 bg-white px-2 font-mono text-[11px]"
+                            aria-label="Offset parallelo (mm)"
+                            value={props.offsetMm}
+                            onChange={(e) => props.onChangeOffsetMm(Number(e.target.value) || 0)}
+                            className="h-7 rounded-lg border border-slate-200 bg-white px-2 font-mono text-[11px]"
                           />
-                        </div>
-                      )}
+                        </label>
+                      </div>
+                      <input
+                        type="range"
+                        min={-halfSpan}
+                        max={halfSpan}
+                        step={1}
+                        aria-label="Cursore offset parallelo"
+                        value={Math.max(-halfSpan, Math.min(halfSpan, props.offsetMm))}
+                        onChange={(e) => props.onChangeOffsetMm(Number(e.target.value))}
+                        className="h-1.5 w-full cursor-pointer accent-[#0284c7]"
+                      />
                     </div>
                   </>
-                )}
-
-                {props.tab === 'stepped' && (
-                  <div className="space-y-2">
-                    <p className="text-[11px] leading-snug text-slate-500">
-                      Seleziona una vista di taglio e sposta il piano parallelamente per attraversare lavorazioni sfalsate.
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[10.5px] font-medium text-slate-500">Vista di taglio</span>
-                        <select
-                          value={props.manualViewKind}
-                          onChange={(e) => props.onChangeManualViewKind(e.target.value as ViewKind)}
-                          className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px]"
-                        >
-                          {VIEW_OPTIONS.map((v) => (
-                            <option key={v} value={v}>
-                              {v}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[10.5px] font-medium text-slate-500">Offset (mm)</span>
-                        <input
-                          type="number"
-                          step={1}
-                          value={props.stepOffsetMm}
-                          onChange={(e) => props.onChangeStepOffsetMm(Number(e.target.value) || 0)}
-                          className="h-8 rounded-lg border border-slate-200 bg-white px-2 font-mono text-[11px]"
-                        />
-                      </label>
-                    </div>
-                    <input
-                      type="range"
-                      min={-halfSpan}
-                      max={halfSpan}
-                      step={1}
-                      value={Math.max(-halfSpan, Math.min(halfSpan, props.stepOffsetMm))}
-                      onChange={(e) => props.onChangeStepOffsetMm(Number(e.target.value))}
-                      className="h-1.5 w-full cursor-pointer accent-[#0284c7]"
-                    />
-                  </div>
                 )}
 
                 {props.tab === 'concurrent' && (
@@ -597,15 +618,26 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
                     {props.concurrentSection && props.concurrentSection.valid && (
                       <div className="space-y-1.5 rounded-xl border border-sky-200 bg-sky-50/60 p-2 text-[10.5px]">
                         <div className="flex items-center justify-between text-slate-700">
-                          <span>Angolo incluso tra semipiani</span>
+                          <span>Apertura settore</span>
                           <span className="font-mono font-bold text-sky-900">
                             {props.concurrentSection.includedAngleDeg.toFixed(1)}°
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-slate-700">
-                          <span>Angolo di ribaltamento</span>
+                          <span>Settore rimosso</span>
+                          <span className="font-semibold text-slate-900">
+                            {props.removedSector === 'MINOR' ? 'Minore' : 'Maggiore'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-slate-700">
+                          <span>Ribaltamento</span>
                           <span className="font-mono font-bold text-sky-900">
-                            {Math.abs(props.concurrentSection.unfoldingAngleDeg).toFixed(1)}°
+                            {props.concurrentSection.unfoldingAngleDeg >= 0 ? '+' : ''}
+                            {props.concurrentSection.unfoldingAngleDeg.toFixed(1)}°
+                            {' '}
+                            <span className="font-sans font-normal text-slate-500">
+                              (fisso {props.concurrentSection.fixedId === 'SECOND' ? '2' : '1'})
+                            </span>
                           </span>
                         </div>
                         {props.concurrentSection.validationMessage && (
@@ -613,17 +645,43 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
                             {props.concurrentSection.validationMessage}
                           </div>
                         )}
-                        <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                        {props.concurrentSection.isEquivalentToSinglePlane && props.onConvertOppositeToSingle && (
                           <button
                             type="button"
-                            onClick={props.onSwapHalfPlanes}
-                            className="flex h-7 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
+                            onClick={props.onConvertOppositeToSingle}
+                            className="flex h-7 w-full items-center justify-center rounded-lg bg-amber-600 px-2 text-[10px] font-semibold text-white hover:bg-amber-700"
                           >
-                            <ArrowLeftRight className="h-3 w-3" />
-                            <span>Scambia</span>
+                            Converti in Piano singolo
                           </button>
+                        )}
+                        {/* Fixed half-plane selector: AUTO | Fisso 1 | Fisso 2 (never swaps P1/P2!) */}
+                        <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
+                          {(
+                            [
+                              { id: 'AUTO', label: 'AUTO' },
+                              { id: 'FIRST', label: 'Fisso 1' },
+                              { id: 'SECOND', label: 'Fisso 2' },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              data-testid={`fixed-plane-${opt.id.toLowerCase()}`}
+                              onClick={() => props.onChangeFixedPlane(opt.id)}
+                              className={`h-6 rounded-md text-[10px] font-semibold transition-colors ${
+                                props.fixedPlane === opt.id
+                                  ? 'bg-[#0284c7] text-white'
+                                  : 'text-slate-600 hover:bg-slate-100'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
                           <button
                             type="button"
+                            data-testid="invert-sector-btn"
                             onClick={() =>
                               props.onChangeRemovedSector(
                                 props.removedSector === 'MINOR' ? 'MAJOR' : 'MINOR'
@@ -631,20 +689,7 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
                             }
                             className="flex h-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
                           >
-                            Settore: {props.removedSector === 'MINOR' ? 'Minore' : 'Maggiore'}
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              props.onChangeFixedPlane(
-                                props.fixedPlane === 'FIRST' ? 'SECOND' : 'FIRST'
-                              )
-                            }
-                            className="flex h-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            Fisso: {props.fixedPlane === 'FIRST' ? '1° (azzurro)' : '2° (arancio)'}
+                            Inverti settore
                           </button>
                           <button
                             type="button"
@@ -663,6 +708,80 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
               </div>
             )}
           </div>
+
+          {/* Section 1b: Geometric Snap Controls (Vista 2D only) */}
+          {props.environment === '2d' && props.snapFilters && props.onChangeSnapFilters && props.onChangeSnapEnabled && (
+            <div className="mt-1 border-t border-slate-100 pt-1">
+              <CollapsibleHeader
+                title="Snap geometrici 2D"
+                icon={<Magnet className="h-3.5 w-3.5 text-teal-600" />}
+                open={secSnapOpen}
+                onToggle={() => setSecSnapOpen((v) => !v)}
+              />
+              {secSnapOpen && (
+                <div className="mt-1 space-y-1.5 pb-1.5">
+                  <div className="flex items-center justify-between">
+                    <AnimatedCheckbox
+                      checked={props.snapEnabled ?? true}
+                      onChange={props.onChangeSnapEnabled}
+                      label="Snap attivo"
+                    />
+                    {props.onResetSnapFilters && (
+                      <button
+                        type="button"
+                        onClick={props.onResetSnapFilters}
+                        className="text-[10px] font-medium text-sky-700 hover:underline"
+                      >
+                        Ripristina
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1 text-[10.5px]">
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.endpoint}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, endpoint: v })}
+                      label="Estremi"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.midpoint}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, midpoint: v })}
+                      label="Punti medi"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.center}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, center: v })}
+                      label="Centri / asole"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.quadrant}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, quadrant: v })}
+                      label="Quadranti / poli"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.intersection}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, intersection: v })}
+                      label="Intersezioni"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.axis}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, axis: v })}
+                      label="Assi"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.onCurve}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, onCurve: v })}
+                      label="Su curva"
+                    />
+                    <AnimatedCheckbox
+                      checked={props.snapFilters.hidden}
+                      onChange={(v) => props.onChangeSnapFilters!({ ...props.snapFilters!, hidden: v })}
+                      label="Linee nascoste"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Section 2: Observation direction */}
           <div className="mt-1 border-t border-slate-100 pt-1">
@@ -881,12 +1000,16 @@ export function SectionControlPanel(props: SectionControlPanelProps) {
             <button
               type="button"
               disabled={!canConfirm}
+              title={disabledReason ?? undefined}
               onClick={props.onConfirmSection}
               data-testid="section-confirm-btn"
               className="flex h-9 w-full items-center justify-center rounded-xl bg-[#0284c7] px-3 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(2,132,199,0.22)] transition-colors hover:bg-[#0369a1] disabled:opacity-45"
             >
               Inserisci sezione ({props.sectionLabel || 'A-A'}) in tavola
             </button>
+            {disabledReason && (
+              <p className="text-[10px] leading-snug text-slate-500">{disabledReason}</p>
+            )}
           </div>
 
           {/* Inserted sections list */}

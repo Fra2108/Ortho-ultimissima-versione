@@ -2552,6 +2552,415 @@ async function handleConcurrentSection(payload: {
   };
 }
 
+function computeSignedTetraVolumeMm3(rawMesh: RawMesh): number {
+  let vol6 = 0;
+  const pos = rawMesh.positions;
+  const idx = rawMesh.indices;
+  for (let t = 0; t + 2 < idx.length; t += 3) {
+    const i0 = idx[t] * 3;
+    const i1 = idx[t + 1] * 3;
+    const i2 = idx[t + 2] * 3;
+    const ax = pos[i0], ay = pos[i0 + 1], az = pos[i0 + 2];
+    const bx = pos[i1], by = pos[i1 + 1], bz = pos[i1 + 2];
+    const cx = pos[i2], cy = pos[i2 + 1], cz = pos[i2 + 2];
+    vol6 +=
+      ax * (by * cz - bz * cy) +
+      ay * (bz * cx - bx * cz) +
+      az * (bx * cy - by * cx);
+  }
+  return Math.abs(vol6) / 6;
+}
+
+function computeShapeVolumeMm3(
+  oc: any,
+  shape: any,
+  rawMesh: RawMesh
+): { volumeMm3: number; method: 'BREP_GPROP' | 'SIGNED_TETRA' } {
+  if (shape && !shape.IsNull() && typeof oc.GProp_GProps === 'function' && typeof oc.BRepGProp?.VolumeProperties === 'function') {
+    const props = new oc.GProp_GProps();
+    try {
+      oc.BRepGProp.VolumeProperties(shape, props, false, false, false);
+      const m = Number(props.Mass());
+      if (Number.isFinite(m) && m >= 0) {
+        return { volumeMm3: m, method: 'BREP_GPROP' };
+      }
+    } catch {
+      // fall through to mesh fallback
+    } finally {
+      safeDelete(props);
+    }
+  }
+  return { volumeMm3: computeSignedTetraVolumeMm3(rawMesh), method: 'SIGNED_TETRA' };
+}
+
+function checkShapeIsValid(oc: any, shape: any): boolean {
+  if (!shape || shape.IsNull()) return false;
+  if (typeof oc.BRepCheck_Analyzer === 'function') {
+    try {
+      const analyzer = new oc.BRepCheck_Analyzer(shape, true);
+      const ok = Boolean(analyzer.IsValid());
+      safeDelete(analyzer);
+      return ok;
+    } catch {
+      // fallback
+    }
+  }
+  return true;
+}
+
+function buildTeachingMeshFromShape(
+  oc: any,
+  shape: any,
+  teaching: TeachingFrame,
+  deflectionMm: number,
+  capPlanes: Array<{ origin: Vec3; outwardNormal: Vec3 }>
+): { mesh: MeshData; rawMesh: RawMesh } {
+  if (!shape || shape.IsNull()) {
+    return {
+      mesh: {
+        coordinate_frame: 'TEACHING_FRAME',
+        units: 'mm',
+        positions: [],
+        indices: [],
+        faces: [],
+        bounds: [0, 0, 0, 0, 0, 0],
+        deflection_mm: deflectionMm,
+      },
+      rawMesh: { positions: new Float64Array(0), indices: new Uint32Array(0), faces: [], faceBodyIds: [], bodyCount: 0 } as unknown as RawMesh,
+    };
+  }
+  const extracted = extractTriangulationAndBrep(oc, shape, deflectionMm);
+  const raw = extracted.rawMesh;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const faces: MeshFaceInfo[] = [];
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+
+  const faceExp = new oc.TopExp_Explorer(
+    shape,
+    oc.TopAbs_ShapeEnum.TopAbs_FACE,
+    oc.TopAbs_ShapeEnum.TopAbs_SHAPE
+  );
+  const seenFaces: any[] = [];
+  try {
+    let fIdx = 0;
+    while (faceExp.More()) {
+      const f = oc.TopoDS.Face(faceExp.Current());
+      let dup = false;
+      for (const prev of seenFaces) {
+        if (f.IsSame(prev)) {
+          dup = true;
+          break;
+        }
+      }
+      if (dup) {
+        safeDelete(f);
+        faceExp.Next();
+        continue;
+      }
+      seenFaces.push(f);
+
+      const fMesh = raw.faces[fIdx];
+      fIdx++;
+
+      let isCap = false;
+      let detectedCapNormal: Vec3 = [0, 0, 1];
+      if (capPlanes.length > 0 && fMesh && fMesh.last >= fMesh.first) {
+        const surf = new oc.BRepAdaptor_Surface(f, true);
+        try {
+          if (surf.GetType() === oc.GeomAbs_SurfaceType.GeomAbs_Plane) {
+            const gf = new oc.BRepGProp_Face(f);
+            const uMid = 0.5 * (surf.FirstUParameter() + surf.LastUParameter());
+            const vMid = 0.5 * (surf.FirstVParameter() + surf.LastVParameter());
+            const pnt = new oc.gp_Pnt();
+            const nVec = new oc.gp_Vec();
+            gf.Normal(uMid, vMid, pnt, nVec);
+            const pLoc: Vec3 = [pnt.X(), pnt.Y(), pnt.Z()];
+            const nRaw: Vec3 = [nVec.X(), nVec.Y(), nVec.Z()];
+            const nLen = norm3(nRaw) || 1;
+            const fNorm: Vec3 = [nRaw[0] / nLen, nRaw[1] / nLen, nRaw[2] / nLen];
+            safeDelete(pnt);
+            safeDelete(nVec);
+            safeDelete(gf);
+
+            for (const cp of capPlanes) {
+              const dist = Math.abs(dot3(sub3(pLoc, cp.origin), cp.outwardNormal));
+              if (dist <= 0.08 && dot3(fNorm, cp.outwardNormal) >= 0.992) {
+                isCap = true;
+                detectedCapNormal = cp.outwardNormal;
+                break;
+              }
+            }
+          }
+        } catch {
+          // ignore degenerate face normal
+        } finally {
+          safeDelete(surf);
+        }
+      }
+
+      if (fMesh && fMesh.last >= fMesh.first) {
+        const triStart = indices.length / 3;
+        for (let t = fMesh.first; t <= fMesh.last; t++) {
+          const i0 = raw.indices[t * 3] * 3;
+          const i1 = raw.indices[t * 3 + 1] * 3;
+          const i2 = raw.indices[t * 3 + 2] * 3;
+          const pts3: Vec3[] = [
+            [raw.positions[i0], raw.positions[i0 + 1], raw.positions[i0 + 2]],
+            [raw.positions[i1], raw.positions[i1 + 1], raw.positions[i1 + 2]],
+            [raw.positions[i2], raw.positions[i2 + 1], raw.positions[i2 + 2]],
+          ];
+          const baseV = positions.length / 3;
+          for (const p of pts3) {
+            const tp = worldToTeaching(p, teaching);
+            positions.push(tp[0], tp[1], tp[2]);
+            if (tp[0] < minX) minX = tp[0];
+            if (tp[1] < minY) minY = tp[1];
+            if (tp[2] < minZ) minZ = tp[2];
+            if (tp[0] > maxX) maxX = tp[0];
+            if (tp[1] > maxY) maxY = tp[1];
+            if (tp[2] > maxZ) maxZ = tp[2];
+          }
+          indices.push(baseV, baseV + 1, baseV + 2);
+        }
+        faces.push({
+          id: faces.length,
+          first_triangle: triStart,
+          triangle_count: indices.length / 3 - triStart,
+          planar_normal: isCap ? dirWorldToTeaching(detectedCapNormal, teaching) : null,
+          is_cap: isCap,
+        });
+      }
+    }
+  } finally {
+    for (const f of seenFaces) safeDelete(f);
+    safeDelete(faceExp);
+  }
+
+  return {
+    mesh:
+      positions.length === 0
+        ? {
+            coordinate_frame: 'TEACHING_FRAME',
+            units: 'mm',
+            positions: [],
+            indices: [],
+            faces: [],
+            bounds: [0, 0, 0, 0, 0, 0],
+            deflection_mm: deflectionMm,
+          }
+        : {
+            coordinate_frame: 'TEACHING_FRAME',
+            units: 'mm',
+            positions,
+            indices,
+            faces,
+            bounds: [minX, minY, minZ, maxX, maxY, maxZ],
+            deflection_mm: deflectionMm,
+          },
+    rawMesh: raw,
+  };
+}
+
+/**
+ * Exact De Morgan boolean sector cut for concurrent planes (zero Fuse seam artifacts):
+ *   M = S ∩ H1 ∩ H2   (minor wedge where h1·(X-C) >= 0 and h2·(X-C) >= 0)
+ *   R = S - M         (major complement)
+ *   Remove MINOR -> kept = R, removed = M
+ *   Remove MAJOR -> kept = M, removed = R
+ */
+async function handleConcurrentSectorCut(payload: {
+  handleId: string;
+  teaching: TeachingFrame;
+  originWorld: Vec3;
+  axisDirWorld: Vec3;
+  h1World: Vec3;
+  h2World: Vec3;
+  removedSector: 'MINOR' | 'MAJOR';
+  includeRemovedMesh?: boolean;
+  deflectionMm?: number;
+}) {
+  const oc = await getOc();
+  const entry = models.get(payload.handleId);
+  if (!entry) throw new Error(`Unknown model handle: ${payload.handleId}`);
+
+  const defl = payload.deflectionMm ?? 0.14;
+  const maxDim = Math.max(
+    entry.bounds[3] - entry.bounds[0],
+    entry.bounds[4] - entry.bounds[1],
+    entry.bounds[5] - entry.bounds[2],
+    10
+  );
+  const span = maxDim * 4 + 250;
+
+  const unit = (v: Vec3, fallback: Vec3 = [0, 0, 1]): Vec3 => {
+    const l = norm3(v);
+    return l > 1e-12 ? [v[0] / l, v[1] / l, v[2] / l] : fallback;
+  };
+  const h1 = unit(payload.h1World, [0, 1, 0]);
+  const h2 = unit(payload.h2World, [1, 0, 0]);
+  const k = unit(payload.axisDirWorld, [0, 0, 1]);
+  const origin = payload.originWorld;
+
+  const makeHalfSpaceBox = (normal: Vec3) => {
+    const xRaw = cross3(k, normal);
+    const xDir = norm3(xRaw) > 1e-6 ? unit(xRaw) : Math.abs(normal[0]) < 0.9 ? unit(cross3([1, 0, 0], normal)) : unit(cross3([0, 1, 0], normal));
+    const pLo = new oc.gp_Pnt(-span, -span, 0);
+    const pHi = new oc.gp_Pnt(span, span, span);
+    const boxMaker = new oc.BRepPrimAPI_MakeBox(pLo, pHi);
+    const localBox = boxMaker.Shape();
+    safeDelete(pLo);
+    safeDelete(pHi);
+    safeDelete(boxMaker);
+
+    const wOrig = new oc.gp_Pnt(0, 0, 0);
+    const wZ = new oc.gp_Dir(0, 0, 1);
+    const wX = new oc.gp_Dir(1, 0, 0);
+    const worldAx3 = new oc.gp_Ax3(wOrig, wZ, wX);
+
+    const tOrig = new oc.gp_Pnt(origin[0], origin[1], origin[2]);
+    const tZ = new oc.gp_Dir(normal[0], normal[1], normal[2]);
+    const tX = new oc.gp_Dir(xDir[0], xDir[1], xDir[2]);
+    const targetAx3 = new oc.gp_Ax3(tOrig, tZ, tX);
+
+    const trsf = new oc.gp_Trsf();
+    trsf.SetDisplacement(worldAx3, targetAx3);
+    const xf = new oc.BRepBuilderAPI_Transform(localBox, trsf, true, false);
+    const boxShape = xf.Shape();
+
+    safeDelete(xf);
+    safeDelete(trsf);
+    safeDelete(targetAx3);
+    safeDelete(tOrig);
+    safeDelete(tZ);
+    safeDelete(tX);
+    safeDelete(worldAx3);
+    safeDelete(wOrig);
+    safeDelete(wZ);
+    safeDelete(wX);
+    safeDelete(localBox);
+    return boxShape;
+  };
+
+  const warnings: string[] = [];
+  let box1: any = null;
+  let box2: any = null;
+  let temp1: any = null;
+  let minorShape: any = null;
+  let majorShape: any = null;
+
+  try {
+    box1 = makeHalfSpaceBox(h1);
+    const isOpposite180 = dot3(h1, h2) < -0.9999;
+
+    if (isOpposite180) {
+      // Single-plane equivalent (180°): M = S ∩ H1, R = S - M
+      const c1 = new oc.BRepAlgoAPI_Common(entry.shape, box1);
+      try {
+        if (!c1.IsDone()) throw new Error('OCCT BRepAlgoAPI_Common fallito (180°)');
+        minorShape = c1.Shape();
+      } finally {
+        safeDelete(c1);
+      }
+      const cutApi = new oc.BRepAlgoAPI_Cut(entry.shape, box1);
+      try {
+        if (!cutApi.IsDone()) throw new Error('OCCT BRepAlgoAPI_Cut fallito (180°)');
+        majorShape = cutApi.Shape();
+      } finally {
+        safeDelete(cutApi);
+      }
+    } else {
+      box2 = makeHalfSpaceBox(h2);
+      const c1 = new oc.BRepAlgoAPI_Common(entry.shape, box1);
+      try {
+        if (!c1.IsDone()) throw new Error('OCCT BRepAlgoAPI_Common fallito per H1');
+        temp1 = c1.Shape();
+      } finally {
+        safeDelete(c1);
+      }
+      const c2 = new oc.BRepAlgoAPI_Common(temp1, box2);
+      try {
+        if (!c2.IsDone()) throw new Error('OCCT BRepAlgoAPI_Common fallito per H2');
+        minorShape = c2.Shape();
+      } finally {
+        safeDelete(c2);
+      }
+      const cutApi = new oc.BRepAlgoAPI_Cut(entry.shape, minorShape);
+      try {
+        if (!cutApi.IsDone()) throw new Error('OCCT BRepAlgoAPI_Cut fallito per settore maggiore');
+        majorShape = cutApi.Shape();
+      } finally {
+        safeDelete(cutApi);
+      }
+    }
+
+    const keptShape = payload.removedSector === 'MINOR' ? majorShape : minorShape;
+    const removedShape = payload.removedSector === 'MINOR' ? minorShape : majorShape;
+
+    const keptCapNormals: Array<{ origin: Vec3; outwardNormal: Vec3 }> =
+      payload.removedSector === 'MINOR'
+        ? [
+            { origin, outwardNormal: h1 },
+            { origin, outwardNormal: h2 },
+          ]
+        : [
+            { origin, outwardNormal: mul3(h1, -1) },
+            { origin, outwardNormal: mul3(h2, -1) },
+          ];
+    const removedCapNormals: Array<{ origin: Vec3; outwardNormal: Vec3 }> =
+      payload.removedSector === 'MINOR'
+        ? [
+            { origin, outwardNormal: mul3(h1, -1) },
+            { origin, outwardNormal: mul3(h2, -1) },
+          ]
+        : [
+            { origin, outwardNormal: h1 },
+            { origin, outwardNormal: h2 },
+          ];
+
+    const keptBuilt = buildTeachingMeshFromShape(oc, keptShape, payload.teaching, defl, keptCapNormals);
+    const removedBuilt = buildTeachingMeshFromShape(
+      oc,
+      removedShape,
+      payload.teaching,
+      defl,
+      removedCapNormals
+    );
+
+    const totalVol = computeShapeVolumeMm3(oc, entry.shape, entry.rawMesh);
+    const keptVol = computeShapeVolumeMm3(oc, keptShape, keptBuilt.rawMesh);
+    const remVol = computeShapeVolumeMm3(oc, removedShape, removedBuilt.rawMesh);
+    const residual = Math.abs(keptVol.volumeMm3 + remVol.volumeMm3 - totalVol.volumeMm3);
+    const isSolidValid = checkShapeIsValid(oc, keptShape) && keptBuilt.mesh.positions.length > 0;
+
+    if (!isSolidValid) {
+      warnings.push('Il solido risultante dal taglio concorrente presenta avvisi di validità topologica.');
+    }
+    if (totalVol.volumeMm3 > 0 && residual / totalVol.volumeMm3 > 1e-3) {
+      warnings.push(`Residuo di conservazione del volume elevato (${residual.toFixed(2)} mm³).`);
+    }
+
+    return {
+      keptMesh: keptBuilt.mesh,
+      ...(payload.includeRemovedMesh ? { removedMesh: removedBuilt.mesh } : {}),
+      totalVolumeMm3: Number(totalVol.volumeMm3.toFixed(4)),
+      keptVolumeMm3: Number(keptVol.volumeMm3.toFixed(4)),
+      removedVolumeMm3: Number(remVol.volumeMm3.toFixed(4)),
+      volumeResidualMm3: Number(residual.toFixed(4)),
+      isSolidValid,
+      method: totalVol.method,
+      warnings,
+    };
+  } finally {
+    safeDelete(box1);
+    safeDelete(box2);
+    safeDelete(temp1);
+    safeDelete(minorShape);
+    safeDelete(majorShape);
+  }
+}
+
 async function handleDisplayMesh(payload: { handleId: string; teaching: TeachingFrame }): Promise<MeshData> {
   const oc = await getOc();
   const entry = models.get(payload.handleId);
@@ -4287,6 +4696,9 @@ if (!isMainThread && parentPort) {
           break;
         case 'CONCURRENT_SECTION':
           data = await handleConcurrentSection(msg.payload);
+          break;
+        case 'CONCURRENT_SECTOR_CUT':
+          data = await handleConcurrentSectorCut(msg.payload);
           break;
         case 'MESH':
           data = await handleDisplayMesh(msg.payload);

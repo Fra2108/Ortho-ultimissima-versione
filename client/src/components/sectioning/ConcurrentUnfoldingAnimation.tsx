@@ -5,6 +5,7 @@ import { UNFOLDING_PHASES } from '../../utils/sectionMath';
 interface ConcurrentUnfoldingAnimationProps {
   anim: UnfoldingAnimState;
   targetUnfoldDeg: number;
+  fixedLabel?: string;
   onTogglePlay: () => void;
   onReset: () => void;
   onStepPhase: (delta: -1 | 1) => void;
@@ -16,6 +17,7 @@ interface ConcurrentUnfoldingAnimationProps {
 export function ConcurrentUnfoldingAnimation({
   anim,
   targetUnfoldDeg,
+  fixedLabel,
   onTogglePlay,
   onReset,
   onStepPhase,
@@ -26,6 +28,10 @@ export function ConcurrentUnfoldingAnimation({
   if (!anim.active) return null;
 
   const info = UNFOLDING_PHASES.find((p) => p.phase === anim.phase) ?? UNFOLDING_PHASES[0];
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return (
     <div
@@ -39,8 +45,14 @@ export function ConcurrentUnfoldingAnimation({
               Fase {info.phase}/8
             </span>
             <span className="truncate font-semibold text-slate-900">{info.title}</span>
+            {fixedLabel && (
+              <span className="truncate text-[10px] font-medium text-slate-500">· {fixedLabel}</span>
+            )}
           </div>
-          <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{info.description}</p>
+          <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+            {info.description}
+            {prefersReduced ? ' (Movimento ridotto attivo: usa i controlli di fase.)' : ''}
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 tabular-nums">

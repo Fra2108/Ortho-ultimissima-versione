@@ -112,21 +112,27 @@ export interface ParametricSectionDefinition {
   hatchSpacingMm: number;
   showHiddenEdges?: boolean;
   viewRotation2DDeg?: 0 | 90 | 180 | 270;
-  /** Optional parallel stepped offset (mm) for stepped-plane mode. */
-  stepOffsetMm?: number;
-  stepPivotU?: number;
+  /** Parallel manual offset (mm) for single-plane mode. */
+  offsetMm?: number;
+  offsetAsBaseConfirmed?: boolean;
   valid: boolean;
   validationMessage?: string;
 }
 
 export type SectionCurveOrigin =
+  | 'ORIGINAL_EDGE'
   | 'ORIGINAL_BREP_EDGE'
   | 'SECTION_INTERSECTION'
+  | 'BACKGROUND'
   | 'VISIBLE_BACKGROUND'
+  | 'SILHOUETTE'
   | 'APPARENT_CONTOUR'
+  | 'HALF_CLIP'
   | 'HALF_VIEW_CLIP'
+  | 'REGION_CLOSURE'
   | 'ARTIFICIAL_CLOSURE'
   | 'COMPOSITION_BOUNDARY'
+  | 'AXIS'
   | 'CENTERLINE';
 
 export interface ConcurrentHalfPlane {
@@ -135,12 +141,23 @@ export interface ConcurrentHalfPlane {
   axisDirection: Vec3;
   radialDirection: Vec3;
   normal: Vec3;
+  inwardSectorNormal?: Vec3;
   observationDirection: Vec3;
   referencePoint: Vec3;
   referenceAxisId: string;
   retainedSide: 'POSITIVE' | 'NEGATIVE';
   outputSide: 'LEFT' | 'RIGHT';
+  sheetSign?: 1 | -1;
   radialDistanceMm: number;
+}
+
+export interface ConcurrentSectorVolumes {
+  totalVolumeMm3: number;
+  keptVolumeMm3: number;
+  removedVolumeMm3: number;
+  volumeResidualMm3: number;
+  isSolidValid: boolean;
+  method: 'BREP_GPROP' | 'SIGNED_TETRA';
 }
 
 export interface ConcurrentSectionDefinitionV2 {
@@ -154,13 +171,19 @@ export interface ConcurrentSectionDefinitionV2 {
   axisDirection: Vec3;
   firstPlane: ConcurrentHalfPlane;
   secondPlane: ConcurrentHalfPlane;
-  /** Oriented included angle in degrees (0, 360). */
+  /** Oriented included angle in degrees (0, 360) for the removed sector. */
   includedAngleDeg: number;
-  /** Oriented unfolding rotation angle around axisDirection (deg) bringing u2 to -u1. */
+  minorAngleDeg?: number;
+  /** Oriented unfolding rotation angle around axisDirection (deg) bringing uMoving to -uFixed. */
   unfoldingAngleDeg: number;
-  fixedPlane: 'FIRST' | 'SECOND';
+  fixedPlane: 'AUTO' | 'FIRST' | 'SECOND';
+  fixedId?: 'FIRST' | 'SECOND';
+  movingId?: 'FIRST' | 'SECOND';
   removedSector: 'MINOR' | 'MAJOR';
   parentViewId: ViewKind;
+  parentViewCompatible?: boolean;
+  compatibleParentViews?: ViewKind[];
+  requiresAuxiliaryView?: boolean;
   showTrace: boolean;
   showArrows: boolean;
   showHiddenEdges?: boolean;
@@ -169,6 +192,7 @@ export interface ConcurrentSectionDefinitionV2 {
   valid: boolean;
   isEquivalentToSinglePlane?: boolean;
   validationMessage?: string;
+  sectorVolumes?: ConcurrentSectorVolumes;
 }
 
 export interface ConcurrentSectionHalfView {

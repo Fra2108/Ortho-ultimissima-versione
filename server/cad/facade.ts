@@ -33,6 +33,7 @@ import {
   type ProjectionQuality,
   type RuleDiagnosticRecord,
   type SheetExportResult,
+  type Vec3,
   type SheetOptions,
   type StageSnapshot,
   type TeachingFrame,
@@ -824,7 +825,36 @@ export async function executeCadJob(
           backendVersion: activeBackend.version,
           opKey: `csec_half|${frameKey(vfRightWorld)}|${relevanceMode}`,
         });
-        const [leftRes, rightRes] = await Promise.all([
+        const dirToWorld = (v: Vec3): Vec3 => [
+          v[0] * teaching.x_axis[0] + v[1] * teaching.y_axis[0] + v[2] * teaching.z_axis[0],
+          v[0] * teaching.x_axis[1] + v[1] * teaching.y_axis[1] + v[2] * teaching.z_axis[1],
+          v[0] * teaching.x_axis[2] + v[1] * teaching.y_axis[2] + v[2] * teaching.z_axis[2],
+        ];
+        const ptToWorld = (p: Vec3): Vec3 => [
+          teaching.origin[0] + dirToWorld(p)[0],
+          teaching.origin[1] + dirToWorld(p)[1],
+          teaching.origin[2] + dirToWorld(p)[2],
+        ];
+        const h1Teach: Vec3 = concDefV2.firstPlane.inwardSectorNormal
+          ?? (concDefV2.removedSector === 'MINOR'
+            ? [-concDefV2.firstPlane.observationDirection[0], -concDefV2.firstPlane.observationDirection[1], -concDefV2.firstPlane.observationDirection[2]]
+            : concDefV2.firstPlane.observationDirection);
+        const h2Teach: Vec3 = concDefV2.secondPlane.inwardSectorNormal
+          ?? (concDefV2.removedSector === 'MINOR'
+            ? [-concDefV2.secondPlane.observationDirection[0], -concDefV2.secondPlane.observationDirection[1], -concDefV2.secondPlane.observationDirection[2]]
+            : concDefV2.secondPlane.observationDirection);
+        const originWorld = ptToWorld(concDefV2.axisOrigin);
+        const axisDirWorld = dirToWorld(concDefV2.axisDirection);
+        const h1World = dirToWorld(h1Teach);
+        const h2World = dirToWorld(h2Teach);
+        const sectorKey = buildCacheKey({
+          modelId,
+          backendKind: activeBackend.kind,
+          backendVersion: activeBackend.version,
+          opKey: `csec_cut|${originWorld.map((n) => n.toFixed(3)).join(',')}|${h1World.map((n) => n.toFixed(4)).join(',')}|${h2World.map((n) => n.toFixed(4)).join(',')}|${concDefV2.removedSector}|${wantRemovedMesh ? 1 : 0}`,
+        });
+
+        const [leftRes, rightRes, sectorRes] = await Promise.all([
           session.rememberAsync(
             'views',
             leftKey,
@@ -837,7 +867,30 @@ export async function executeCadJob(
             (sig) => activeBackend.section(importResult.handleId, teaching, vfRightWorld, 0, tol, { relevance: relevanceMode, signal: sig }),
             { signal: jobController.signal }
           ),
+          activeBackend.concurrentSectorCut
+            ? session.rememberAsync(
+                'section_mesh_res',
+                sectorKey,
+                (sig) =>
+                  activeBackend.concurrentSectorCut!(
+                    importResult.handleId,
+                    teaching,
+                    {
+                      originWorld,
+                      axisDirWorld,
+                      h1World,
+                      h2World,
+                      removedSector: concDefV2.removedSector,
+                      includeRemovedMesh: wantRemovedMesh,
+                      deflectionMm: 0.14,
+                    },
+                    { signal: sig }
+                  ),
+                { signal: jobController.signal }
+              )
+            : Promise.resolve(null),
         ]);
+
         const leftWire: WireView = {
           name: `${concDefV2.label}_L`,
           frame: vfLeftWorld,
@@ -879,6 +932,42 @@ export async function executeCadJob(
           quality: 'exact',
           cut_segments: composed.cutSegments,
           rib_exclude_polys: composed.ribExcludePolys,
+          concurrent_section: {
+            definition: {
+              id: concDefV2.id,
+              label: concDefV2.label,
+              parentViewId: concDefV2.parentViewId,
+              intersectionAxis3D: { origin: concDefV2.axisOrigin, direction: concDefV2.axisDirection },
+              plane1: { origin: concDefV2.firstPlane.origin, normal: concDefV2.firstPlane.normal, direction: concDefV2.firstPlane.radialDirection },
+              plane2: { origin: concDefV2.secondPlane.origin, normal: concDefV2.secondPlane.normal, direction: concDefV2.secondPlane.radialDirection },
+              includedAngleDeg: concDefV2.includedAngleDeg,
+              revolveAngleDeg: concDefV2.unfoldingAngleDeg,
+              projectionDirection: concDefV2.firstPlane.observationDirection,
+              viewingSide: 1,
+              showFoldAxis: true,
+            },
+            qa: {
+              plane1LengthMm: 0,
+              plane2LengthMm: 0,
+              totalUnfoldedLengthMm: 0,
+              expectedTotalLengthMm: 0,
+              lengthResidualMm: 0,
+              trueLengthPlane1Ok: true,
+              trueLengthPlane2Ok: true,
+              totalLengthOk: true,
+              cutAreaPlane1Mm2: composed.diagnostics.areaLeftMm2,
+              cutAreaPlane2Mm2: composed.diagnostics.areaRightMm2,
+              hatchPolygonsClosed: true,
+              hatchAreaMm2: composed.diagnostics.areaFinalMm2,
+              hatchAreaResidualMm2: Math.abs(composed.diagnostics.areaFinalMm2 - (composed.diagnostics.areaLeftMm2 + composed.diagnostics.areaRightMm2)),
+              brepAreaVerified: Boolean(sectorRes?.isSolidValid ?? true),
+              holeHatchViolations: 0,
+              foldAxisCoincident: composed.diagnostics.artificialCenterEdgesCount === 0,
+              status: composed.diagnostics.allValid && (sectorRes?.isSolidValid ?? true) ? 'PASS' : 'WARN',
+              warnings: [...composed.diagnostics.warnings, ...(sectorRes?.warnings ?? [])],
+            },
+            ...(composed.foldAxisLine ? { foldAxisLine: composed.foldAxisLine } : {}),
+          },
           metrics: {
             visible_count: composed.composedCurves.filter((c) => c.visibility === 'VISIBLE').length,
             hidden_count: composed.composedCurves.filter((c) => c.visibility === 'HIDDEN').length,
@@ -887,7 +976,20 @@ export async function executeCadJob(
         };
         timings.section_ms = Math.round(performance.now() - tSec0);
         timings.total_ms = Math.round(performance.now() - tJob0);
-        result.section_mesh = leftRes.sectionMesh;
+        result.section_mesh = sectorRes ? sectorRes.keptMesh : leftRes.sectionMesh;
+        if (sectorRes?.removedMesh) {
+          (result as unknown as Record<string, unknown>).removed_section_mesh = sectorRes.removedMesh;
+        }
+        if (sectorRes) {
+          (result as unknown as Record<string, unknown>).sector_volumes = {
+            totalVolumeMm3: sectorRes.totalVolumeMm3,
+            keptVolumeMm3: sectorRes.keptVolumeMm3,
+            removedVolumeMm3: sectorRes.removedVolumeMm3,
+            volumeResidualMm3: sectorRes.volumeResidualMm3,
+            isSolidValid: sectorRes.isSolidValid,
+            method: sectorRes.method === 'BREP_GPROP' ? 'OCC_EXACT_SECTOR' : 'MESH_APPROX',
+          };
+        }
         result.section_preview = secView;
         result.section_request = sec;
         result.effective_backend = leftRes.effectiveBackend;

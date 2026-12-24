@@ -202,6 +202,30 @@ export interface ProjectionBackend {
     tol: ProjectionTolerances,
     opts?: BackendSectionOptions
   ): Promise<BackendSectionResult>;
+  concurrentSectorCut?(
+    handleId: string,
+    teaching: TeachingFrame,
+    params: {
+      originWorld: Vec3;
+      axisDirWorld: Vec3;
+      h1World: Vec3;
+      h2World: Vec3;
+      removedSector: 'MINOR' | 'MAJOR';
+      includeRemovedMesh?: boolean;
+      deflectionMm?: number;
+    },
+    opts?: { signal?: AbortSignal; timeoutMs?: number }
+  ): Promise<{
+    keptMesh: MeshData;
+    removedMesh?: MeshData;
+    totalVolumeMm3: number;
+    keptVolumeMm3: number;
+    removedVolumeMm3: number;
+    volumeResidualMm3: number;
+    isSolidValid: boolean;
+    method: 'BREP_GPROP' | 'SIGNED_TETRA';
+    warnings: string[];
+  }>;
   displayMesh(
     handleId: string,
     teaching: TeachingFrame,

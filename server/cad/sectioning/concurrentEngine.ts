@@ -32,77 +32,44 @@ import type {
   SectionCurveOrigin,
 } from './referenceTypes.ts';
 
+import {
+  deriveSectionTolerances,
+  orientedAngleRad,
+  radToDeg,
+  resolveConcurrentPlanes,
+  v3Dot,
+  v3Unit,
+  type SimpleViewFrame,
+} from '../../../shared/sectionCore.ts';
+
 function safeUnit(v: Vec3, fallback: Vec3 = [0, 0, 1]): Vec3 {
-  const n = norm3(v);
-  if (!Number.isFinite(n) || n <= 1e-12) return fallback;
-  return [v[0] / n, v[1] / n, v[2] / n];
-}
-
-function projectPointToLine(p: Vec3, lineOrigin: Vec3, lineDir: Vec3): Vec3 {
-  const t = dot3(sub3(p, lineOrigin), lineDir);
-  return add3(lineOrigin, mul3(lineDir, t));
-}
-
-function radialUnitFromReference(
-  commonOrigin: Vec3,
-  commonDir: Vec3,
-  refAxis: Pick<ReferenceAxis3D, 'origin' | 'direction' | 'referencePoint'>,
-  epsL: number
-): { radial: Vec3; referencePoint: Vec3; radialDistanceMm: number } | null {
-  const refPt = refAxis.referencePoint ?? refAxis.origin;
-  const w = sub3(refPt, commonOrigin);
-  const v = sub3(w, mul3(commonDir, dot3(w, commonDir)));
-  const dist = norm3(v);
-  if (dist > epsL) {
-    return {
-      radial: mul3(v, 1 / dist),
-      referencePoint: refPt,
-      radialDistanceMm: dist,
-    };
-  }
-  // If referencePoint lies on the common axis (e.g. intersecting radial branch axis),
-  // use the perpendicular component of its direction vector.
-  const d = safeUnit(refAxis.direction);
-  const vd = sub3(d, mul3(commonDir, dot3(d, commonDir)));
-  const dNorm = norm3(vd);
-  if (dNorm > 1e-3) {
-    const radial = mul3(vd, 1 / dNorm);
-    return {
-      radial,
-      referencePoint: add3(projectPointToLine(refPt, commonOrigin, commonDir), mul3(radial, 10)),
-      radialDistanceMm: 0,
-    };
-  }
-  return null;
+  return v3Unit(v, fallback);
 }
 
 /**
  * Signed oriented angle from u1 to u2 around unit axis k in [0, 360) degrees.
  */
 export function orientedAngleDegAroundAxis(u1: Vec3, u2: Vec3, k: Vec3): number {
-  const s = dot3(k, cross3(u1, u2));
-  const c = dot3(u1, u2);
-  const rad = Math.atan2(s, c);
+  const rad = orientedAngleRad(u1, u2, k);
   return ((rad * 180) / Math.PI + 360) % 360;
 }
 
 /**
- * Signed unfolding angle β bringing u2 to -u1 via Rodrigues rotation around k:
- *   R_k(β) u2 = -u1
+ * Signed unfolding angle β bringing uMoving to -uFixed via Rodrigues rotation around k:
+ *   R_k(β) uMoving = -uFixed
  */
-export function computeUnfoldingAngleDeg(u1: Vec3, u2: Vec3, k: Vec3): number {
-  const target = negate3(u1);
-  const s = dot3(k, cross3(u2, target));
-  const c = dot3(u2, target);
-  const rad = Math.atan2(s, c);
-  return Number(((rad * 180) / Math.PI).toFixed(4));
+export function computeUnfoldingAngleDeg(uFixed: Vec3, uMoving: Vec3, k: Vec3): number {
+  const target = negate3(uFixed);
+  const rad = orientedAngleRad(uMoving, target, k);
+  return Number(radToDeg(rad).toFixed(4));
 }
 
 /**
  * Builds the exact parametric ConcurrentSectionDefinitionV2 from three ReferenceAxis3D:
  *   - commonAxis (r0): intersection hinge axis
- *   - firstRef   (r1): defines first radial half-plane Σ1(s,t) = C + s·u1 + t·k, s >= 0
- *   - secondRef  (r2): defines second radial half-plane Σ2(s,t) = C + s·u2 + t·k, s >= 0
+ *   - firstRef   (r1): defines first radial half-plane Σ1(s,t) = C + s·u1 + t·k, s >= 0 (STABLE identity!)
+ *   - secondRef  (r2): defines second radial half-plane Σ2(s,t) = C + s·u2 + t·k, s >= 0 (STABLE identity!)
+ * Changing `fixedPlane` NEVER swaps P1/P2, NEVER alters sector normals, and NEVER changes the removed sector.
  */
 export function buildConcurrentHalfPlanes(params: {
   id?: string;
@@ -110,9 +77,12 @@ export function buildConcurrentHalfPlanes(params: {
   commonAxis: ReferenceAxis3D;
   firstRef: ReferenceAxis3D;
   secondRef: ReferenceAxis3D;
-  fixedPlane?: 'FIRST' | 'SECOND';
+  fixedPlane?: 'AUTO' | 'FIRST' | 'SECOND';
   removedSector?: 'MINOR' | 'MAJOR';
   parentViewId?: ViewKind;
+  parentViewFrame?: SimpleViewFrame | null;
+  allViews?: Array<{ id: ViewKind; frame: SimpleViewFrame }>;
+  prevFixedId?: 'FIRST' | 'SECOND' | null;
   showTrace?: boolean;
   showArrows?: boolean;
   showHiddenEdges?: boolean;
@@ -120,7 +90,7 @@ export function buildConcurrentHalfPlanes(params: {
   hatchSpacingMm?: number;
   epsTheta?: number;
   epsL?: number;
-}): { definition: ConcurrentSectionDefinitionV2 | null; error?: string } {
+}): { definition: ConcurrentSectionDefinitionV2 | null; error?: string; equivalentToSinglePlane?: boolean } {
   const {
     id = 'CONC_AA',
     label = 'A-A',
@@ -130,24 +100,49 @@ export function buildConcurrentHalfPlanes(params: {
     fixedPlane = 'FIRST',
     removedSector = 'MINOR',
     parentViewId = 'TOP',
+    parentViewFrame = null,
+    allViews,
+    prevFixedId = null,
     showTrace = true,
     showArrows = true,
     showHiddenEdges = false,
     hatchAngleDeg = 45,
     hatchSpacingMm = 2.5,
-    epsTheta = 0.011,
+    epsTheta = Math.sin((0.35 * Math.PI) / 180),
     epsL = 0.35,
   } = params;
 
-  const rel1 = classifyAxisRelationship(commonAxis, firstRef, epsTheta, epsL);
+  const toPeripheral = (ref: ReferenceAxis3D) => {
+    if (ref.referencePoint) {
+      return {
+        kind: 'AXIS' as const,
+        axis: {
+          id: ref.id,
+          origin: ref.origin,
+          direction: ref.direction,
+          sidePoint: ref.referencePoint,
+        },
+      };
+    }
+    return {
+      kind: 'AXIS' as const,
+      axis: {
+        id: ref.id,
+        origin: ref.origin,
+        direction: ref.direction,
+      },
+    };
+  };
+
+  // Validate axis relationships strictly via shared core
+  const rel1 = classifyAxisRelationship(commonAxis, firstRef, Math.max(epsTheta, 0.011), epsL);
   if (rel1.kind === 'COINCIDENT') {
     return { definition: null, error: 'Il primo riferimento coincide con l’asse di concorrenza. Scegli un asse distinto.' };
   }
   if (rel1.kind === 'SKEW') {
     return { definition: null, error: 'Il primo riferimento è sghembo rispetto all’asse di concorrenza.' };
   }
-
-  const rel2 = classifyAxisRelationship(commonAxis, secondRef, epsTheta, epsL);
+  const rel2 = classifyAxisRelationship(commonAxis, secondRef, Math.max(epsTheta, 0.011), epsL);
   if (rel2.kind === 'COINCIDENT') {
     return { definition: null, error: 'Il secondo riferimento coincide con l’asse di concorrenza. Scegli un asse distinto.' };
   }
@@ -155,82 +150,54 @@ export function buildConcurrentHalfPlanes(params: {
     return { definition: null, error: 'Il secondo riferimento è sghembo rispetto all’asse di concorrenza.' };
   }
 
-  const C = [...commonAxis.origin] as Vec3;
-  const k = safeUnit(commonAxis.direction);
+  const tol = deriveSectionTolerances(null, { epsTheta, epsL });
+  const res = resolveConcurrentPlanes({
+    origin: commonAxis.origin,
+    axisDir: commonAxis.direction,
+    p1: toPeripheral(firstRef),
+    p2: toPeripheral(secondRef),
+    fixed: fixedPlane,
+    sector: removedSector,
+    tolerances: tol,
+    parentView: parentViewFrame ? { id: parentViewId, frame: parentViewFrame } : null,
+    allViews,
+    prevFixedId,
+  });
 
-  // If user swaps fixedPlane, swap roles of left (fixed) and right (unfolded)
-  const leftRef = fixedPlane === 'FIRST' ? firstRef : secondRef;
-  const rightRef = fixedPlane === 'FIRST' ? secondRef : firstRef;
-
-  const rad1 = radialUnitFromReference(C, k, leftRef, epsL);
-  if (!rad1) {
-    return { definition: null, error: 'Impossibile determinare la direzione radiale del primo semipiano.' };
+  if (!res.valid) {
+    return { definition: null, error: res.error ?? 'Costruzione dei piani concorrenti non valida.' };
   }
-  const rad2 = radialUnitFromReference(C, k, rightRef, epsL);
-  if (!rad2) {
-    return { definition: null, error: 'Impossibile determinare la direzione radiale del secondo semipiano.' };
-  }
-
-  const u1 = rad1.radial;
-  const u2 = rad2.radial;
-  const rawAngleDeg = orientedAngleDegAroundAxis(u1, u2, k); // [0, 360)
-  const minorIncludedDeg = rawAngleDeg <= 180 ? rawAngleDeg : 360 - rawAngleDeg;
-
-  if (minorIncludedDeg < 1.0) {
-    return {
-      definition: null,
-      error: 'I due riferimenti appartengono al medesimo semipiano (angolo prossimo a 0°). Seleziona un asse distinto.',
-    };
-  }
-
-  const isEquivalentToSinglePlane = Math.abs(minorIncludedDeg - 180) <= 0.5;
-
-  // Determine which sector [u1 -> u2] is removed (MINOR < 180° vs MAJOR > 180°)
-  const ccwIsMinor = rawAngleDeg <= 180;
-  const removeCcw = removedSector === 'MINOR' ? ccwIsMinor : !ccwIsMinor;
-  const effectiveIncludedDeg = Number(
-    (removeCcw ? rawAngleDeg : 360 - rawAngleDeg).toFixed(4)
-  );
-
-  // Normals n_i = k × u_i (perpendicular to both k and u_i)
-  const n1Raw = safeUnit(cross3(k, u1));
-  const n2Raw = safeUnit(cross3(k, u2));
-
-  // Observation directions point INTO the kept solid (away from the removed sector).
-  // For a CCW sector from u1 to u2:
-  //   - At u1, +n1Raw = k × u1 points INTO the CCW sector (toward u2), so kept direction = -n1Raw
-  //   - At u2, -n2Raw = -(k × u2) points INTO the CCW sector (toward u1), so kept direction = +n2Raw
-  const obs1 = removeCcw ? negate3(n1Raw) : n1Raw;
-  const obs2 = removeCcw ? n2Raw : negate3(n2Raw);
-
-  const unfoldingAngleDeg = computeUnfoldingAngleDeg(u1, u2, k);
 
   const firstPlane: ConcurrentHalfPlane = {
     id: `${id}_P1`,
-    origin: C,
-    axisDirection: k,
-    radialDirection: u1,
-    normal: n1Raw,
-    observationDirection: obs1,
-    referencePoint: rad1.referencePoint,
-    referenceAxisId: leftRef.id,
-    retainedSide: dot3(obs1, n1Raw) >= 0 ? 'POSITIVE' : 'NEGATIVE',
-    outputSide: 'LEFT',
-    radialDistanceMm: Number(rad1.radialDistanceMm.toFixed(4)),
+    origin: res.origin,
+    axisDirection: res.axisDir,
+    radialDirection: res.u1,
+    normal: res.n1,
+    inwardSectorNormal: res.h1,
+    observationDirection: res.obs1,
+    referencePoint: firstRef.referencePoint ?? firstRef.origin,
+    referenceAxisId: firstRef.id,
+    retainedSide: v3Dot(res.obs1, res.n1) >= 0 ? 'POSITIVE' : 'NEGATIVE',
+    outputSide: res.outputSide1,
+    sheetSign: res.sheetSign1,
+    radialDistanceMm: Number(res.r1Mm.toFixed(4)),
   };
 
   const secondPlane: ConcurrentHalfPlane = {
     id: `${id}_P2`,
-    origin: C,
-    axisDirection: k,
-    radialDirection: u2,
-    normal: n2Raw,
-    observationDirection: obs2,
-    referencePoint: rad2.referencePoint,
-    referenceAxisId: rightRef.id,
-    retainedSide: dot3(obs2, n2Raw) >= 0 ? 'POSITIVE' : 'NEGATIVE',
-    outputSide: 'RIGHT',
-    radialDistanceMm: Number(rad2.radialDistanceMm.toFixed(4)),
+    origin: res.origin,
+    axisDirection: res.axisDir,
+    radialDirection: res.u2,
+    normal: res.n2,
+    inwardSectorNormal: res.h2,
+    observationDirection: res.obs2,
+    referencePoint: secondRef.referencePoint ?? secondRef.origin,
+    referenceAxisId: secondRef.id,
+    retainedSide: v3Dot(res.obs2, res.n2) >= 0 ? 'POSITIVE' : 'NEGATIVE',
+    outputSide: res.outputSide2,
+    sheetSign: res.sheetSign2,
+    radialDistanceMm: Number(res.r2Mm.toFixed(4)),
   };
 
   const def: ConcurrentSectionDefinitionV2 = {
@@ -240,42 +207,49 @@ export function buildConcurrentHalfPlanes(params: {
     referenceAxisId: commonAxis.id,
     firstReferenceId: firstRef.id,
     secondReferenceId: secondRef.id,
-    axisOrigin: C,
-    axisDirection: k,
+    axisOrigin: res.origin,
+    axisDirection: res.axisDir,
     firstPlane,
     secondPlane,
-    includedAngleDeg: effectiveIncludedDeg,
-    unfoldingAngleDeg,
+    includedAngleDeg: res.includedAngleDeg,
+    minorAngleDeg: res.minorAngleDeg,
+    unfoldingAngleDeg: res.unfoldingAngleDeg,
     fixedPlane,
+    fixedId: res.fixedId,
+    movingId: res.movingId,
     removedSector,
     parentViewId,
+    parentViewCompatible: res.parentViewCompatible,
+    compatibleParentViews: res.compatibleParentViews as ViewKind[],
+    requiresAuxiliaryView: res.requiresAuxiliaryView,
     showTrace,
     showArrows,
     showHiddenEdges,
     hatchAngleDeg,
     hatchSpacingMm,
     valid: true,
-    isEquivalentToSinglePlane,
-    validationMessage: isEquivalentToSinglePlane
+    isEquivalentToSinglePlane: res.equivalentToSinglePlane,
+    validationMessage: res.equivalentToSinglePlane
       ? 'I due semipiani sono opposti (180°): equivalenza con sezione a piano singolo.'
-      : `Sezione concorrente definita (angolo compreso ${effectiveIncludedDeg.toFixed(1)}°, ribaltamento ${Math.abs(unfoldingAngleDeg).toFixed(1)}°).`,
+      : res.warning ??
+        `Sezione concorrente definita (apertura ${res.minorAngleDeg.toFixed(1)}°, fisso ${res.fixedId === 'FIRST' ? '1' : '2'}, ribaltamento ${res.unfoldingAngleDeg >= 0 ? '+' : ''}${res.unfoldingAngleDeg.toFixed(1)}°).`,
   };
 
-  return { definition: def };
+  return { definition: def, equivalentToSinglePlane: res.equivalentToSinglePlane };
 }
 
 /**
  * Builds an exact normal orthogonal ViewFrame for one concurrent half-plane:
- *   - For LEFT  half-plane: right = -u1  (so ρ1 >= 0 maps strictly to x <= 0)
- *   - For RIGHT half-plane: right = +u2  (so ρ2 >= 0 maps strictly to x >= 0)
- *   - up = k (common axis is strictly vertical x = 0 in BOTH local frames!)
- *   - view_direction = observationDirection (looks into the kept solid, perpendicular to half-plane)
+ *   - `right = sheetSign * u` (derived explicitly from stable sheet side sign, defaulting LEFT=-u, RIGHT=+u)
+ *   - `up = k` (common axis is strictly vertical x = 0 in BOTH local frames!)
+ *   - `view_direction = observationDirection` (looks into the kept solid, perpendicular to half-plane)
  */
 export function halfPlaneToViewFrame(hp: ConcurrentHalfPlane): ViewFrame {
   const k = safeUnit(hp.axisDirection);
   const u = safeUnit(hp.radialDirection);
   const obs = safeUnit(hp.observationDirection);
-  const right = hp.outputSide === 'LEFT' ? negate3(u) : u;
+  const sign = hp.sheetSign ?? (hp.outputSide === 'LEFT' ? -1 : 1);
+  const right = sign < 0 ? negate3(u) : u;
   return {
     origin: [...hp.origin] as Vec3,
     right,
@@ -306,17 +280,46 @@ function isLineOnAxisX0(points: Vec2[], tol = 0.08): boolean {
   return points.length >= 2 && points.every((p) => Math.abs(p[0]) <= tol);
 }
 
+/** Subtract a set of covered 1D intervals [lo, hi] from [a, b], returning uncovered sub-intervals. */
+function subtractAxisIntervals(
+  a: number,
+  b: number,
+  covered: Array<[number, number]>,
+  tol = 0.05
+): Array<[number, number]> {
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  if (hi - lo <= tol) return [];
+  let spans: Array<[number, number]> = [[lo, hi]];
+  for (const [cLo, cHi] of covered) {
+    const next: Array<[number, number]> = [];
+    for (const [s0, s1] of spans) {
+      if (cHi <= s0 + tol || cLo >= s1 - tol) {
+        next.push([s0, s1]);
+      } else {
+        if (cLo - s0 > tol) next.push([s0, cLo]);
+        if (s1 - cHi > tol) next.push([cHi, s1]);
+      }
+    }
+    spans = next;
+    if (spans.length === 0) break;
+  }
+  return spans;
+}
+
 function extractHalfView(
   view: WireView,
   hp: ConcurrentHalfPlane,
-  omitHidden: boolean
-): ConcurrentSectionHalfView {
-  const side = hp.outputSide === 'LEFT' ? -1 : 1;
+  omitHidden: boolean,
+  existingAxisYIntervals?: Array<[number, number]>
+): ConcurrentSectionHalfView & { axisYIntervals: Array<[number, number]> } {
+  const side = hp.sheetSign ?? (hp.outputSide === 'LEFT' ? -1 : 1);
   const visibleCurves: CurveData[] = [];
   const hiddenCurves: CurveData[] = [];
   const sectionContours: CurveData[] = [];
   const backgroundCurves: CurveData[] = [];
   const originByCurveIndex: SectionCurveOrigin[] = [];
+  const axisYIntervals: Array<[number, number]> = [];
   let artificialBoundariesRemoved = 0;
 
   for (const c of view.curves) {
@@ -330,20 +333,43 @@ function extractHalfView(
     for (const run of clippedRuns) {
       if (run.length < 2) continue;
 
-      // PC09: Eliminate artificial clipping/closure edges lying directly on the fold axis x = 0.
-      // Preserve real physical edges (ORIGINAL_BREP_EDGE / SHARP / OUTLINE) only if they aren't
-      // section-cut closure segments generated by the half-plane cut.
+      // PC09: Eliminate ONLY artificial closure/clip edges lying directly on x = 0.
       const onAxis = isLineOnAxisX0(run);
-      const isCutClosure = c.kind === 'CUT' || c.provenance?.semanticCategory === 'SECTION_CUT';
-      if (onAxis && isCutClosure) {
+      const isArtificialClosure =
+        c.kind === 'CUT' ||
+        c.provenance?.semanticCategory === 'SECTION_CUT' ||
+        c.provenance?.curveId?.startsWith('sec_cut');
+      if (onAxis && isArtificialClosure) {
         artificialBoundariesRemoved++;
         continue;
       }
-      // On the second (RIGHT) half-view, suppress duplicate physical vertical edge right on x = 0
-      // if already present in LEFT to avoid double-stroking.
-      if (onAxis && side === 1 && !isCutClosure) {
-        artificialBoundariesRemoved++;
-        continue;
+
+      // Real physical edges on x = 0: check proven Y-interval overlap instead of blindly dropping!
+      if (onAxis && !isArtificialClosure) {
+        const y0 = Math.min(...run.map((p) => p[1]));
+        const y1 = Math.max(...run.map((p) => p[1]));
+        if (existingAxisYIntervals && existingAxisYIntervals.length > 0) {
+          const remaining = subtractAxisIntervals(y0, y1, existingAxisYIntervals, 0.05);
+          if (remaining.length === 0) {
+            artificialBoundariesRemoved++;
+            continue;
+          }
+          // Emit ONLY non-overlapping portions so real right-only edges survive (T13 / PC09)!
+          for (const [ry0, ry1] of remaining) {
+            const subRun: Vec2[] = [[0, ry0], [0, ry1]];
+            const curveOut: CurveData = { ...c, points: subRun };
+            if (curveOut.visibility === 'HIDDEN') hiddenCurves.push(curveOut);
+            else visibleCurves.push(curveOut);
+            backgroundCurves.push(curveOut);
+            originByCurveIndex.push('ORIGINAL_EDGE');
+            axisYIntervals.push([ry0, ry1]);
+          }
+          if (remaining.length > 1 || remaining[0][0] > y0 + 0.05 || remaining[0][1] < y1 - 0.05) {
+            artificialBoundariesRemoved++;
+          }
+          continue;
+        }
+        axisYIntervals.push([y0, y1]);
       }
 
       const curveOut: CurveData = {
@@ -358,9 +384,12 @@ function extractHalfView(
       if (c.kind === 'CUT') {
         sectionContours.push(curveOut);
         originByCurveIndex.push('SECTION_INTERSECTION');
+      } else if (c.kind === 'OUTLINE') {
+        backgroundCurves.push(curveOut);
+        originByCurveIndex.push('SILHOUETTE');
       } else {
         backgroundCurves.push(curveOut);
-        originByCurveIndex.push('ORIGINAL_BREP_EDGE');
+        originByCurveIndex.push('ORIGINAL_EDGE');
       }
     }
   }
@@ -410,6 +439,7 @@ function extractHalfView(
     artificialBoundariesRemoved,
     localFrame: view.frame,
     originByCurveIndex,
+    axisYIntervals,
   };
 }
 
@@ -527,7 +557,12 @@ export function composeConcurrentHalfViews(params: {
   } = params;
 
   const firstHalf = extractHalfView(leftSectionView, definition.firstPlane, omitHiddenLines);
-  const secondHalf = extractHalfView(rightSectionView, definition.secondPlane, omitHiddenLines);
+  const secondHalf = extractHalfView(
+    rightSectionView,
+    definition.secondPlane,
+    omitHiddenLines,
+    firstHalf.axisYIntervals
+  );
 
   const composedCurves: CurveData[] = [
     ...firstHalf.visibleCurves,
@@ -565,7 +600,7 @@ export function composeConcurrentHalfViews(params: {
   }
   composedCenterlines.push(...firstHalf.centerlines, ...secondHalf.centerlines);
 
-  // Merge cut segments from BOTH halves and remove seam edges lying on x = 0 when material crosses
+  // Merge cut segments from BOTH halves for unified single-phase hatching (PC10)
   const rawMergedSegs = [...firstHalf.cutSegments, ...secondHalf.cutSegments];
   const mergedRibExclude = [...firstHalf.ribExcludePolys, ...secondHalf.ribExcludePolys];
 
@@ -587,8 +622,6 @@ export function composeConcurrentHalfViews(params: {
 
   // Mathematical verification (PC01–PC12)
   const k = definition.axisDirection;
-  const u1 = definition.firstPlane.radialDirection;
-  const u2 = definition.secondPlane.radialDirection;
   const n1 = definition.firstPlane.normal;
   const n2 = definition.secondPlane.normal;
   const axisRes1 = Math.abs(dot3(n1, k));
@@ -596,8 +629,17 @@ export function composeConcurrentHalfViews(params: {
   const pRes1 = Math.abs(dot3(n1, sub3(definition.firstPlane.referencePoint, definition.axisOrigin)));
   const pRes2 = Math.abs(dot3(n2, sub3(definition.secondPlane.referencePoint, definition.axisOrigin)));
 
-  const unfoldedU2 = rotateVecAroundAxis(u2, k, (definition.unfoldingAngleDeg * Math.PI) / 180);
-  const unfoldingAlignRes = norm3(add3(unfoldedU2, u1));
+  // Check moving half-plane rotated by β aligns to -fixed half-plane (respects FIRST / SECOND / AUTO!)
+  const resolvedFixedId =
+    definition.fixedId ?? (definition.fixedPlane === 'SECOND' ? 'SECOND' : 'FIRST');
+  const fixedHp = resolvedFixedId === 'SECOND' ? definition.secondPlane : definition.firstPlane;
+  const movingHp = resolvedFixedId === 'SECOND' ? definition.firstPlane : definition.secondPlane;
+  const unfoldedMoving = rotateVecAroundAxis(
+    movingHp.radialDirection,
+    k,
+    (definition.unfoldingAngleDeg * Math.PI) / 180
+  );
+  const unfoldingAlignRes = norm3(add3(unfoldedMoving, fixedHp.radialDirection));
 
   // Verify zero artificial CUT edges on x = 0
   const artificialCenterEdgesCount = composedCurves.filter(
